@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>慢著 MANZHE 開台系統｜雲端後端版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#060913;--pn:#0B1120;--pn2:#111a2e;--ln:#1d2942;--tx:#e8eef9;--mu:#8090ad;--cy:#00C7E6;--pu:#A23BFF;--ok:#21d07a;--red:#ff4d6a;--or:#ff9d2e;--yl:#ffd34d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.45 "Noto Sans TC",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;touch-action:manipulation;transition:transform .08s,background .12s}
+button:active{transform:scale(.96)}
+.num,.en{font-family:"Space Grotesk","Noto Sans TC",sans-serif}
+#app{display:grid;grid-template-rows:60px 1fr;height:100%}
+header{display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--pn);border-bottom:1px solid var(--ln)}
+.logo{width:96px;height:36px;border:1.5px dashed #33456b;border-radius:8px;display:grid;place-items:center;font:700 11px "Space Grotesk";color:#5d6f95;letter-spacing:.15em}
+.brand{font-weight:900;letter-spacing:.04em}.brand small{display:block;font:500 11px "Space Grotesk";color:var(--mu);letter-spacing:.12em}
+nav{display:flex;gap:6px;margin-left:12px}
+nav button{background:transparent;padding:8px 14px;border-radius:10px;color:var(--mu);font-weight:700}
+nav button.on{background:linear-gradient(135deg,rgba(0,199,230,.18),rgba(162,59,255,.18));color:var(--tx);box-shadow:inset 0 0 0 1px rgba(0,199,230,.4)}
+.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:var(--pn2);font-size:12px;color:var(--mu);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mu)}
+.dot.g{background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.y{background:var(--yl)}.dot.r{background:var(--red)}.dot.c{background:var(--cy);box-shadow:0 0 8px var(--cy)}
+.gear{background:var(--pn2);width:40px;height:40px;border-radius:10px;font-size:18px}
+main{overflow:auto;padding:16px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px}
+h2{margin:0 0 10px;font-size:17px}h3{margin:0 0 8px;font-size:14px;color:var(--mu)}
+.seats{display:grid;grid-template-columns:repeat(10,1fr);gap:8px}
+.seat{position:relative;aspect-ratio:1.15;border-radius:12px;background:var(--pn2);box-shadow:inset 0 0 0 1px var(--ln);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 16px "Space Grotesk"}
+.seat small{font:500 11px "Noto Sans TC";color:var(--mu)}
+.seat.occupied{box-shadow:inset 0 0 0 2px var(--red);background:rgba(255,77,106,.08)}
+.seat.cleaning{box-shadow:inset 0 0 0 2px var(--or)}.seat.maintenance{box-shadow:inset 0 0 0 2px #6b7a99;opacity:.6}.seat.reserved{box-shadow:inset 0 0 0 2px var(--pu)}
+.seat .sd{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%}
+.seat.occupied .sd{background:var(--red)}.seat.cleaning .sd{background:var(--or)}.seat.reserved .sd{background:var(--pu)}
+.seat.flash{animation:fl .9s}@keyframes fl{0%{background:rgba(0,199,230,.45)}100%{}}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mu);margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--ln);font-size:14px}th{color:var(--mu);font-weight:500;font-size:12px}
+.btn{white-space:nowrap;background:var(--pn2);padding:9px 14px;border-radius:10px;font-weight:700;box-shadow:inset 0 0 0 1px var(--ln)}
+.btn.pri{background:linear-gradient(135deg,var(--cy),var(--pu));color:#04101a;box-shadow:none}
+.btn.red{background:rgba(255,77,106,.15);color:#ff8ea0;box-shadow:inset 0 0 0 1px rgba(255,77,106,.4)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn:disabled{opacity:.45;pointer-events:none}
+.qty{display:inline-flex;align-items:center;gap:6px}.qty b{min-width:26px;text-align:center}
+.stock{font:700 18px "Space Grotesk"}.stock.low{color:var(--or)}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:6px;background:var(--pn2);color:var(--mu)}
+.tag.live{background:rgba(33,208,122,.14);color:var(--ok)}.tag.mock{background:rgba(255,211,77,.14);color:var(--yl)}.tag.todo{background:rgba(162,59,255,.16);color:#c993ff}
+.log{font:12px/1.5 ui-monospace,Consolas,monospace;max-height:520px;overflow:auto}
+.log div{padding:5px 0;border-bottom:1px dashed var(--ln)}.log .bad{color:#ff8ea0}.log .good{color:#7fe8b4}
+.field{display:grid;gap:5px;margin-bottom:12px}.field label{font-size:12px;color:var(--mu)}
+.field input,.field select{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;width:100%}
+.field input:focus{outline:2px solid var(--cy);border-color:transparent}
+.row{display:flex;gap:8px;align-items:center}
+.sheet{position:fixed;inset:0;background:rgba(3,6,14,.7);display:none;align-items:center;justify-content:center;z-index:20;backdrop-filter:blur(4px)}
+.sheet.on{display:flex}
+.sheet .card{width:min(560px,92vw);max-height:90vh;overflow:auto;padding:20px}
+.note{font-size:12px;color:var(--mu);line-height:1.6}
+.warn{background:rgba(255,157,46,.1);border:1px solid rgba(255,157,46,.35);color:#ffc27e;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--pn2);border:1px solid var(--ln);padding:10px 18px;border-radius:12px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}.toast.bad{border-color:var(--red);color:#ffb3bf}.toast.good{border-color:var(--ok)}
+.empty{color:var(--mu);text-align:center;padding:30px 0}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.kpi .card b{font:700 24px "Space Grotesk";display:block}
+@media (max-width:900px){.seats{grid-template-columns:repeat(5,1fr)}.grid2{grid-template-columns:1fr}nav button{padding:8px 9px}.brand small{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="logo">LOGO</div>
+  <div class="brand">慢著 MANZHE<small id="hdClient">CLIENT_A · 開台系統</small></div>
+  <nav id="nav">
+    <button data-tab="seats" class="on">座位</button>
+    <button data-tab="stock">進銷貨</button>
+    <button data-tab="orders">App 點餐</button>
+    <button data-tab="members">會員</button>
+    <button data-tab="log">API 紀錄</button>
+  </nav>
+  <div class="sp"></div>
+  <span class="pill"><span class="dot" id="dMode"></span><span id="tMode">—</span></span>
+  <span class="pill"><span class="dot" id="dRt"></span><span id="tRt">即時 —</span></span>
+  <button class="gear" id="gear" title="後端設定 / API Key">⚙</button>
+</header>
+<main id="main"></main>
+</div>
+
+<div class="sheet" id="sheet"><div class="card" id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>/* Netcafe Backend — API Service Layer（依 API Contract v0.1）
+ * 瀏覽器：以 script 標籤載入本檔後使用 window.NetcafeAPI
+ * Node 18+：const NetcafeAPI = require('./netcafe-api.cjs')
+ * 模組：Config / RequestManager / ApiClient / SeatService / MemberService / InventoryService /
+ *       OrderService / StatisticsService / RealtimeService / SyncManager / MockBackend
+ * 規則：所有寫入走 RPC；每個新操作產生新的 UUID v4；重送沿用原 request_id 與相同參數；
+ *       API 失敗不改本地畫面；不可在客戶端放 service_role / secret key。 */
+(function (root) {
+  'use strict';
+  const isBrowser = typeof window !== 'undefined';
+  const VERSION = 'v0.1';
+  const DEFAULTS = {
+    SUPABASE_URL: 'https://norxogksujghztlcvpwp.supabase.co',
+    SUPABASE_PUBLISHABLE_KEY: '',
+    ACCESS_TOKEN: '',
+    CLIENT_ID: 'client_a',
+    CONNECTION_TIMEOUT: 8000,
+    MOCK_MODE: true
+  };
+  // 契約中「已提供 SQL」的 RPC；其他功能在 Live 模式回 NOT_IMPLEMENTED，Mock 模式可模擬
+  const LIVE_RPC = ['open_seat', 'sell_product'];
+  // DEV 擴充：由 supabase/dev-setup.sql 建立；後端沒有部署時會回 404 → NOT_IMPLEMENTED
+  const DEV_RPC = ['close_seat', 'set_seat_status', 'transfer_seat', 'create_member', 'restock_product', 'create_order', 'update_order_status'];
+  const PLANNED = ['get_seats', 'close_seat', 'transfer_seat', 'create_member', 'get_members', 'update_member', 'get_inventory', 'restock_product', 'create_order', 'checkout', 'recharge_wallet', 'deduct_wallet', 'refund_payment', 'get_statistics'];
+  const ERR_TEXT = {
+    SEAT_NOT_FOUND: '找不到這個座位', SEAT_UNAVAILABLE: '座位目前不能開台', REQUEST_ID_CONFLICT: '交易編號重複但內容不同',
+    MEMBER_PRICING_NOT_IMPLEMENTED: '後端第一版只支援非會員計時開台', PRODUCT_NOT_FOUND: '找不到這個商品', INSUFFICIENT_STOCK: '庫存不足',
+    INVALID_QUANTITY: '數量不正確', NOT_IMPLEMENTED: '後端尚未提供這個 API', NETWORK: '連不到後端', TIMEOUT: '連線逾時',
+    UNAUTHORIZED: '金鑰或登入無效', INVALID_CLIENT_ID: 'CLIENT_ID 不被後端接受', INVALID_NOTE: '備註只能選少冰或不辣', INVALID_STATUS: '狀態不能這樣改', INVALID_NAME: '姓名必填且不超過 20 字', INVALID_PHONE: '電話格式不正確', FORBIDDEN: '這台裝置沒有權限', ORDER_NOT_FOUND: '找不到訂單', INVALID_REQUEST_ID: '交易編號格式錯誤', FORBIDDEN_KEY: '禁止使用 secret / service_role 金鑰', NO_KEY: '尚未填入 Publishable Key', HTTP: '後端回應錯誤'
+  };
+  class ApiError extends Error {
+    constructor(code, message, info) { super(message || ERR_TEXT[code] || code); this.code = code; this.info = info || null; }
+    get text() { return (ERR_TEXT[this.code] || this.code) + (this.message && this.message !== ERR_TEXT[this.code] ? '（' + this.message + '）' : ''); }
+  }
+  function uuidv4() {
+    const c = (typeof crypto !== 'undefined' && crypto) || (typeof require === 'function' ? require('node:crypto') : null);
+    if (c && c.randomUUID) return c.randomUUID();
+    const b = new Uint8Array(16); (c && c.getRandomValues ? c.getRandomValues(b) : b.forEach((_, i) => { b[i] = Math.random() * 256 | 0; }));
+    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    const h = [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+  }
+  // ---- 儲存：瀏覽器 localStorage；Node 由呼叫端傳入 ----
+  function memStore() { const m = {}; return { get: k => (k in m ? m[k] : null), set: (k, v) => { m[k] = v; }, del: k => { delete m[k]; } }; }
+  function lsStore() { try { const ls = window.localStorage; ls.setItem('__t', '1'); ls.removeItem('__t'); return { get: k => ls.getItem(k), set: (k, v) => ls.setItem(k, v), del: k => ls.removeItem(k) }; } catch (e) { return memStore(); } }
+
+  // ---- Config ----
+  function checkKey(key) {
+    if (!key) return null;
+    if (/^sb_secret_/i.test(key)) return 'FORBIDDEN_KEY';
+    if (/^eyJ/.test(key)) { try { const p = JSON.parse((isBrowser ? atob : (s => Buffer.from(s, 'base64').toString()))(key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); if (p.role === 'service_role') return 'FORBIDDEN_KEY'; } catch (e) {} }
+    return null;
+  }
+  function createConfig(store, initial, ns) {
+    const CK = 'netcafe.config' + (ns ? '.' + ns : '');
+    let cfg = { ...DEFAULTS, ...(initial || {}) };
+    try { const s = store.get(CK); if (s) cfg = { ...cfg, ...JSON.parse(s) }; } catch (e) {}
+    const listeners = [];
+    return {
+      get: () => ({ ...cfg }),
+      set(patch) {
+        const next = { ...cfg, ...patch };
+        next.SUPABASE_URL = String(next.SUPABASE_URL || '').trim().replace(/\/+$/, '');
+        next.SUPABASE_PUBLISHABLE_KEY = String(next.SUPABASE_PUBLISHABLE_KEY || '').trim();
+        next.CONNECTION_TIMEOUT = Math.max(2000, Math.min(60000, Number(next.CONNECTION_TIMEOUT) || 8000));
+        next.MOCK_MODE = !!next.MOCK_MODE;
+        const bad = checkKey(next.SUPABASE_PUBLISHABLE_KEY) || checkKey(next.ACCESS_TOKEN);
+        if (bad) throw new ApiError(bad);
+        if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(next.SUPABASE_URL) && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(next.SUPABASE_URL)) throw new ApiError('HTTP', 'SUPABASE_URL 格式不正確');
+        cfg = next; store.set(CK, JSON.stringify(cfg)); listeners.forEach(f => f(cfg));
+        return { ...cfg };
+      },
+      onChange(f) { listeners.push(f); },
+      masked: () => cfg.SUPABASE_PUBLISHABLE_KEY ? cfg.SUPABASE_PUBLISHABLE_KEY.slice(0, 12) + '…' + cfg.SUPABASE_PUBLISHABLE_KEY.slice(-4) : '（未填）'
+    };
+  }
+
+  // ---- RequestManager：同一操作重送沿用原 request_id ----
+  function createRequestManager(store, ns) {
+    const KEY = 'netcafe.pending' + (ns ? '.' + ns : '');
+    const load = () => { try { return JSON.parse(store.get(KEY) || '{}'); } catch (e) { return {}; } };
+    const save = (m) => store.set(KEY, JSON.stringify(m));
+    return {
+      // opKey 由呼叫端決定（例如畫面上這一次按下的動作），同一個 opKey 未完成前都用同一個 id
+      idFor(opKey, fn, params) { const m = load(); const sig = fn + ':' + JSON.stringify(params); if (m[opKey] && m[opKey].sig === sig) return m[opKey].id; const id = uuidv4(); m[opKey] = { id, sig, ts: Date.now() }; save(m); return id; },
+      done(opKey) { const m = load(); delete m[opKey]; save(m); },
+      pending() { return load(); }
+    };
+  }
+
+  // ---- 共用：日誌 ----
+  function createLog() { const items = [], subs = []; return { add(e) { items.unshift({ ts: Date.now(), ...e }); if (items.length > 100) items.pop(); subs.forEach(f => f(items)); }, items: () => items.slice(), on: f => subs.push(f) }; }
+
+  // ---- ApiClient（Live）----
+  function createApiClient(config, log) {
+    async function call(method, path, body) {
+      const c = config.get();
+      if (!c.SUPABASE_PUBLISHABLE_KEY) throw new ApiError('NO_KEY');
+      const headers = { 'Content-Type': 'application/json', apikey: c.SUPABASE_PUBLISHABLE_KEY, Accept: 'application/json' };
+      // 新版 sb_publishable_ 金鑰不是 JWT，只放 apikey；有使用者登入 Token 才放 Authorization
+      if (c.ACCESS_TOKEN) headers.Authorization = 'Bearer ' + c.ACCESS_TOKEN;
+      else if (/^eyJ/.test(c.SUPABASE_PUBLISHABLE_KEY)) headers.Authorization = 'Bearer ' + c.SUPABASE_PUBLISHABLE_KEY;
+      const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const t = setTimeout(() => ctl && ctl.abort(), c.CONNECTION_TIMEOUT);
+      let res;
+      try { res = await fetch(c.SUPABASE_URL + path, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: ctl ? ctl.signal : undefined }); }
+      catch (e) { throw new ApiError(e && e.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK', e && e.message); }
+      finally { clearTimeout(t); }
+      let data = null; const txt = await res.text(); try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
+      if (!res.ok) {
+        const msg = data && (data.message || data.error || data.hint) || ('HTTP ' + res.status);
+        const known = Object.keys(ERR_TEXT).find(k => String(msg).includes(k) || (data && data.code === k));
+        if (res.status === 401 || res.status === 403) throw new ApiError(known || 'UNAUTHORIZED', msg, data);
+        if (res.status === 404 && /function|rpc/i.test(String(msg))) throw new ApiError('NOT_IMPLEMENTED', msg, data);
+        throw new ApiError(known || 'HTTP', msg, data);
+      }
+      return data;
+    }
+    return {
+      async rpc(fn, params) {
+        const t0 = Date.now();
+        try {
+          const data = await call('POST', '/rest/v1/rpc/' + fn, params);
+          if (data && data.success === false) { const code = data.error || data.code || 'HTTP'; throw new ApiError(code, data.message, data); }
+          log.add({ dir: 'RPC', fn, ok: true, ms: Date.now() - t0, req: params.p_request_id, out: data });
+          return data;
+        } catch (e) { log.add({ dir: 'RPC', fn, ok: false, ms: Date.now() - t0, req: params.p_request_id, err: e.code }); throw e; }
+      },
+      async select(table, query) {
+        const t0 = Date.now();
+        try { const data = await call('GET', '/rest/v1/' + table + (query ? '?' + query : '')); log.add({ dir: 'GET', fn: table, ok: true, ms: Date.now() - t0 }); return data; }
+        catch (e) { log.add({ dir: 'GET', fn: table, ok: false, ms: Date.now() - t0, err: e.code }); throw e; }
+      }
+    };
+  }
+
+  // ---- MockBackend：依契約的測試資料與錯誤碼；同一裝置的分頁之間用 BroadcastChannel 同步 ----
+  function createMockBackend(store, emit) {
+    const KEY = 'netcafe.mock.db';
+    const iso = () => new Date().toISOString();
+    function seed() {
+      const seats = []; for (let i = 1; i <= 50; i++) seats.push({ id: uuidv4(), seat_code: 'A' + String(i).padStart(2, '0'), status: 'available', version: 1, updated_at: iso() });
+      const members = [['M0001', '測試會員一', 1], ['M0002', '測試會員二', 2], ['M0003', '測試會員三', 3]].map(([member_code, name, membership_level]) => ({ id: uuidv4(), member_code, name, phone: null, membership_level, created_at: iso() }));
+      const products = [['P001', '可樂', 40], ['P002', '泡麵', 65], ['P003', '炸雞塊', 90]].map(([sku, name, price]) => ({ id: uuidv4(), sku, name, price, is_active: true }));
+      const inventory = products.map(p => ({ product_id: p.id, quantity: 100, version: 1, updated_at: iso() }));
+      return { seats, members, products, inventory, seat_sessions: [], audit_logs: [], api_requests: [], orders: [] };
+    }
+    const save = () => { db.rev = (db.rev || 0) + 1; store.set(KEY, JSON.stringify(db)); };
+    let db; try { db = JSON.parse(store.get(KEY) || 'null'); } catch (e) { db = null; } if (!db) { db = seed(); save(); }
+    const fail = (code, msg) => { throw new ApiError(code, msg); };
+    const audit = (client_id, action, target_id, details) => { db.audit_logs.unshift({ id: uuidv4(), client_id, action, target_id, details, created_at: iso() }); db.audit_logs = db.audit_logs.slice(0, 300); };
+    function idem(p, action, run) {
+      if (!p.p_request_id || !/^[0-9a-f-]{36}$/i.test(p.p_request_id)) fail('HTTP', 'p_request_id 必須是 UUID');
+      const payload = JSON.stringify(p); const prev = db.api_requests.find(r => r.request_id === p.p_request_id);
+      if (prev) { if (prev.action !== action || prev.payload !== payload) fail('REQUEST_ID_CONFLICT'); return prev.response; }
+      const response = run(); db.api_requests.unshift({ request_id: p.p_request_id, action, payload, response, created_at: iso() }); db.api_requests = db.api_requests.slice(0, 500); save(); return response;
+    }
+    let outbox = []; // 先寫入儲存、再通知其他分頁，避免對方讀到舊資料
+    const change = (table, type, row) => outbox.push({ table, type, row: JSON.parse(JSON.stringify(row)) });
+    const flush = () => { const evs = outbox; outbox = []; evs.forEach((ev, i) => emit(i === evs.length - 1 ? { ...ev, snapshot: db } : ev)); };
+    const RPC = {
+      open_seat(p) { return idem(p, 'open_seat', () => {
+        const s = db.seats.find(x => x.seat_code === p.p_seat_code); if (!s) fail('SEAT_NOT_FOUND'); if (s.status !== 'available') fail('SEAT_UNAVAILABLE');
+        if (p.p_member_id) fail('MEMBER_PRICING_NOT_IMPLEMENTED');
+        s.status = 'occupied'; s.version++; s.updated_at = iso();
+        const ses = { id: uuidv4(), seat_id: s.id, member_id: null, pricing_plan: 'hourly_non_member', hourly_rate: 78, started_at: iso(), ended_at: null };
+        db.seat_sessions.unshift(ses); audit(p.p_client_id, 'open_seat', s.id, { seat_code: s.seat_code, session_id: ses.id });
+        change('seats', 'UPDATE', s); change('seat_sessions', 'INSERT', ses);
+        return { success: true, seat_code: s.seat_code, session_id: ses.id, status: 'occupied', hourly_rate: 78, version: s.version }; }); },
+      sell_product(p) { return idem(p, 'sell_product', () => {
+        const pr = db.products.find(x => x.sku === p.p_sku && x.is_active); if (!pr) fail('PRODUCT_NOT_FOUND');
+        const q = Number(p.p_quantity); if (!Number.isInteger(q) || q <= 0 || q > 999) fail('INVALID_QUANTITY');
+        const inv = db.inventory.find(x => x.product_id === pr.id); if (!inv || inv.quantity < q) fail('INSUFFICIENT_STOCK');
+        inv.quantity -= q; inv.version++; inv.updated_at = iso(); audit(p.p_client_id, 'sell_product', pr.id, { sku: pr.sku, quantity: q });
+        change('inventory', 'UPDATE', inv);
+        return { success: true, sku: pr.sku, sold_quantity: q, remaining_quantity: inv.quantity }; }); },
+      // ↓ 以下為契約「待開發」項目：只在 Mock 模式模擬，參數格式為暫定
+      close_seat(p) { return idem(p, 'close_seat', () => {
+        const s = db.seats.find(x => x.seat_code === p.p_seat_code); if (!s) fail('SEAT_NOT_FOUND'); if (s.status !== 'occupied') fail('SEAT_UNAVAILABLE');
+        const ses = db.seat_sessions.find(x => x.seat_id === s.id && !x.ended_at); const end = new Date();
+        const mins = ses ? Math.max(60, Math.ceil((end - new Date(ses.started_at)) / 60000)) : 60; const amount = Math.ceil(mins * (ses ? ses.hourly_rate : 78) / 60);
+        if (ses) { ses.ended_at = end.toISOString(); change('seat_sessions', 'UPDATE', ses); }
+        s.status = 'cleaning'; s.version++; s.updated_at = iso(); audit(p.p_client_id, 'close_seat', s.id, { minutes: mins, amount }); change('seats', 'UPDATE', s);
+        return { success: true, seat_code: s.seat_code, status: 'cleaning', minutes: mins, amount, version: s.version }; }); },
+      set_seat_status(p) { return idem(p, 'set_seat_status', () => {
+        const s = db.seats.find(x => x.seat_code === p.p_seat_code); if (!s) fail('SEAT_NOT_FOUND');
+        if (!['available', 'cleaning', 'maintenance', 'reserved'].includes(p.p_status)) fail('HTTP', '狀態不正確'); if (s.status === 'occupied') fail('SEAT_UNAVAILABLE');
+        s.status = p.p_status; s.version++; s.updated_at = iso(); audit(p.p_client_id, 'set_seat_status', s.id, { status: s.status }); change('seats', 'UPDATE', s);
+        return { success: true, seat_code: s.seat_code, status: s.status, version: s.version }; }); },
+      transfer_seat(p) { return idem(p, 'transfer_seat', () => {
+        const a = db.seats.find(x => x.seat_code === p.p_from_seat_code), b = db.seats.find(x => x.seat_code === p.p_to_seat_code); if (!a || !b) fail('SEAT_NOT_FOUND');
+        if (a.status !== 'occupied' || b.status !== 'available') fail('SEAT_UNAVAILABLE');
+        const ses = db.seat_sessions.find(x => x.seat_id === a.id && !x.ended_at); if (ses) { ses.seat_id = b.id; change('seat_sessions', 'UPDATE', ses); }
+        a.status = 'cleaning'; b.status = 'occupied'; a.version++; b.version++; a.updated_at = b.updated_at = iso();
+        audit(p.p_client_id, 'transfer_seat', b.id, { from: a.seat_code, to: b.seat_code, reason: p.p_reason || '' }); change('seats', 'UPDATE', a); change('seats', 'UPDATE', b);
+        return { success: true, from_seat_code: a.seat_code, to_seat_code: b.seat_code }; }); },
+      create_member(p) { return idem(p, 'create_member', () => {
+        const name = String(p.p_name || '').trim(); if (!name) fail('HTTP', '姓名必填');
+        const n = db.members.length + 1; const m = { id: uuidv4(), member_code: 'M' + String(n).padStart(4, '0'), name, phone: p.p_phone || null, membership_level: 1, created_at: iso() };
+        while (db.members.some(x => x.member_code === m.member_code)) m.member_code = 'M' + String(++n).padStart(4, '0');
+        db.members.push(m); audit(p.p_client_id, 'create_member', m.id, { member_code: m.member_code }); change('members', 'INSERT', m);
+        return { success: true, member_id: m.id, member_code: m.member_code }; }); },
+      restock_product(p) { return idem(p, 'restock_product', () => {
+        const pr = db.products.find(x => x.sku === p.p_sku); if (!pr) fail('PRODUCT_NOT_FOUND'); const q = Number(p.p_quantity); if (!Number.isInteger(q) || q <= 0) fail('INVALID_QUANTITY');
+        const inv = db.inventory.find(x => x.product_id === pr.id); inv.quantity += q; inv.version++; inv.updated_at = iso(); audit(p.p_client_id, 'restock_product', pr.id, { sku: pr.sku, quantity: q }); change('inventory', 'UPDATE', inv);
+        return { success: true, sku: pr.sku, quantity: inv.quantity }; }); },
+      create_order(p) { return idem(p, 'create_order', () => {
+        const s = db.seats.find(x => x.seat_code === p.p_seat_code); if (!s) fail('SEAT_NOT_FOUND'); const items = Array.isArray(p.p_items) ? p.p_items : []; if (!items.length) fail('INVALID_QUANTITY');
+        const lines = items.map(it => { const pr = db.products.find(x => x.sku === it.sku && x.is_active); if (!pr) fail('PRODUCT_NOT_FOUND'); if (!['', '少冰', '不辣'].includes(it.note || '')) fail('INVALID_NOTE'); const q = Number(it.quantity); if (!Number.isInteger(q) || q <= 0 || q > 20) fail('INVALID_QUANTITY'); return { sku: pr.sku, name: pr.name, price: pr.price, quantity: Number(it.quantity) || 1, note: it.note || '' }; });
+        const o = { id: uuidv4(), seat_code: s.seat_code, member_id: p.p_member_id || null, items: lines, total: lines.reduce((a, x) => a + x.price * x.quantity, 0), status: 'pending', client_id: p.p_client_id, created_at: iso() };
+        db.orders.unshift(o); audit(p.p_client_id, 'create_order', o.id, { seat_code: s.seat_code, total: o.total }); change('orders', 'INSERT', o);
+        return { success: true, order_id: o.id, status: o.status, total: o.total }; }); },
+      update_order_status(p) { return idem(p, 'update_order_status', () => {
+        const o = db.orders.find(x => x.id === p.p_order_id); if (!o) fail('HTTP', '找不到訂單');
+        if (p.p_status === 'accepted') { for (const it of o.items) { const pr = db.products.find(x => x.sku === it.sku); const inv = db.inventory.find(x => x.product_id === pr.id); if (inv.quantity < it.quantity) fail('INSUFFICIENT_STOCK'); } for (const it of o.items) { const pr = db.products.find(x => x.sku === it.sku); const inv = db.inventory.find(x => x.product_id === pr.id); inv.quantity -= it.quantity; inv.version++; change('inventory', 'UPDATE', inv); } }
+        o.status = p.p_status; audit(p.p_client_id, 'update_order_status', o.id, { status: o.status }); change('orders', 'UPDATE', o);
+        return { success: true, order_id: o.id, status: o.status }; }); }
+    };
+    // 每次讀寫前都從儲存重新載入：多個分頁共用同一份模擬資料庫，不會互相蓋掉
+    function fresh() { try { const x = JSON.parse(store.get(KEY) || 'null'); if (x && (x.rev || 0) >= (db.rev || 0)) db = x; } catch (e) {} }
+    // 分頁間的 localStorage 同步可能比通知慢，通知裡帶著最新版本，版本較新才採用
+    function adopt(snap) { if (snap && (snap.rev || 0) > (db.rev || 0)) db = snap; }
+    const TABLES = { seats: () => db.seats, seat_sessions: () => db.seat_sessions, members: () => db.members, products: () => db.products, inventory: () => db.inventory, audit_logs: () => db.audit_logs, orders: () => db.orders };
+    return {
+      rpc(fn, p) { if (!RPC[fn]) throw new ApiError('NOT_IMPLEMENTED', fn); fresh(); let out; try { out = RPC[fn](JSON.parse(JSON.stringify(p))); } catch (e) { outbox = []; db = JSON.parse(store.get(KEY) || 'null') || db; throw e; } save(); flush(); return JSON.parse(JSON.stringify(out)); },
+      select(table) { fresh(); if (!TABLES[table]) throw new ApiError('NOT_IMPLEMENTED', table); return JSON.parse(JSON.stringify(TABLES[table]())); },
+      reload(snap) { adopt(snap); fresh(); },
+      reset() { const r = db.rev || 0; db = seed(); db.rev = r; save(); outbox = []; emit({ table: '*', type: 'RESET', snapshot: db }); }
+    };
+  }
+
+  // ---- 組合 ----
+  function create(opts) {
+    opts = opts || {};
+    const store = opts.store || (isBrowser ? lsStore() : memStore());
+    const config = createConfig(store, opts.defaults, opts.ns);
+    const log = createLog();
+    const reqs = createRequestManager(store, opts.ns);
+    const listeners = [];
+    const status = { mode: config.get().MOCK_MODE ? 'mock' : 'live', realtime: 'off', lastSync: null, error: null };
+    const statusSubs = [];
+    const setStatus = (p) => { Object.assign(status, p); statusSubs.forEach(f => f({ ...status })); };
+    const bc = isBrowser && typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('netcafe-mock') : null;
+    const emitLocal = (ev) => listeners.forEach(f => { try { f(ev); } catch (e) {} });
+    const strip = (ev) => { const { snapshot, ...rest } = ev; return rest; };
+    const mock = createMockBackend(store, (ev) => { emitLocal(strip(ev)); if (bc) bc.postMessage(ev); });
+    if (bc) bc.onmessage = (m) => { if (config.get().MOCK_MODE) { mock.reload(m.data && m.data.snapshot); emitLocal(strip(m.data || {})); } };
+    // 備援：file:// 開啟時部分瀏覽器不支援 BroadcastChannel，改聽 localStorage 的 storage 事件
+    if (isBrowser && !bc) window.addEventListener('storage', (e) => { if (e.key === 'netcafe.mock.db' && config.get().MOCK_MODE) { mock.reload(); emitLocal({ table: '*', type: 'RESYNC' }); } });
+    const live = createApiClient(config, log);
+    const isMock = () => config.get().MOCK_MODE;
+
+    // 寫入：opKey 相同就沿用 request_id；網路錯誤自動重試 2 次（同 id、同參數）
+    async function rpc(fn, params, opKey) {
+      const c = config.get(); const base = { ...params, p_client_id: c.CLIENT_ID };
+      const key = opKey || (fn + ':' + uuidv4());
+      const id = reqs.idFor(key, fn, base); const body = { p_request_id: id, ...base };
+      if (isMock()) {
+        try { const out = mock.rpc(fn, body); log.add({ dir: 'MOCK', fn, ok: true, ms: 0, req: id, out }); reqs.done(key); return out; }
+        catch (e) { log.add({ dir: 'MOCK', fn, ok: false, ms: 0, req: id, err: e.code }); if (e.code !== 'NETWORK') reqs.done(key); throw e; }
+      }
+      if (!LIVE_RPC.includes(fn) && !DEV_RPC.includes(fn)) { const e = new ApiError('NOT_IMPLEMENTED', fn + ' 尚在後端開發清單'); log.add({ dir: 'RPC', fn, ok: false, ms: 0, req: id, err: e.code }); throw e; }
+      let last;
+      for (let i = 0; i < 3; i++) {
+        try { const out = await live.rpc(fn, body); reqs.done(key); return out; }
+        catch (e) { last = e; if (!['NETWORK', 'TIMEOUT'].includes(e.code)) { reqs.done(key); throw e; } await new Promise(r => setTimeout(r, 600 * (i + 1))); }
+      }
+      throw last; // 仍未完成：request_id 保留在待重送清單，下次同一操作會沿用
+    }
+    // 指定 request_id 重送（測試冪等或手動補送待重送交易用）
+    async function replay(fn, params, request_id) {
+      const key = 'replay:' + request_id; const m = reqs.pending(); m[key] = { id: request_id, sig: fn + ':' + JSON.stringify({ ...params, p_client_id: config.get().CLIENT_ID }), ts: Date.now() };
+      (opts.store || store).set('netcafe.pending' + (opts.ns ? '.' + opts.ns : ''), JSON.stringify(m));
+      return rpc(fn, params, key);
+    }
+    async function select(table, query) { if (isMock()) return mock.select(table); return live.select(table, query); }
+
+    // ---- 服務 ----
+    const SeatService = {
+      list: () => select('seats', 'select=id,seat_code,status,version,updated_at&order=seat_code.asc'),
+      activeSessions: () => isMock() ? mock.select('seat_sessions').filter(s => !s.ended_at) : select('seat_sessions', 'select=*&ended_at=is.null'),
+      open: (seat_code, member_id, opKey) => rpc('open_seat', { p_seat_code: seat_code, p_member_id: member_id || null }, opKey),
+      close: (seat_code, opKey) => rpc('close_seat', { p_seat_code: seat_code }, opKey),
+      setStatus: (seat_code, st, opKey) => rpc('set_seat_status', { p_seat_code: seat_code, p_status: st }, opKey),
+      transfer: (from, to, reason, opKey) => rpc('transfer_seat', { p_from_seat_code: from, p_to_seat_code: to, p_reason: reason || '' }, opKey)
+    };
+    const MemberService = {
+      list: () => select('members', 'select=id,member_code,name,phone,membership_level,created_at&order=member_code.asc'),
+      create: (name, phone, opKey) => rpc('create_member', { p_name: name, p_phone: phone || null }, opKey)
+    };
+    const InventoryService = {
+      products: () => select('products', 'select=id,sku,name,price,is_active&order=sku.asc'),
+      stock: () => select('inventory', 'select=product_id,quantity,version,updated_at'),
+      sell: (sku, quantity, opKey) => rpc('sell_product', { p_sku: sku, p_quantity: quantity }, opKey),
+      restock: (sku, quantity, opKey) => rpc('restock_product', { p_sku: sku, p_quantity: quantity }, opKey)
+    };
+    const OrderService = {
+      list: () => select('orders', 'select=*&order=created_at.desc&limit=50'),
+      create: (seat_code, member_id, items, opKey) => rpc('create_order', { p_seat_code: seat_code, p_member_id: member_id || null, p_items: items }, opKey),
+      setStatus: (order_id, st, opKey) => rpc('update_order_status', { p_order_id: order_id, p_status: st }, opKey)
+    };
+    const StatisticsService = { auditLogs: () => select('audit_logs', 'select=*&order=created_at.desc&limit=50') };
+
+    // ---- Realtime：Live 用 supabase-js 的 postgres_changes；Mock 用 BroadcastChannel ----
+    let channel = null, sbClient = null;
+    const RealtimeService = {
+      on(f) { listeners.push(f); },
+      async start(tables) {
+        await RealtimeService.stop();
+        if (isMock()) { setStatus({ realtime: 'mock' }); return; }
+        const lib = (isBrowser && window.supabase) || opts.supabaseLib;
+        const c = config.get();
+        if (!lib || !c.SUPABASE_PUBLISHABLE_KEY) { setStatus({ realtime: 'unavailable' }); return; }
+        sbClient = lib.createClient(c.SUPABASE_URL, c.SUPABASE_PUBLISHABLE_KEY, { realtime: { params: { eventsPerSecond: 10 } } });
+        if (c.ACCESS_TOKEN) sbClient.realtime.setAuth(c.ACCESS_TOKEN);
+        channel = sbClient.channel('netcafe-' + c.CLIENT_ID);
+        (tables || ['seats', 'seat_sessions', 'members', 'products', 'inventory', 'orders']).forEach(t => channel.on('postgres_changes', { event: '*', schema: 'public', table: t }, (p) => emitLocal({ table: t, type: p.eventType, row: p.new && Object.keys(p.new).length ? p.new : p.old })));
+        channel.subscribe((st) => { setStatus({ realtime: st === 'SUBSCRIBED' ? 'live' : st === 'CLOSED' || st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' ? 'down' : 'connecting' }); if (st === 'SUBSCRIBED') emitLocal({ table: '*', type: 'RESYNC' }); });
+      },
+      async stop() { if (channel && sbClient) { try { await sbClient.removeChannel(channel); } catch (e) {} } channel = null; }
+    };
+
+    // ---- SyncManager：先取完整狀態，再處理即時事件；重新連線後重抓 ----
+    const SyncManager = {
+      async loadAll(parts) {
+        const want = parts || ['seats', 'sessions', 'members', 'products', 'stock'];
+        const out = {}, errors = {};
+        const jobs = { seats: SeatService.list, sessions: SeatService.activeSessions, members: MemberService.list, products: InventoryService.products, stock: InventoryService.stock, orders: OrderService.list, audit: StatisticsService.auditLogs };
+        await Promise.all(want.map(async k => { try { out[k] = await jobs[k](); } catch (e) { errors[k] = e; } }));
+        setStatus({ lastSync: Date.now(), error: Object.keys(errors).length ? errors : null });
+        return { data: out, errors };
+      }
+    };
+
+    async function testConnection() {
+      if (isMock()) return { ok: true, text: 'Mock 模式：使用本機模擬後端（不跨裝置）' };
+      const steps = [];
+      try { await live.select('seats', 'select=seat_code&limit=1'); steps.push('✔ 讀取 seats 成功'); } catch (e) { steps.push('✘ 讀取 seats：' + e.text); }
+      try { await live.select('products', 'select=sku&limit=1'); steps.push('✔ 讀取 products 成功'); } catch (e) { steps.push('✘ 讀取 products：' + e.text); }
+      const ok = steps.every(s => s.startsWith('✔'));
+      return { ok, text: steps.join('\n') };
+    }
+    config.onChange(c => { setStatus({ mode: c.MOCK_MODE ? 'mock' : 'live' }); });
+
+    return { VERSION, LIVE_RPC, DEV_RPC, PLANNED, ERR_TEXT, ApiError, uuidv4, config, log, requests: reqs, status: () => ({ ...status }), onStatus: f => statusSubs.push(f),
+      rpc, replay, SeatService, MemberService, InventoryService, OrderService, StatisticsService, RealtimeService, SyncManager, testConnection, resetMock: () => mock.reset() };
+  }
+
+  const api = { create, VERSION, DEFAULTS, LIVE_RPC, DEV_RPC, PLANNED, ApiError, uuidv4 };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NetcafeAPI = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+(function(){
+'use strict';
+const CLIENT_DEFAULT = (new URLSearchParams(location.search).get('client')) || 'client_a';
+const api = NetcafeAPI.create({ ns: 'pos.' + CLIENT_DEFAULT, defaults: { CLIENT_ID: CLIENT_DEFAULT } });
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S = { tab: 'seats', seats: [], sessions: [], members: [], products: [], stock: [], orders: [], errors: {}, busy: {}, qty: {}, flash: {} };
+
+// ---------- 小工具 ----------
+let tt; function toast(msg, kind){ const t = $('#toast'); t.textContent = msg; t.className = 'toast on ' + (kind||''); clearTimeout(tt); tt = setTimeout(()=>t.className='toast', 2600); }
+const errText = e => (e && e.text) || (e && e.message) || String(e);
+const money = n => 'NT$' + Number(n||0).toLocaleString();
+const since = iso => { const m = Math.max(0, Math.floor((Date.now()-new Date(iso))/60000)); return Math.floor(m/60)+':'+String(m%60).padStart(2,'0'); };
+const LBL = { available:'空位', occupied:'使用中', reserved:'預約', cleaning:'待清潔', maintenance:'維修' };
+
+// 同一個按鈕在請求完成前不能重複送出；失敗時畫面不改成成功
+async function run(busyKey, fn, okMsg){
+  if (S.busy[busyKey]) return; S.busy[busyKey] = true; render();
+  try { const r = await fn(); if (okMsg) toast(typeof okMsg === 'function' ? okMsg(r) : okMsg, 'good'); await reload(); return r; }
+  catch(e){ toast(errText(e), 'bad'); }
+  finally { delete S.busy[busyKey]; render(); }
+}
+
+// ---------- 資料 ----------
+let reloading = null, again = false;
+async function reload(){
+  if (reloading) { again = true; return reloading; }
+  reloading = (async () => {
+    do { again = false;
+      const parts = ['seats','sessions','members','products','stock','orders'];
+      const prevSeats = Object.fromEntries(S.seats.map(s=>[s.seat_code, s.version]));
+      const { data, errors } = await api.SyncManager.loadAll(parts);
+      for (const k of Object.keys(data)) S[k] = data[k] || [];
+      S.errors = errors;
+      S.seats.forEach(s => { if (prevSeats[s.seat_code] && prevSeats[s.seat_code] !== s.version) S.flash[s.seat_code] = Date.now(); });
+    } while (again);
+  })();
+  try { await reloading; } finally { reloading = null; render(); }
+}
+let rq = false; function queueReload(){ if (rq) return; rq = true; queueMicrotask(() => { rq = false; reload(); }); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) reload(); });
+api.RealtimeService.on(ev => { queueReload(); if (ev.table === 'members' && ev.type === 'INSERT' && ev.row) toast('新會員：' + ev.row.name + '（' + ev.row.member_code + '）', 'good'); if (ev.table === 'orders' && ev.type === 'INSERT' && ev.row) toast('App 新點餐：' + ev.row.seat_code + ' ' + money(ev.row.total), 'good'); });
+api.onStatus(renderStatus);
+window.__netcafe = { api, S }; // 除錯用
+
+// ---------- 畫面 ----------
+function renderStatus(){
+  const c = api.config.get(), st = api.status();
+  $('#hdClient').textContent = c.CLIENT_ID.toUpperCase() + ' · 開台系統';
+  $('#dMode').className = 'dot ' + (c.MOCK_MODE ? 'y' : 'g'); $('#tMode').textContent = c.MOCK_MODE ? 'Mock 模擬' : 'Live 後端';
+  const rtMap = { live:['c','即時同步中'], mock:['y','同裝置同步'], connecting:['y','連線中…'], down:['r','即時中斷'], unavailable:['r','即時未啟用'], off:['','即時 —'] };
+  const r = rtMap[st.realtime] || rtMap.off; $('#dRt').className = 'dot ' + r[0]; $('#tRt').textContent = r[1];
+}
+function errBanner(keys){ const list = keys.filter(k => S.errors[k]); if (!list.length) return ''; return '<div class="warn">讀取失敗：' + list.map(k => esc(k) + '：' + esc(errText(S.errors[k]))).join('；') + '<br>Live 模式需要後端開放 RLS 讀取權限；請到 ⚙ 設定按「測試連線」。</div>'; }
+
+function viewSeats(){
+  const occ = S.seats.filter(s=>s.status==='occupied').length, cln = S.seats.filter(s=>s.status==='cleaning').length;
+  const sesBySeat = Object.fromEntries(S.sessions.map(s=>[s.seat_id, s]));
+  return errBanner(['seats','sessions']) + `
+  <div class="kpi">
+    <div class="card"><h3>使用中</h3><b>${occ}<small class="note"> / ${S.seats.length}</small></b></div>
+    <div class="card"><h3>空位</h3><b>${S.seats.filter(s=>s.status==='available').length}</b></div>
+    <div class="card"><h3>待清潔</h3><b>${cln}</b></div>
+    <div class="card"><h3>非會員時租</h3><b>${money(78)}</b><span class="note">後端決定計費，前端只顯示</span></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2>座位 A01–A50</h2><button class="btn sm" data-a="reload">重新整理</button></div>
+    <div class="legend"><span>● 空位</span><span style="color:var(--red)">● 使用中</span><span style="color:var(--or)">● 待清潔（點兩下清除）</span><span style="color:var(--pu)">● 預約</span><span>● 維修</span></div>
+    <div class="seats">${S.seats.length ? S.seats.map(s => { const ses = sesBySeat[s.id]; const f = S.flash[s.seat_code] && Date.now()-S.flash[s.seat_code] < 1000;
+      return `<button class="seat ${s.status}${f?' flash':''}" data-seat="${esc(s.seat_code)}"><span class="sd"></span>${esc(s.seat_code)}<small>${s.status==='occupied' && ses ? since(ses.started_at) : LBL[s.status]||s.status}</small></button>`; }).join('') : '<div class="empty" style="grid-column:1/-1">尚未讀到座位</div>'}</div>
+  </div>`;
+}
+function seatSheet(code){
+  const s = S.seats.find(x=>x.seat_code===code); if (!s) return;
+  const ses = S.sessions.find(x=>x.seat_id===s.id); const free = S.seats.filter(x=>x.status==='available');
+  const live = !api.config.get().MOCK_MODE;
+  const todo = t => live ? ` <span class="tag todo" title="${t}：dev-setup.sql 建立的 DEV 擴充 API">DEV</span>` : ' <span class="tag mock">Mock</span>';
+  openSheet(`<h2>${esc(code)}　<span class="tag">${LBL[s.status]||s.status}</span> <span class="tag en">v${s.version}</span></h2>
+  ${s.status==='available' ? `
+    <p class="note">開台會呼叫 <b class="en">open_seat</b>（已上線），由後端鎖定座位並計算 version，兩台開台軟體同時按只會有一台成功。</p>
+    <div class="field"><label>會員（第一版後端僅支援非會員計時）</label><select id="opMember"><option value="">非會員（NT$78/時）</option>${S.members.map(m=>`<option value="${esc(m.id)}">${esc(m.member_code)}　${esc(m.name)}　Lv${m.membership_level}</option>`).join('')}</select></div>
+    <div class="row"><button class="btn pri" data-a="open" data-code="${esc(code)}" ${S.busy['open:'+code]?'disabled':''}>${S.busy['open:'+code]?'送出中…':'開台'}</button><button class="btn" data-a="status" data-code="${esc(code)}" data-st="maintenance">設為維修${todo('set_seat_status')}</button><button class="btn" data-a="close-sheet">取消</button></div>`
+  : s.status==='occupied' ? `
+    <p>開始：<b class="num">${ses ? new Date(ses.started_at).toLocaleTimeString() : '—'}</b>　已用：<b class="num">${ses ? since(ses.started_at) : '—'}</b>　時租：<b class="num">${ses ? money(ses.hourly_rate) : '—'}</b></p>
+    <div class="row" style="flex-wrap:wrap">
+      <button class="btn red" data-a="close" data-code="${esc(code)}">結帳關台${todo('close_seat')}</button>
+    </div>
+    <h3 style="margin-top:14px">更換包廂${todo('transfer_seat')}</h3>
+    <div class="row"><select id="tfTo" class="field" style="margin:0;padding:9px;background:var(--bg);border:1px solid var(--ln);border-radius:10px">${free.map(f=>`<option>${esc(f.seat_code)}</option>`).join('')}</select>
+    <select id="tfWhy" style="padding:9px;background:var(--bg);border:1px solid var(--ln);border-radius:10px"><option>設備故障</option><option>打翻飲料</option><option>顧客要求</option><option>噪音</option><option>其他</option></select>
+    <button class="btn" data-a="transfer" data-code="${esc(code)}">換位</button></div>`
+  : `<div class="row"><button class="btn pri" data-a="status" data-code="${esc(code)}" data-st="available">設為空位${todo('set_seat_status')}</button><button class="btn" data-a="close-sheet">關閉</button></div>`}
+  `);
+}
+function viewStock(){
+  const inv = Object.fromEntries(S.stock.map(i=>[i.product_id, i]));
+  return errBanner(['products','stock']) + `<div class="grid2"><div class="card">
+    <div class="row" style="justify-content:space-between"><h2>進銷貨　<span class="tag live">sell_product 已上線</span></h2><button class="btn sm" data-a="reload">重新整理</button></div>
+    <p class="note">在這台賣出，後端扣庫存後，另一台開台軟體會即時看到剩餘數量。庫存不足由後端拒絕，畫面不會先扣。</p>
+    <table><tr><th>SKU</th><th>品名</th><th>售價</th><th>庫存</th><th>數量</th><th></th><th></th></tr>
+    ${S.products.map(p => { const q = S.qty[p.sku] || 1; const st = inv[p.id]; const b = S.busy['sell:'+p.sku];
+      return `<tr><td class="en">${esc(p.sku)}</td><td>${esc(p.name)}${p.is_active?'':' <span class="tag">停售</span>'}</td><td class="num">${money(p.price)}</td>
+      <td><span class="stock ${st && st.quantity<10?'low':''}">${st ? st.quantity : '—'}</span></td>
+      <td><span class="qty"><button class="btn sm" data-a="q" data-sku="${esc(p.sku)}" data-d="-1">−</button><b class="num">${q}</b><button class="btn sm" data-a="q" data-sku="${esc(p.sku)}" data-d="1">＋</button></span></td>
+      <td><button class="btn pri sm" data-a="sell" data-sku="${esc(p.sku)}" ${b||!p.is_active?'disabled':''}>${b?'送出中…':'賣出'}</button></td>
+      <td><button class="btn sm" data-a="restock" data-sku="${esc(p.sku)}">進貨 +${q}</button></td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">尚未讀到商品</td></tr>'}
+    </table>
+  </div><div class="card"><h2>最近異動</h2><div class="log">${api.log.items().filter(l=>/sell_product|restock_product|create_order|update_order_status/.test(l.fn)).slice(0,20).map(logLine).join('') || '<div class="empty">尚無</div>'}</div></div></div>`;
+}
+function viewOrders(){
+  const pend = S.orders.filter(o=>o.status==='pending'), rest = S.orders.filter(o=>o.status!=='pending').slice(0,20);
+  const card = o => `<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><b class="en" style="font-size:18px">${esc(o.seat_code)}</b><span class="tag ${o.status==='pending'?'mock':''}">${({pending:'待接單',accepted:'製作中',served:'已送達',cancelled:'已取消'})[o.status]||o.status}</span></div>
+    <div class="note">${new Date(o.created_at).toLocaleTimeString()}　來源 ${esc(o.client_id)}</div>
+    ${o.items.map(i=>`<div class="row" style="justify-content:space-between"><span>${esc(i.name)} × ${i.quantity}${i.note?' <span class="tag">'+esc(i.note)+'</span>':''}</span><span class="num">${money(i.price*i.quantity)}</span></div>`).join('')}
+    <div class="row" style="justify-content:space-between;margin-top:8px"><b class="num">${money(o.total)}</b><span class="row">
+    ${o.status==='pending' ? `<button class="btn red sm" data-a="ord" data-id="${o.id}" data-st="cancelled">取消</button><button class="btn pri sm" data-a="ord" data-id="${o.id}" data-st="accepted">接單（扣庫存）</button>` : o.status==='accepted' ? `<button class="btn pri sm" data-a="ord" data-id="${o.id}" data-st="served">已送達</button>` : ''}</span></div></div>`;
+  return errBanner(['orders']) + `<div class="grid2"><div><h2>待接單 <span class="tag ${api.config.get().MOCK_MODE?'mock">Mock':'todo">DEV'}</span></h2>${pend.map(card).join('') || '<div class="card empty">目前沒有新點餐</div>'}</div><div><h2>最近訂單</h2>${rest.map(card).join('') || '<div class="card empty">尚無</div>'}</div></div>`;
+}
+function viewMembers(){
+  return errBanner(['members']) + `<div class="grid2"><div class="card"><div class="row" style="justify-content:space-between"><h2>會員（${S.members.length}）</h2><button class="btn sm" data-a="reload">重新整理</button></div>
+  <p class="note">會員從 App 註冊後寫進後端，這裡會即時跳出。測試期間只能用假資料。</p>
+  <table><tr><th>編號</th><th>姓名</th><th>電話</th><th>等級</th><th>建立</th></tr>${S.members.map(m=>`<tr><td class="en">${esc(m.member_code)}</td><td>${esc(m.name)}</td><td class="num">${esc(m.phone||'—')}</td><td>Lv${m.membership_level}</td><td class="note">${new Date(m.created_at).toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">尚無會員</td></tr>'}</table></div>
+  <div class="card"><h2>櫃檯新增會員 ${api.config.get().MOCK_MODE?'<span class="tag mock">Mock</span>':'<span class="tag todo">DEV</span>'}</h2>
+  <div class="field"><label>姓名（測試用假名）</label><input id="mName" maxlength="20" placeholder="例：測試小明"></div>
+  <div class="field"><label>電話（可留空）</label><input id="mPhone" maxlength="15" inputmode="tel" placeholder="0900000000"></div>
+  <button class="btn pri" data-a="addMember" ${S.busy.addMember?'disabled':''}>${S.busy.addMember?'送出中…':'新增'}</button></div></div>`;
+}
+function logLine(l){ return `<div class="${l.ok?'good':'bad'}">${new Date(l.ts).toLocaleTimeString()}　${esc(l.dir)} ${esc(l.fn)}　${l.ok?'OK':'✘ '+esc(l.err)}　${l.ms}ms${l.req?'<br>　request_id '+esc(l.req):''}</div>`; }
+function viewLog(){
+  const pend = api.requests.pending();
+  return `<div class="grid2"><div class="card"><h2>API 呼叫紀錄</h2><div class="log">${api.log.items().map(logLine).join('') || '<div class="empty">尚無呼叫</div>'}</div></div>
+  <div class="card"><h2>待重送交易</h2><p class="note">網路逾時的交易保留原 request_id，再按一次同樣操作會沿用同一個 id，後端不會重複扣款或扣庫存。</p>
+  <div class="log">${Object.entries(pend).map(([k,v])=>`<div>${esc(k)}<br>　${esc(v.id)}</div>`).join('') || '<div class="empty">沒有待重送</div>'}</div>
+  <h2 style="margin-top:16px">API 狀態</h2><table>${NetcafeAPI.LIVE_RPC.map(f=>`<tr><td class="en">${f}</td><td><span class="tag live">已上線</span></td></tr>`).join('')}${NetcafeAPI.DEV_RPC.map(f=>`<tr><td class="en">${f}</td><td><span class="tag todo">DEV 擴充（dev-setup.sql）</span></td></tr>`).join('')}</table></div></div>`;
+}
+function render(){
+  renderStatus();
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
+  const v = { seats: viewSeats, stock: viewStock, orders: viewOrders, members: viewMembers, log: viewLog }[S.tab];
+  const keep = {}; ['mName','mPhone','opMember','tfTo','tfWhy'].forEach(id => { const el = document.getElementById(id); if (el) keep[id] = el.value; });
+  $('#main').innerHTML = v();
+  if (sheetSeat) seatSheet(sheetSeat);
+  Object.entries(keep).forEach(([id,val]) => { const el = document.getElementById(id); if (el && [...(el.options||[{value:val}])].some(o=>o.value===val)) el.value = val; });
+}
+
+// ---------- 設定（API Key 輸入）----------
+function settingsSheet(first){
+  const c = api.config.get();
+  sheetSeat = null;
+  openSheet(`<h2>後端連線設定</h2>
+  ${first ? '<div class="warn">第一次開啟：請填入後端組提供的 <b>Publishable Key</b>，或先用 Mock 模式試操作。</div>' : ''}
+  <div class="field"><label>模式</label><select id="cMode"><option value="1" ${c.MOCK_MODE?'selected':''}>Mock 模擬（不連後端、只在本機）</option><option value="0" ${c.MOCK_MODE?'':'selected'}>Live 連線（Supabase 後端）</option></select></div>
+  <div class="field"><label>SUPABASE_URL</label><input id="cUrl" class="en" value="${esc(c.SUPABASE_URL)}" autocomplete="off" spellcheck="false"></div>
+  <div class="field"><label>SUPABASE_PUBLISHABLE_KEY（只能填 sb_publishable_ 或 anon 金鑰）</label><div class="row"><input id="cKey" class="en" type="password" value="${esc(c.SUPABASE_PUBLISHABLE_KEY)}" placeholder="sb_publishable_…" autocomplete="off" spellcheck="false"><button class="btn sm" data-a="eye">顯示</button></div></div>
+  <div class="field"><label>CLIENT_ID（這台機器的代號）</label><select id="cClient"><option ${c.CLIENT_ID==='client_a'?'selected':''}>client_a</option><option ${c.CLIENT_ID==='client_b'?'selected':''}>client_b</option></select></div>
+  <div class="field"><label>CONNECTION_TIMEOUT（毫秒）</label><input id="cTo" class="en" inputmode="numeric" value="${c.CONNECTION_TIMEOUT}"></div>
+  <div class="field"><label>員工登入 Token（選填；後端開放 Auth 後才需要）</label><input id="cTok" class="en" type="password" value="${esc(c.ACCESS_TOKEN)}" autocomplete="off"></div>
+  <div class="note" style="margin-bottom:12px">🔒 金鑰只存在這台裝置的瀏覽器。<b>禁止</b>填入 service_role、sb_secret_ 金鑰或資料庫密碼，填入會被拒絕。</div>
+  <pre id="cTest" class="log" style="white-space:pre-wrap;margin:0 0 12px"></pre>
+  <div class="row" style="flex-wrap:wrap"><button class="btn pri" data-a="saveCfg">儲存並連線</button><button class="btn" data-a="testCfg">測試連線</button>${c.MOCK_MODE?'<button class="btn red" data-a="resetMock">重置 Mock 資料</button>':''}<span class="sp"></span><button class="btn" data-a="close-sheet">關閉</button></div>`);
+}
+function readCfgForm(){ return { MOCK_MODE: $('#cMode').value === '1', SUPABASE_URL: $('#cUrl').value, SUPABASE_PUBLISHABLE_KEY: $('#cKey').value, CLIENT_ID: $('#cClient').value, CONNECTION_TIMEOUT: $('#cTo').value, ACCESS_TOKEN: $('#cTok').value.trim() }; }
+
+// ---------- Sheet ----------
+let sheetSeat = null;
+function openSheet(html){ $('#sheetBody').innerHTML = html; $('#sheet').classList.add('on'); }
+function closeSheet(){ sheetSeat = null; $('#sheet').classList.remove('on'); }
+$('#sheet').addEventListener('pointerdown', e => { if (e.target.id === 'sheet') closeSheet(); });
+
+// ---------- 事件 ----------
+let lastTap = { code: null, t: 0 };
+document.addEventListener('click', async e => {
+  const tab = e.target.closest('[data-tab]'); if (tab) { S.tab = tab.dataset.tab; render(); return; }
+  if (e.target.closest('#gear')) { settingsSheet(false); return; }
+  const seat = e.target.closest('[data-seat]');
+  if (seat) { const code = seat.dataset.seat; const s = S.seats.find(x=>x.seat_code===code);
+    const now = Date.now(); const dbl = lastTap.code === code && now - lastTap.t < 350; lastTap = { code, t: now };
+    if (s && s.status === 'cleaning' && dbl) { closeSheet(); run('st:'+code, () => api.SeatService.setStatus(code, 'available', 'st:'+code+':available'), code + ' 已清潔'); return; }
+    if (s && s.status === 'cleaning') { setTimeout(() => { if (lastTap.code === code && Date.now() - lastTap.t >= 340) { sheetSeat = code; seatSheet(code); } }, 360); return; }
+    sheetSeat = code; seatSheet(code); return; }
+  const a = e.target.closest('[data-a]'); if (!a) return; const d = a.dataset;
+  switch (d.a) {
+    case 'close-sheet': closeSheet(); break;
+    case 'reload': reload(); break;
+    case 'open': { const mem = ($('#opMember')||{}).value || null; await run('open:'+d.code, () => api.SeatService.open(d.code, mem, 'open:'+d.code+':'+(mem||'')), r => r.seat_code + ' 開台成功（時租 ' + money(r.hourly_rate) + '）'); if (!S.busy['open:'+d.code]) { const s = S.seats.find(x=>x.seat_code===d.code); if (s && s.status!=='available') seatSheet(d.code); } break; }
+    case 'close': await run('close:'+d.code, () => api.SeatService.close(d.code, 'close:'+d.code), r => r.seat_code + ' 關台：' + r.minutes + ' 分鐘 ' + money(r.amount)); closeSheet(); break;
+    case 'status': await run('st:'+d.code, () => api.SeatService.setStatus(d.code, d.st, 'st:'+d.code+':'+d.st), d.code + ' → ' + LBL[d.st]); closeSheet(); break;
+    case 'transfer': { const to = $('#tfTo').value, why = $('#tfWhy').value; if (!to) { toast('沒有空位可換', 'bad'); break; } await run('tf:'+d.code, () => api.SeatService.transfer(d.code, to, why, 'tf:'+d.code+':'+to), d.code + ' → ' + to + '（' + why + '）'); closeSheet(); break; }
+    case 'q': S.qty[d.sku] = Math.max(1, Math.min(99, (S.qty[d.sku]||1) + Number(d.d))); render(); break;
+    case 'sell': { const q = S.qty[d.sku]||1; await run('sell:'+d.sku, () => api.InventoryService.sell(d.sku, q, 'sell:'+d.sku+':'+q+':'+Date.now()), r => '賣出 ' + r.sku + ' × ' + r.sold_quantity + '，剩 ' + r.remaining_quantity); S.qty[d.sku] = 1; break; }
+    case 'restock': { const q = S.qty[d.sku]||1; await run('rs:'+d.sku, () => api.InventoryService.restock(d.sku, q, 'rs:'+d.sku+':'+q+':'+Date.now()), r => r.sku + ' 進貨後庫存 ' + r.quantity); break; }
+    case 'ord': await run('ord:'+d.id, () => api.OrderService.setStatus(d.id, d.st, 'ord:'+d.id+':'+d.st), '訂單已更新'); break;
+    case 'addMember': { const n = $('#mName').value.trim(), p = $('#mPhone').value.trim(); if (!n) { toast('請填姓名', 'bad'); break; } const r = await run('addMember', () => api.MemberService.create(n, p, 'mem:'+n+':'+p), r => '已建立 ' + r.member_code); if (r) { $('#mName').value=''; $('#mPhone').value=''; } break; }
+    case 'eye': { const k = $('#cKey'); k.type = k.type === 'password' ? 'text' : 'password'; a.textContent = k.type === 'password' ? '顯示' : '隱藏'; break; }
+    case 'testCfg': { const out = $('#cTest'); out.textContent = '測試中…'; try { api.config.set(readCfgForm()); const r = await api.testConnection(); out.textContent = r.text; out.className = 'log ' + (r.ok?'good':'bad'); } catch(err){ out.textContent = errText(err); out.className = 'log bad'; } break; }
+    case 'saveCfg': try { api.config.set(readCfgForm()); closeSheet(); toast('設定已儲存', 'good'); await api.RealtimeService.start(); await reload(); } catch(err){ const out = $('#cTest'); out.textContent = errText(err); out.className = 'log bad'; } break;
+    case 'resetMock': api.resetMock(); toast('Mock 資料已重置'); closeSheet(); reload(); break;
+  }
+});
+setInterval(() => { if (S.tab === 'seats' && !$('#sheet').classList.contains('on')) render(); }, 30000);
+// 即時推播沒連上時（後端未開 Realtime、網路被擋），每 5 秒重抓一次，畫面仍會跟上
+setInterval(() => { if (!api.config.get().MOCK_MODE && api.status().realtime !== 'live' && !document.hidden) reload(); }, 5000);
+window.addEventListener('online', () => { api.RealtimeService.start(); reload(); });
+
+// ---------- 啟動 ----------
+(async () => {
+  const c = api.config.get(); render();
+  await api.RealtimeService.start(); await reload();
+  if (!c.MOCK_MODE && !c.SUPABASE_PUBLISHABLE_KEY) settingsSheet(true);
+  else if (!localStorage.getItem('netcafe.seen.'+CLIENT_DEFAULT)) { try { localStorage.setItem('netcafe.seen.'+CLIENT_DEFAULT,'1'); } catch(e){} settingsSheet(true); }
+})();
+})();
+</script>
+</body>
+</html>

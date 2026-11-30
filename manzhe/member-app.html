@@ -2,574 +2,779 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="theme-color" content="#060913">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>慢著 MANZHE 會員 App｜雲端後端版</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAIYI 中控示範站</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
-:root{--bg:#060913;--pn:#0B1120;--pn2:#111a2e;--ln:#1d2942;--tx:#e8eef9;--mu:#8090ad;--cy:#00C7E6;--pu:#A23BFF;--ok:#21d07a;--red:#ff4d6a;--or:#ff9d2e;--yl:#ffd34d}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.45 "Noto Sans TC",system-ui,sans-serif;overscroll-behavior:none}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;touch-action:manipulation;transition:transform .08s}
-button:active{transform:scale(.96)}
-.en,.num{font-family:"Space Grotesk","Noto Sans TC",sans-serif}
-#app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:rgba(6,9,19,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
-.logo{width:72px;height:30px;border:1.5px dashed #33456b;border-radius:7px;display:grid;place-items:center;font:700 10px "Space Grotesk";color:#5d6f95;letter-spacing:.15em}
-.sp{flex:1}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:99px;background:var(--pn2);font-size:11px;color:var(--mu)}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--mu)}.dot.g{background:var(--ok)}.dot.y{background:var(--yl)}.dot.r{background:var(--red)}.dot.c{background:var(--cy);box-shadow:0 0 6px var(--cy)}
-.gear{background:var(--pn2);width:36px;height:36px;border-radius:10px}
-main{flex:1;padding:16px 16px 96px}
-.card{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:12px}
-h2{margin:0 0 10px;font-size:18px}h3{margin:0 0 8px;font-size:13px;color:var(--mu);font-weight:500}
-.btn{white-space:nowrap;background:var(--pn2);padding:12px 16px;border-radius:12px;font-weight:700;box-shadow:inset 0 0 0 1px var(--ln);width:100%}
-.btn.pri{background:linear-gradient(135deg,var(--cy),var(--pu));color:#04101a;box-shadow:none}
-.btn.sm{width:auto;padding:7px 12px;font-size:13px}
-.btn:disabled{opacity:.45;pointer-events:none}
-.field{display:grid;gap:5px;margin-bottom:12px}.field label{font-size:12px;color:var(--mu)}
-.field input,.field select{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:12px;width:100%;font-size:16px}
-.row{display:flex;gap:8px;align-items:center}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;background:rgba(11,17,32,.96);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
-.tabbar div{display:flex;width:100%;max-width:480px}
-.tabbar button{flex:1;background:none;padding:10px 0 12px;color:var(--mu);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.tabbar button i{font-style:normal;font-size:20px}.tabbar button.on{color:var(--cy)}
-.mcard{background:linear-gradient(135deg,#0d2a3f,#2a1250);border:1px solid rgba(0,199,230,.35);border-radius:20px;padding:20px;position:relative;overflow:hidden}
-.mcard::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(0,199,230,.35),transparent 70%)}
-.mcard .code{font:700 34px "Space Grotesk";letter-spacing:.08em;margin:6px 0}
-.qrbox{background:#fff;border-radius:14px;padding:14px;display:grid;place-items:center;margin-top:12px}
-.qrbox svg{width:180px;height:180px}
-.seats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.seat{aspect-ratio:1;border-radius:10px;background:var(--pn2);box-shadow:inset 0 0 0 1px var(--ln);display:grid;place-items:center;font:700 13px "Space Grotesk"}
-.seat.occupied{box-shadow:inset 0 0 0 2px var(--red);color:#ff8ea0}.seat.cleaning{box-shadow:inset 0 0 0 2px var(--or)}.seat.maintenance{opacity:.4}.seat.reserved{box-shadow:inset 0 0 0 2px var(--pu)}
-.seat.mine{background:linear-gradient(135deg,var(--cy),var(--pu));color:#04101a;box-shadow:none}
-.prod{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln)}
-.prod .nm{flex:1}.prod .nm small{display:block;color:var(--mu);font-size:12px}
-.qty{display:flex;align-items:center;gap:8px}.qty button{width:32px;height:32px;border-radius:10px;background:var(--pn2);box-shadow:inset 0 0 0 1px var(--ln);font-weight:700}.qty b{min-width:18px;text-align:center}
-.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{padding:6px 12px;border-radius:99px;background:var(--pn2);box-shadow:inset 0 0 0 1px var(--ln);font-size:13px}.chip.on{box-shadow:inset 0 0 0 1.5px var(--cy);color:var(--cy)}
-.cartbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));width:min(448px,calc(100% - 32px));z-index:4}
-.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:6px;background:var(--pn2);color:var(--mu)}
-.tag.mock{background:rgba(255,211,77,.14);color:var(--yl)}.tag.todo{background:rgba(162,59,255,.16);color:#c993ff}.tag.live{background:rgba(33,208,122,.14);color:var(--ok)}
-.steps{display:flex;gap:4px;margin-top:8px}.steps span{flex:1;height:4px;border-radius:2px;background:var(--ln)}.steps span.on{background:var(--cy)}
-.note{font-size:12px;color:var(--mu);line-height:1.6}
-.warn{background:rgba(255,157,46,.1);border:1px solid rgba(255,157,46,.35);color:#ffc27e;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
-.sheet{position:fixed;inset:0;background:rgba(3,6,14,.7);display:none;align-items:flex-end;justify-content:center;z-index:20}
-.sheet.on{display:flex}.sheet .card{width:100%;max-width:480px;border-radius:20px 20px 0 0;margin:0;max-height:92vh;overflow:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
-.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--pn2);border:1px solid var(--ln);padding:10px 16px;border-radius:12px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:90vw}
-.toast.on{opacity:1}.toast.bad{border-color:var(--red);color:#ffb3bf}.toast.good{border-color:var(--ok)}
-.log{font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap}.good{color:#7fe8b4}.bad{color:#ff8ea0}
-.empty{color:var(--mu);text-align:center;padding:20px 0}
+/* VOICE: 店內營運中控台，冷靜、精準、即時
+   IDEA: 平板 POS 與會員 App 透過同一台會員伺服器互相亮燈
+   PICTURE: 慢著 3F/4F 平面圖＋可操作的手機 App
+   COLOUR and TYPE: 駭異科技品牌深海軍藍、青色、紫色；Noto Sans TC＋Space Grotesk
+   LAYOUT: 雙螢幕（左 POS、右手機）＋資料流；#pos／#app 可單獨開在兩台裝置 */
+:root{color-scheme:dark;--bg:#060913;--panel:#0B1120;--p2:#0F182B;--line:#1C2740;--l2:#2A3A5C;--ink:#E6EDF7;--mute:#8FA3C4;--soft:#B9C6DC;--cy:#00C7E6;--cyd:#0F2A36;--pu:#A23BFF;--pud:#2A1A45;--red:#F43F5E;--grn:#22C55E;--org:#F97316;--amb:#FBBF24}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Noto Sans TC',system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:none;border:0}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+input,select{height:44px;border:1px solid var(--l2);background:#060913;border-radius:10px;padding:0 12px;font-size:15px}
+.num{font-family:'Space Grotesk',sans-serif}
+.top{display:flex;align-items:center;gap:14px;padding:10px max(2vw,14px);border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+.logo{width:34px;height:34px;border:1.5px dashed var(--cy);border-radius:6px;display:grid;place-items:center;font:9px 'Space Grotesk';color:var(--cy);flex:none}
+.brand b{display:block;font:700 16px 'Space Grotesk';letter-spacing:1px}.brand small{color:var(--mute);font-size:12px}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg a{padding:8px 14px;border-radius:8px;color:var(--soft);text-decoration:none;font-size:14px}.seg a.on{background:var(--cy);color:#04121A;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid var(--line);border-radius:20px;font-size:13px;color:var(--soft);white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 412px;gap:16px;padding:16px max(2vw,14px);align-items:start}
+body.v-pos .wrap,body.v-app .wrap{grid-template-columns:minmax(0,1fr)}body.v-pos #appPane,body.v-app #posPane{display:none}body.v-app .wrap{justify-items:center}
+@media(max-width:1180px){.wrap{grid-template-columns:minmax(0,1fr)}#appPane{justify-self:center}}
+/* POS */
+.posbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative;min-height:720px;display:flex;flex-direction:column}
+.pnav{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pnav .t{height:40px;padding:0 14px;border-radius:10px;color:var(--soft);font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.pnav .t.on{background:var(--cy);color:#04121A;font-weight:700}
+.badge{background:var(--pu);color:#fff;border-radius:9px;font-size:11px;padding:0 7px;font-family:'Space Grotesk'}
+.pbody{flex:1;display:flex;min-height:0}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 320px;flex:1}
+@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+.mapw{padding:8px 10px;border-right:1px solid var(--line)}
+.mapw svg{width:100%;height:auto;display:block}
+.seat,.ztag{cursor:pointer}
+.side{padding:12px 14px;display:flex;flex-direction:column;gap:9px;max-height:820px;overflow:auto}
+.page{flex:1;padding:14px 16px;display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:860px}
+.card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--p2)}
+.req{border:1.5px solid var(--pu);background:#1A1030;border-radius:12px;padding:10px 12px;animation:glow 1.4s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 3px #A23BFF33}}
+@media(prefers-reduced-motion:reduce){.req{animation:none}}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--l2);background:#111A2E;padding:0 14px;font-size:14px}
+.btn.p{background:var(--cy);border-color:var(--cy);color:#04121A;font-weight:700}
+.btn.u{background:var(--pu);border-color:var(--pu);color:#fff;font-weight:700}
+.btn.r{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.btn.g{background:transparent}.btn.s{min-height:36px;font-size:13px;padding:0 10px}
+.opt{min-height:44px;border-radius:10px;border:1.5px solid var(--l2);font-size:14px;padding:0 10px}
+.opt.on{border-color:var(--cy);background:var(--cyd)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.grow{flex:1}
+.mute{color:var(--mute);font-size:13px}.soft{color:var(--soft)}.big{font-size:22px;font-weight:700}
+.pill{font-size:12px;padding:2px 8px;border-radius:8px;white-space:nowrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.g4{grid-template-columns:1fr 1fr}}
+.kpi .mute{display:block}.kpi b{font:700 26px 'Space Grotesk'}
+.tile{min-height:90px;text-align:left;padding:10px 12px;border-radius:14px;background:var(--p2);border:1.5px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.tile .q{position:absolute;top:8px;right:8px;background:var(--pu);color:#fff;border-radius:14px;min-width:26px;height:26px;display:grid;place-items:center;font:700 14px 'Space Grotesk'}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.cats button{flex:none;height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--l2);font-size:14px}
+.cats button.on{background:var(--cy);color:#04121A;border-color:var(--cy);font-weight:700}
+.list>div{display:grid;gap:10px;align-items:center;padding:9px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+.sw{width:50px;height:28px;border-radius:14px;padding:3px;display:flex;background:var(--l2)}.sw i{width:22px;height:22px;border-radius:11px;background:#fff}.sw.on{background:var(--cy);justify-content:flex-end}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pad button{height:56px;border-radius:12px;background:#111A2E;font:24px 'Space Grotesk'}
+.modal{position:absolute;inset:0;background:#02050CD9;display:flex;align-items:center;justify-content:center;z-index:5;padding:12px}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;max-height:100%;overflow:auto}
+.paper{background:#fff;color:#111;padding:16px 14px 20px;display:flex;flex-direction:column;gap:5px;border-radius:2px}
+.paper .dash{border-top:2px dashed #111;margin:4px 0}
+.note{background:#111;color:#fff;font-weight:900;padding:1px 8px;align-self:flex-start;margin-left:40px}
+/* phone */
+.phone{width:390px;height:820px;border-radius:44px;border:10px solid #1A2133;background:#070B15;position:relative;overflow:hidden;box-shadow:0 30px 80px #0008}
+body.v-app .phone{width:min(430px,100%);height:calc(100vh - 100px);min-height:640px;border-radius:24px;border-width:6px}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column}
+.ph-top{padding:16px 18px 8px;display:flex;align-items:center;gap:10px}
+.ph-body{flex:1;overflow:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:#0A0F1C}
+.tabs button{height:62px;color:var(--mute);font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.tabs button.on{color:var(--cy)}
+.hero{border-radius:18px;padding:16px;background:linear-gradient(135deg,#0F2A36,#1A1030);border:1px solid var(--l2)}
+.item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #141E33}
+.add{width:42px;height:42px;border-radius:12px;border:1px solid var(--cy);background:var(--cyd);color:var(--cy);font-size:22px;flex:none}
+.step{display:flex;gap:4px}.step span{flex:1;height:5px;border-radius:3px;background:#1C2740}.step span.on{background:var(--cy)}
+.sheet{position:absolute;inset:0;background:#02050CCC;display:flex;align-items:flex-end;z-index:4}
+.sheet>div{width:100%;background:var(--panel);border-radius:22px 22px 0 0;padding:18px;display:flex;flex-direction:column;gap:10px;max-height:85%;overflow:auto}
+.cartbar{margin:0 12px 10px;border-radius:16px;background:var(--cy);color:#04121A;min-height:56px;display:flex;align-items:center;padding:0 16px;font-weight:700;gap:10px}
+.flow{margin:0 max(2vw,14px) 24px;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px 16px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr)}}
+.nodes{display:flex;align-items:center;gap:6px}.node{flex:1;border:1px solid var(--l2);border-radius:12px;padding:10px;text-align:center;font-size:13px}.node b{display:block;font-size:14px}
+.feed{display:flex;flex-direction:column;gap:4px;max-height:190px;overflow:auto;font-size:13px}.feed div{display:grid;grid-template-columns:48px 104px minmax(0,1fr);gap:8px}
+.solo .seg,.solo .flow{display:none}
+body.solo-app header.top{display:none}body.solo-app .wrap{padding:0;display:block}body.solo-app #appPane{width:100%;justify-self:stretch;display:block}
+body.solo-app .phone{width:100%;max-width:520px;margin:0 auto;height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}
+body.solo-app .scr{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.cfgbtn{background:var(--panel2,#111a2e);border:1px solid var(--line);color:var(--ink);border-radius:10px;width:40px;height:40px;font-size:18px;cursor:pointer}
+#cfgBox{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:30}#cfgBox.on{display:flex}
+#cfgBox .in{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(520px,92vw);display:grid;gap:10px}
+#cfgBox input{background:#060913;border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:11px;font:15px 'Space Grotesk',sans-serif;width:100%}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#04121A;padding:12px 20px;border-radius:24px;font-weight:700;z-index:20;display:none;max-width:92vw}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>window.MANZHE_CFG={"url": "https://ugxlbfmdyntbqgaczcug.supabase.co", "key": "sb_publishable_CCUQ7QPKIw88oSQi1DhKFQ_lFiF85lu", "client": "member_app", "view": "app"};</script>
 </head>
-<body>
-<div id="app">
-  <header><div class="logo">LOGO</div><b>慢著 MANZHE</b><span class="sp"></span><span class="pill"><span class="dot" id="dMode"></span><span id="tMode">—</span></span><button class="gear" id="gear">⚙</button></header>
-  <main id="main"></main>
-</div>
-<div class="tabbar"><div id="tabs">
-  <button data-tab="home" class="on"><i>◉</i>會員</button><button data-tab="seats"><i>▦</i>座位</button><button data-tab="menu"><i>☕</i>點餐</button><button data-tab="orders"><i>☰</i>我的訂單</button>
+<body class="v-dual">
+<header class="top">
+  <div class="logo" aria-hidden="true">LOGO</div>
+  <div class="brand"><b>HAIYI 中控示範站</b><small>慢著 MANZHE｜平板 POS × 會員 App × 會員伺服器</small></div>
+  <nav class="seg" aria-label="畫面"><a href="#dual" data-v="dual">雙螢幕</a><a href="#pos" data-v="pos">只開平板 POS</a><a href="#app" data-v="app">只開手機 App</a></nav>
+  <span class="grow"></span>
+  <span class="chip" id="conn"><span class="dot" style="background:var(--amb)"></span>連線中…</span>
+  <button class="cfgbtn" id="cfgBtn" type="button" title="伺服器設定" hidden>⚙</button>
+</header>
+<main class="wrap">
+  <section id="posPane" aria-label="平板 POS"><div class="posbox" id="pos"></div></section>
+  <section id="appPane" aria-label="手機 App"><div class="phone"><div class="scr" id="app"></div></div></section>
+</main>
+<section class="flow" aria-label="即時資料流">
+  <div>
+    <div class="row" style="margin-bottom:10px"><b>即時資料流</b><span class="mute">任何一端改資料，另一端立刻跟著動</span></div>
+    <div class="nodes"><div class="node"><b>手機 App</b><span class="mute">QR・點餐</span></div><span style="color:var(--pu)">⇄</span><div class="node" style="border-color:var(--pu)"><b>會員伺服器</b><span class="mute" id="srvMode">共享資料庫</span></div><span style="color:var(--pu)">⇄</span><div class="node"><b>平板 POS</b><span class="mute">開台・出單・結帳</span></div></div>
+  </div>
+  <div class="feed" id="feed" data-keep="feed"></div>
+</section>
+<div id="cfgBox" role="dialog" aria-label="伺服器設定"><div class="in">
+  <b style="font-size:18px">伺服器設定</b>
+  <span class="mute" style="font-size:13px">已內建慢著的伺服器，一般不用改。要接別的 Supabase 專案才填；留空就用內建。</span>
+  <label class="mute" for="cfgUrl">SUPABASE_URL</label><input id="cfgUrl" autocomplete="off" spellcheck="false" placeholder="https://xxxx.supabase.co">
+  <label class="mute" for="cfgKey">Publishable Key（只能填 sb_publishable_）</label><input id="cfgKey" type="password" autocomplete="off" spellcheck="false" placeholder="sb_publishable_…">
+  <span class="mute" id="cfgMsg" style="min-height:20px"></span>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="cfgReset" type="button">改回內建</button><button class="btn" id="cfgClose" type="button">取消</button><button class="btn pri" id="cfgSave" type="button">儲存並重新連線</button></div>
 </div></div>
-<div class="sheet" id="sheet"><div class="card" id="sheetBody"></div></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
-<script>/* Netcafe Backend — API Service Layer（依 API Contract v0.1）
- * 瀏覽器：以 script 標籤載入本檔後使用 window.NetcafeAPI
- * Node 18+：const NetcafeAPI = require('./netcafe-api.cjs')
- * 模組：Config / RequestManager / ApiClient / SeatService / MemberService / InventoryService /
- *       OrderService / StatisticsService / RealtimeService / SyncManager / MockBackend
- * 規則：所有寫入走 RPC；每個新操作產生新的 UUID v4；重送沿用原 request_id 與相同參數；
- *       API 失敗不改本地畫面；不可在客戶端放 service_role / secret key。 */
-(function (root) {
-  'use strict';
-  const isBrowser = typeof window !== 'undefined';
-  const VERSION = 'v0.1';
-  const DEFAULTS = {
-    SUPABASE_URL: 'https://norxogksujghztlcvpwp.supabase.co',
-    SUPABASE_PUBLISHABLE_KEY: '',
-    ACCESS_TOKEN: '',
-    CLIENT_ID: 'client_a',
-    CONNECTION_TIMEOUT: 8000,
-    MOCK_MODE: true
-  };
-  // 契約中「已提供 SQL」的 RPC；其他功能在 Live 模式回 NOT_IMPLEMENTED，Mock 模式可模擬
-  const LIVE_RPC = ['open_seat', 'sell_product'];
-  // DEV 擴充：由 supabase/dev-setup.sql 建立；後端沒有部署時會回 404 → NOT_IMPLEMENTED
-  const DEV_RPC = ['close_seat', 'set_seat_status', 'transfer_seat', 'create_member', 'restock_product', 'create_order', 'update_order_status'];
-  const PLANNED = ['get_seats', 'close_seat', 'transfer_seat', 'create_member', 'get_members', 'update_member', 'get_inventory', 'restock_product', 'create_order', 'checkout', 'recharge_wallet', 'deduct_wallet', 'refund_payment', 'get_statistics'];
-  const ERR_TEXT = {
-    SEAT_NOT_FOUND: '找不到這個座位', SEAT_UNAVAILABLE: '座位目前不能開台', REQUEST_ID_CONFLICT: '交易編號重複但內容不同',
-    MEMBER_PRICING_NOT_IMPLEMENTED: '後端第一版只支援非會員計時開台', PRODUCT_NOT_FOUND: '找不到這個商品', INSUFFICIENT_STOCK: '庫存不足',
-    INVALID_QUANTITY: '數量不正確', NOT_IMPLEMENTED: '後端尚未提供這個 API', NETWORK: '連不到後端', TIMEOUT: '連線逾時',
-    UNAUTHORIZED: '金鑰或登入無效', INVALID_CLIENT_ID: 'CLIENT_ID 不被後端接受', INVALID_NOTE: '備註只能選少冰或不辣', INVALID_STATUS: '狀態不能這樣改', INVALID_NAME: '姓名必填且不超過 20 字', INVALID_PHONE: '電話格式不正確', FORBIDDEN: '這台裝置沒有權限', ORDER_NOT_FOUND: '找不到訂單', INVALID_REQUEST_ID: '交易編號格式錯誤', FORBIDDEN_KEY: '禁止使用 secret / service_role 金鑰', NO_KEY: '尚未填入 Publishable Key', HTTP: '後端回應錯誤'
-  };
-  class ApiError extends Error {
-    constructor(code, message, info) { super(message || ERR_TEXT[code] || code); this.code = code; this.info = info || null; }
-    get text() { return (ERR_TEXT[this.code] || this.code) + (this.message && this.message !== ERR_TEXT[this.code] ? '（' + this.message + '）' : ''); }
-  }
-  function uuidv4() {
-    const c = (typeof crypto !== 'undefined' && crypto) || (typeof require === 'function' ? require('node:crypto') : null);
-    if (c && c.randomUUID) return c.randomUUID();
-    const b = new Uint8Array(16); (c && c.getRandomValues ? c.getRandomValues(b) : b.forEach((_, i) => { b[i] = Math.random() * 256 | 0; }));
-    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
-    const h = [...b].map(x => x.toString(16).padStart(2, '0')).join('');
-    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
-  }
-  // ---- 儲存：瀏覽器 localStorage；Node 由呼叫端傳入 ----
-  function memStore() { const m = {}; return { get: k => (k in m ? m[k] : null), set: (k, v) => { m[k] = v; }, del: k => { delete m[k]; } }; }
-  function lsStore() { try { const ls = window.localStorage; ls.setItem('__t', '1'); ls.removeItem('__t'); return { get: k => ls.getItem(k), set: (k, v) => ls.setItem(k, v), del: k => ls.removeItem(k) }; } catch (e) { return memStore(); } }
-
-  // ---- Config ----
-  function checkKey(key) {
-    if (!key) return null;
-    if (/^sb_secret_/i.test(key)) return 'FORBIDDEN_KEY';
-    if (/^eyJ/.test(key)) { try { const p = JSON.parse((isBrowser ? atob : (s => Buffer.from(s, 'base64').toString()))(key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); if (p.role === 'service_role') return 'FORBIDDEN_KEY'; } catch (e) {} }
-    return null;
-  }
-  function createConfig(store, initial, ns) {
-    const CK = 'netcafe.config' + (ns ? '.' + ns : '');
-    let cfg = { ...DEFAULTS, ...(initial || {}) };
-    try { const s = store.get(CK); if (s) cfg = { ...cfg, ...JSON.parse(s) }; } catch (e) {}
-    const listeners = [];
-    return {
-      get: () => ({ ...cfg }),
-      set(patch) {
-        const next = { ...cfg, ...patch };
-        next.SUPABASE_URL = String(next.SUPABASE_URL || '').trim().replace(/\/+$/, '');
-        next.SUPABASE_PUBLISHABLE_KEY = String(next.SUPABASE_PUBLISHABLE_KEY || '').trim();
-        next.CONNECTION_TIMEOUT = Math.max(2000, Math.min(60000, Number(next.CONNECTION_TIMEOUT) || 8000));
-        next.MOCK_MODE = !!next.MOCK_MODE;
-        const bad = checkKey(next.SUPABASE_PUBLISHABLE_KEY) || checkKey(next.ACCESS_TOKEN);
-        if (bad) throw new ApiError(bad);
-        if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(next.SUPABASE_URL) && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(next.SUPABASE_URL)) throw new ApiError('HTTP', 'SUPABASE_URL 格式不正確');
-        cfg = next; store.set(CK, JSON.stringify(cfg)); listeners.forEach(f => f(cfg));
-        return { ...cfg };
-      },
-      onChange(f) { listeners.push(f); },
-      masked: () => cfg.SUPABASE_PUBLISHABLE_KEY ? cfg.SUPABASE_PUBLISHABLE_KEY.slice(0, 12) + '…' + cfg.SUPABASE_PUBLISHABLE_KEY.slice(-4) : '（未填）'
-    };
-  }
-
-  // ---- RequestManager：同一操作重送沿用原 request_id ----
-  function createRequestManager(store, ns) {
-    const KEY = 'netcafe.pending' + (ns ? '.' + ns : '');
-    const load = () => { try { return JSON.parse(store.get(KEY) || '{}'); } catch (e) { return {}; } };
-    const save = (m) => store.set(KEY, JSON.stringify(m));
-    return {
-      // opKey 由呼叫端決定（例如畫面上這一次按下的動作），同一個 opKey 未完成前都用同一個 id
-      idFor(opKey, fn, params) { const m = load(); const sig = fn + ':' + JSON.stringify(params); if (m[opKey] && m[opKey].sig === sig) return m[opKey].id; const id = uuidv4(); m[opKey] = { id, sig, ts: Date.now() }; save(m); return id; },
-      done(opKey) { const m = load(); delete m[opKey]; save(m); },
-      pending() { return load(); }
-    };
-  }
-
-  // ---- 共用：日誌 ----
-  function createLog() { const items = [], subs = []; return { add(e) { items.unshift({ ts: Date.now(), ...e }); if (items.length > 100) items.pop(); subs.forEach(f => f(items)); }, items: () => items.slice(), on: f => subs.push(f) }; }
-
-  // ---- ApiClient（Live）----
-  function createApiClient(config, log) {
-    async function call(method, path, body) {
-      const c = config.get();
-      if (!c.SUPABASE_PUBLISHABLE_KEY) throw new ApiError('NO_KEY');
-      const headers = { 'Content-Type': 'application/json', apikey: c.SUPABASE_PUBLISHABLE_KEY, Accept: 'application/json' };
-      // 新版 sb_publishable_ 金鑰不是 JWT，只放 apikey；有使用者登入 Token 才放 Authorization
-      if (c.ACCESS_TOKEN) headers.Authorization = 'Bearer ' + c.ACCESS_TOKEN;
-      else if (/^eyJ/.test(c.SUPABASE_PUBLISHABLE_KEY)) headers.Authorization = 'Bearer ' + c.SUPABASE_PUBLISHABLE_KEY;
-      const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const t = setTimeout(() => ctl && ctl.abort(), c.CONNECTION_TIMEOUT);
-      let res;
-      try { res = await fetch(c.SUPABASE_URL + path, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: ctl ? ctl.signal : undefined }); }
-      catch (e) { throw new ApiError(e && e.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK', e && e.message); }
-      finally { clearTimeout(t); }
-      let data = null; const txt = await res.text(); try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
-      if (!res.ok) {
-        const msg = data && (data.message || data.error || data.hint) || ('HTTP ' + res.status);
-        const known = Object.keys(ERR_TEXT).find(k => String(msg).includes(k) || (data && data.code === k));
-        if (res.status === 401 || res.status === 403) throw new ApiError(known || 'UNAUTHORIZED', msg, data);
-        if (res.status === 404 && /function|rpc/i.test(String(msg))) throw new ApiError('NOT_IMPLEMENTED', msg, data);
-        throw new ApiError(known || 'HTTP', msg, data);
-      }
-      return data;
-    }
-    return {
-      async rpc(fn, params) {
-        const t0 = Date.now();
-        try {
-          const data = await call('POST', '/rest/v1/rpc/' + fn, params);
-          if (data && data.success === false) { const code = data.error || data.code || 'HTTP'; throw new ApiError(code, data.message, data); }
-          log.add({ dir: 'RPC', fn, ok: true, ms: Date.now() - t0, req: params.p_request_id, out: data });
-          return data;
-        } catch (e) { log.add({ dir: 'RPC', fn, ok: false, ms: Date.now() - t0, req: params.p_request_id, err: e.code }); throw e; }
-      },
-      async select(table, query) {
-        const t0 = Date.now();
-        try { const data = await call('GET', '/rest/v1/' + table + (query ? '?' + query : '')); log.add({ dir: 'GET', fn: table, ok: true, ms: Date.now() - t0 }); return data; }
-        catch (e) { log.add({ dir: 'GET', fn: table, ok: false, ms: Date.now() - t0, err: e.code }); throw e; }
-      }
-    };
-  }
-
-  // ---- MockBackend：依契約的測試資料與錯誤碼；同一裝置的分頁之間用 BroadcastChannel 同步 ----
-  function createMockBackend(store, emit) {
-    const KEY = 'netcafe.mock.db';
-    const iso = () => new Date().toISOString();
-    function seed() {
-      const seats = []; for (let i = 1; i <= 50; i++) seats.push({ id: uuidv4(), seat_code: 'A' + String(i).padStart(2, '0'), status: 'available', version: 1, updated_at: iso() });
-      const members = [['M0001', '測試會員一', 1], ['M0002', '測試會員二', 2], ['M0003', '測試會員三', 3]].map(([member_code, name, membership_level]) => ({ id: uuidv4(), member_code, name, phone: null, membership_level, created_at: iso() }));
-      const products = [['P001', '可樂', 40], ['P002', '泡麵', 65], ['P003', '炸雞塊', 90]].map(([sku, name, price]) => ({ id: uuidv4(), sku, name, price, is_active: true }));
-      const inventory = products.map(p => ({ product_id: p.id, quantity: 100, version: 1, updated_at: iso() }));
-      return { seats, members, products, inventory, seat_sessions: [], audit_logs: [], api_requests: [], orders: [] };
-    }
-    const save = () => { db.rev = (db.rev || 0) + 1; store.set(KEY, JSON.stringify(db)); };
-    let db; try { db = JSON.parse(store.get(KEY) || 'null'); } catch (e) { db = null; } if (!db) { db = seed(); save(); }
-    const fail = (code, msg) => { throw new ApiError(code, msg); };
-    const audit = (client_id, action, target_id, details) => { db.audit_logs.unshift({ id: uuidv4(), client_id, action, target_id, details, created_at: iso() }); db.audit_logs = db.audit_logs.slice(0, 300); };
-    function idem(p, action, run) {
-      if (!p.p_request_id || !/^[0-9a-f-]{36}$/i.test(p.p_request_id)) fail('HTTP', 'p_request_id 必須是 UUID');
-      const payload = JSON.stringify(p); const prev = db.api_requests.find(r => r.request_id === p.p_request_id);
-      if (prev) { if (prev.action !== action || prev.payload !== payload) fail('REQUEST_ID_CONFLICT'); return prev.response; }
-      const response = run(); db.api_requests.unshift({ request_id: p.p_request_id, action, payload, response, created_at: iso() }); db.api_requests = db.api_requests.slice(0, 500); save(); return response;
-    }
-    let outbox = []; // 先寫入儲存、再通知其他分頁，避免對方讀到舊資料
-    const change = (table, type, row) => outbox.push({ table, type, row: JSON.parse(JSON.stringify(row)) });
-    const flush = () => { const evs = outbox; outbox = []; evs.forEach((ev, i) => emit(i === evs.length - 1 ? { ...ev, snapshot: db } : ev)); };
-    const RPC = {
-      open_seat(p) { return idem(p, 'open_seat', () => {
-        const s = db.seats.find(x => x.seat_code === p.p_seat_code); if (!s) fail('SEAT_NOT_FOUND'); if (s.status !== 'available') fail('SEAT_UNAVAILABLE');
-        if (p.p_member_id) fail('MEMBER_PRICING_NOT_IMPLEMENTED');
-        s.status = 'occupied'; s.version++; s.updated_at = iso();
-        const ses = { id: uuidv4(), seat_id: s.id, member_id: null, pricing_plan: 'hourly_non_member', hourly_rate: 78, started_at: iso(), ended_at: null };
-        db.seat_sessions.unshift(ses); audit(p.p_client_id, 'open_seat', s.id, { seat_code: s.seat_code, session_id: ses.id });
-        change('seats', 'UPDATE', s); change('seat_sessions', 'INSERT', ses);
-        return { success: true, seat_code: s.seat_code, session_id: ses.id, status: 'occupied', hourly_rate: 78, version: s.version }; }); },
-      sell_product(p) { return idem(p, 'sell_product', () => {
-        const pr = db.products.find(x => x.sku === p.p_sku && x.is_active); if (!pr) fail('PRODUCT_NOT_FOUND');
-        const q = Number(p.p_quantity); if (!Number.isInteger(q) || q <= 0 || q > 999) fail('INVALID_QUANTITY');
-        const inv = db.inventory.find(x => x.product_id === pr.id); if (!inv || inv.quantity < q) fail('INSUFFICIENT_STOCK');
-        inv.quantity -= q; inv.version++; inv.updated_at = iso(); audit(p.p_client_id, 'sell_product', pr.id, { sku: pr.sku, quantity: q });
-        change('inventory', 'UPDATE', inv);
-        return { success: true, sku: pr.sku, sold_quantity: q, remaining_quantity: inv.quantity }; }); },
-      // ↓ 以下為契約「待開發」項目：只在 Mock 模式模擬，參數格式為暫定
-      close_seat(p) { return idem(p, 'close_seat', () => {
-        const s = db.seats.find(x => x.seat_code === p.p_seat_code); if (!s) fail('SEAT_NOT_FOUND'); if (s.status !== 'occupied') fail('SEAT_UNAVAILABLE');
-        const ses = db.seat_sessions.find(x => x.seat_id === s.id && !x.ended_at); const end = new Date();
-        const mins = ses ? Math.max(60, Math.ceil((end - new Date(ses.started_at)) / 60000)) : 60; const amount = Math.ceil(mins * (ses ? ses.hourly_rate : 78) / 60);
-        if (ses) { ses.ended_at = end.toISOString(); change('seat_sessions', 'UPDATE', ses); }
-        s.status = 'cleaning'; s.version++; s.updated_at = iso(); audit(p.p_client_id, 'close_seat', s.id, { minutes: mins, amount }); change('seats', 'UPDATE', s);
-        return { success: true, seat_code: s.seat_code, status: 'cleaning', minutes: mins, amount, version: s.version }; }); },
-      set_seat_status(p) { return idem(p, 'set_seat_status', () => {
-        const s = db.seats.find(x => x.seat_code === p.p_seat_code); if (!s) fail('SEAT_NOT_FOUND');
-        if (!['available', 'cleaning', 'maintenance', 'reserved'].includes(p.p_status)) fail('HTTP', '狀態不正確'); if (s.status === 'occupied') fail('SEAT_UNAVAILABLE');
-        s.status = p.p_status; s.version++; s.updated_at = iso(); audit(p.p_client_id, 'set_seat_status', s.id, { status: s.status }); change('seats', 'UPDATE', s);
-        return { success: true, seat_code: s.seat_code, status: s.status, version: s.version }; }); },
-      transfer_seat(p) { return idem(p, 'transfer_seat', () => {
-        const a = db.seats.find(x => x.seat_code === p.p_from_seat_code), b = db.seats.find(x => x.seat_code === p.p_to_seat_code); if (!a || !b) fail('SEAT_NOT_FOUND');
-        if (a.status !== 'occupied' || b.status !== 'available') fail('SEAT_UNAVAILABLE');
-        const ses = db.seat_sessions.find(x => x.seat_id === a.id && !x.ended_at); if (ses) { ses.seat_id = b.id; change('seat_sessions', 'UPDATE', ses); }
-        a.status = 'cleaning'; b.status = 'occupied'; a.version++; b.version++; a.updated_at = b.updated_at = iso();
-        audit(p.p_client_id, 'transfer_seat', b.id, { from: a.seat_code, to: b.seat_code, reason: p.p_reason || '' }); change('seats', 'UPDATE', a); change('seats', 'UPDATE', b);
-        return { success: true, from_seat_code: a.seat_code, to_seat_code: b.seat_code }; }); },
-      create_member(p) { return idem(p, 'create_member', () => {
-        const name = String(p.p_name || '').trim(); if (!name) fail('HTTP', '姓名必填');
-        const n = db.members.length + 1; const m = { id: uuidv4(), member_code: 'M' + String(n).padStart(4, '0'), name, phone: p.p_phone || null, membership_level: 1, created_at: iso() };
-        while (db.members.some(x => x.member_code === m.member_code)) m.member_code = 'M' + String(++n).padStart(4, '0');
-        db.members.push(m); audit(p.p_client_id, 'create_member', m.id, { member_code: m.member_code }); change('members', 'INSERT', m);
-        return { success: true, member_id: m.id, member_code: m.member_code }; }); },
-      restock_product(p) { return idem(p, 'restock_product', () => {
-        const pr = db.products.find(x => x.sku === p.p_sku); if (!pr) fail('PRODUCT_NOT_FOUND'); const q = Number(p.p_quantity); if (!Number.isInteger(q) || q <= 0) fail('INVALID_QUANTITY');
-        const inv = db.inventory.find(x => x.product_id === pr.id); inv.quantity += q; inv.version++; inv.updated_at = iso(); audit(p.p_client_id, 'restock_product', pr.id, { sku: pr.sku, quantity: q }); change('inventory', 'UPDATE', inv);
-        return { success: true, sku: pr.sku, quantity: inv.quantity }; }); },
-      create_order(p) { return idem(p, 'create_order', () => {
-        const s = db.seats.find(x => x.seat_code === p.p_seat_code); if (!s) fail('SEAT_NOT_FOUND'); const items = Array.isArray(p.p_items) ? p.p_items : []; if (!items.length) fail('INVALID_QUANTITY');
-        const lines = items.map(it => { const pr = db.products.find(x => x.sku === it.sku && x.is_active); if (!pr) fail('PRODUCT_NOT_FOUND'); if (!['', '少冰', '不辣'].includes(it.note || '')) fail('INVALID_NOTE'); const q = Number(it.quantity); if (!Number.isInteger(q) || q <= 0 || q > 20) fail('INVALID_QUANTITY'); return { sku: pr.sku, name: pr.name, price: pr.price, quantity: Number(it.quantity) || 1, note: it.note || '' }; });
-        const o = { id: uuidv4(), seat_code: s.seat_code, member_id: p.p_member_id || null, items: lines, total: lines.reduce((a, x) => a + x.price * x.quantity, 0), status: 'pending', client_id: p.p_client_id, created_at: iso() };
-        db.orders.unshift(o); audit(p.p_client_id, 'create_order', o.id, { seat_code: s.seat_code, total: o.total }); change('orders', 'INSERT', o);
-        return { success: true, order_id: o.id, status: o.status, total: o.total }; }); },
-      update_order_status(p) { return idem(p, 'update_order_status', () => {
-        const o = db.orders.find(x => x.id === p.p_order_id); if (!o) fail('HTTP', '找不到訂單');
-        if (p.p_status === 'accepted') { for (const it of o.items) { const pr = db.products.find(x => x.sku === it.sku); const inv = db.inventory.find(x => x.product_id === pr.id); if (inv.quantity < it.quantity) fail('INSUFFICIENT_STOCK'); } for (const it of o.items) { const pr = db.products.find(x => x.sku === it.sku); const inv = db.inventory.find(x => x.product_id === pr.id); inv.quantity -= it.quantity; inv.version++; change('inventory', 'UPDATE', inv); } }
-        o.status = p.p_status; audit(p.p_client_id, 'update_order_status', o.id, { status: o.status }); change('orders', 'UPDATE', o);
-        return { success: true, order_id: o.id, status: o.status }; }); }
-    };
-    // 每次讀寫前都從儲存重新載入：多個分頁共用同一份模擬資料庫，不會互相蓋掉
-    function fresh() { try { const x = JSON.parse(store.get(KEY) || 'null'); if (x && (x.rev || 0) >= (db.rev || 0)) db = x; } catch (e) {} }
-    // 分頁間的 localStorage 同步可能比通知慢，通知裡帶著最新版本，版本較新才採用
-    function adopt(snap) { if (snap && (snap.rev || 0) > (db.rev || 0)) db = snap; }
-    const TABLES = { seats: () => db.seats, seat_sessions: () => db.seat_sessions, members: () => db.members, products: () => db.products, inventory: () => db.inventory, audit_logs: () => db.audit_logs, orders: () => db.orders };
-    return {
-      rpc(fn, p) { if (!RPC[fn]) throw new ApiError('NOT_IMPLEMENTED', fn); fresh(); let out; try { out = RPC[fn](JSON.parse(JSON.stringify(p))); } catch (e) { outbox = []; db = JSON.parse(store.get(KEY) || 'null') || db; throw e; } save(); flush(); return JSON.parse(JSON.stringify(out)); },
-      select(table) { fresh(); if (!TABLES[table]) throw new ApiError('NOT_IMPLEMENTED', table); return JSON.parse(JSON.stringify(TABLES[table]())); },
-      reload(snap) { adopt(snap); fresh(); },
-      reset() { const r = db.rev || 0; db = seed(); db.rev = r; save(); outbox = []; emit({ table: '*', type: 'RESET', snapshot: db }); }
-    };
-  }
-
-  // ---- 組合 ----
-  function create(opts) {
-    opts = opts || {};
-    const store = opts.store || (isBrowser ? lsStore() : memStore());
-    const config = createConfig(store, opts.defaults, opts.ns);
-    const log = createLog();
-    const reqs = createRequestManager(store, opts.ns);
-    const listeners = [];
-    const status = { mode: config.get().MOCK_MODE ? 'mock' : 'live', realtime: 'off', lastSync: null, error: null };
-    const statusSubs = [];
-    const setStatus = (p) => { Object.assign(status, p); statusSubs.forEach(f => f({ ...status })); };
-    const bc = isBrowser && typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('netcafe-mock') : null;
-    const emitLocal = (ev) => listeners.forEach(f => { try { f(ev); } catch (e) {} });
-    const strip = (ev) => { const { snapshot, ...rest } = ev; return rest; };
-    const mock = createMockBackend(store, (ev) => { emitLocal(strip(ev)); if (bc) bc.postMessage(ev); });
-    if (bc) bc.onmessage = (m) => { if (config.get().MOCK_MODE) { mock.reload(m.data && m.data.snapshot); emitLocal(strip(m.data || {})); } };
-    // 備援：file:// 開啟時部分瀏覽器不支援 BroadcastChannel，改聽 localStorage 的 storage 事件
-    if (isBrowser && !bc) window.addEventListener('storage', (e) => { if (e.key === 'netcafe.mock.db' && config.get().MOCK_MODE) { mock.reload(); emitLocal({ table: '*', type: 'RESYNC' }); } });
-    const live = createApiClient(config, log);
-    const isMock = () => config.get().MOCK_MODE;
-
-    // 寫入：opKey 相同就沿用 request_id；網路錯誤自動重試 2 次（同 id、同參數）
-    async function rpc(fn, params, opKey) {
-      const c = config.get(); const base = { ...params, p_client_id: c.CLIENT_ID };
-      const key = opKey || (fn + ':' + uuidv4());
-      const id = reqs.idFor(key, fn, base); const body = { p_request_id: id, ...base };
-      if (isMock()) {
-        try { const out = mock.rpc(fn, body); log.add({ dir: 'MOCK', fn, ok: true, ms: 0, req: id, out }); reqs.done(key); return out; }
-        catch (e) { log.add({ dir: 'MOCK', fn, ok: false, ms: 0, req: id, err: e.code }); if (e.code !== 'NETWORK') reqs.done(key); throw e; }
-      }
-      if (!LIVE_RPC.includes(fn) && !DEV_RPC.includes(fn)) { const e = new ApiError('NOT_IMPLEMENTED', fn + ' 尚在後端開發清單'); log.add({ dir: 'RPC', fn, ok: false, ms: 0, req: id, err: e.code }); throw e; }
-      let last;
-      for (let i = 0; i < 3; i++) {
-        try { const out = await live.rpc(fn, body); reqs.done(key); return out; }
-        catch (e) { last = e; if (!['NETWORK', 'TIMEOUT'].includes(e.code)) { reqs.done(key); throw e; } await new Promise(r => setTimeout(r, 600 * (i + 1))); }
-      }
-      throw last; // 仍未完成：request_id 保留在待重送清單，下次同一操作會沿用
-    }
-    // 指定 request_id 重送（測試冪等或手動補送待重送交易用）
-    async function replay(fn, params, request_id) {
-      const key = 'replay:' + request_id; const m = reqs.pending(); m[key] = { id: request_id, sig: fn + ':' + JSON.stringify({ ...params, p_client_id: config.get().CLIENT_ID }), ts: Date.now() };
-      (opts.store || store).set('netcafe.pending' + (opts.ns ? '.' + opts.ns : ''), JSON.stringify(m));
-      return rpc(fn, params, key);
-    }
-    async function select(table, query) { if (isMock()) return mock.select(table); return live.select(table, query); }
-
-    // ---- 服務 ----
-    const SeatService = {
-      list: () => select('seats', 'select=id,seat_code,status,version,updated_at&order=seat_code.asc'),
-      activeSessions: () => isMock() ? mock.select('seat_sessions').filter(s => !s.ended_at) : select('seat_sessions', 'select=*&ended_at=is.null'),
-      open: (seat_code, member_id, opKey) => rpc('open_seat', { p_seat_code: seat_code, p_member_id: member_id || null }, opKey),
-      close: (seat_code, opKey) => rpc('close_seat', { p_seat_code: seat_code }, opKey),
-      setStatus: (seat_code, st, opKey) => rpc('set_seat_status', { p_seat_code: seat_code, p_status: st }, opKey),
-      transfer: (from, to, reason, opKey) => rpc('transfer_seat', { p_from_seat_code: from, p_to_seat_code: to, p_reason: reason || '' }, opKey)
-    };
-    const MemberService = {
-      list: () => select('members', 'select=id,member_code,name,phone,membership_level,created_at&order=member_code.asc'),
-      create: (name, phone, opKey) => rpc('create_member', { p_name: name, p_phone: phone || null }, opKey)
-    };
-    const InventoryService = {
-      products: () => select('products', 'select=id,sku,name,price,is_active&order=sku.asc'),
-      stock: () => select('inventory', 'select=product_id,quantity,version,updated_at'),
-      sell: (sku, quantity, opKey) => rpc('sell_product', { p_sku: sku, p_quantity: quantity }, opKey),
-      restock: (sku, quantity, opKey) => rpc('restock_product', { p_sku: sku, p_quantity: quantity }, opKey)
-    };
-    const OrderService = {
-      list: () => select('orders', 'select=*&order=created_at.desc&limit=50'),
-      create: (seat_code, member_id, items, opKey) => rpc('create_order', { p_seat_code: seat_code, p_member_id: member_id || null, p_items: items }, opKey),
-      setStatus: (order_id, st, opKey) => rpc('update_order_status', { p_order_id: order_id, p_status: st }, opKey)
-    };
-    const StatisticsService = { auditLogs: () => select('audit_logs', 'select=*&order=created_at.desc&limit=50') };
-
-    // ---- Realtime：Live 用 supabase-js 的 postgres_changes；Mock 用 BroadcastChannel ----
-    let channel = null, sbClient = null;
-    const RealtimeService = {
-      on(f) { listeners.push(f); },
-      async start(tables) {
-        await RealtimeService.stop();
-        if (isMock()) { setStatus({ realtime: 'mock' }); return; }
-        const lib = (isBrowser && window.supabase) || opts.supabaseLib;
-        const c = config.get();
-        if (!lib || !c.SUPABASE_PUBLISHABLE_KEY) { setStatus({ realtime: 'unavailable' }); return; }
-        sbClient = lib.createClient(c.SUPABASE_URL, c.SUPABASE_PUBLISHABLE_KEY, { realtime: { params: { eventsPerSecond: 10 } } });
-        if (c.ACCESS_TOKEN) sbClient.realtime.setAuth(c.ACCESS_TOKEN);
-        channel = sbClient.channel('netcafe-' + c.CLIENT_ID);
-        (tables || ['seats', 'seat_sessions', 'members', 'products', 'inventory', 'orders']).forEach(t => channel.on('postgres_changes', { event: '*', schema: 'public', table: t }, (p) => emitLocal({ table: t, type: p.eventType, row: p.new && Object.keys(p.new).length ? p.new : p.old })));
-        channel.subscribe((st) => { setStatus({ realtime: st === 'SUBSCRIBED' ? 'live' : st === 'CLOSED' || st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' ? 'down' : 'connecting' }); if (st === 'SUBSCRIBED') emitLocal({ table: '*', type: 'RESYNC' }); });
-      },
-      async stop() { if (channel && sbClient) { try { await sbClient.removeChannel(channel); } catch (e) {} } channel = null; }
-    };
-
-    // ---- SyncManager：先取完整狀態，再處理即時事件；重新連線後重抓 ----
-    const SyncManager = {
-      async loadAll(parts) {
-        const want = parts || ['seats', 'sessions', 'members', 'products', 'stock'];
-        const out = {}, errors = {};
-        const jobs = { seats: SeatService.list, sessions: SeatService.activeSessions, members: MemberService.list, products: InventoryService.products, stock: InventoryService.stock, orders: OrderService.list, audit: StatisticsService.auditLogs };
-        await Promise.all(want.map(async k => { try { out[k] = await jobs[k](); } catch (e) { errors[k] = e; } }));
-        setStatus({ lastSync: Date.now(), error: Object.keys(errors).length ? errors : null });
-        return { data: out, errors };
-      }
-    };
-
-    async function testConnection() {
-      if (isMock()) return { ok: true, text: 'Mock 模式：使用本機模擬後端（不跨裝置）' };
-      const steps = [];
-      try { await live.select('seats', 'select=seat_code&limit=1'); steps.push('✔ 讀取 seats 成功'); } catch (e) { steps.push('✘ 讀取 seats：' + e.text); }
-      try { await live.select('products', 'select=sku&limit=1'); steps.push('✔ 讀取 products 成功'); } catch (e) { steps.push('✘ 讀取 products：' + e.text); }
-      const ok = steps.every(s => s.startsWith('✔'));
-      return { ok, text: steps.join('\n') };
-    }
-    config.onChange(c => { setStatus({ mode: c.MOCK_MODE ? 'mock' : 'live' }); });
-
-    return { VERSION, LIVE_RPC, DEV_RPC, PLANNED, ERR_TEXT, ApiError, uuidv4, config, log, requests: reqs, status: () => ({ ...status }), onStatus: f => statusSubs.push(f),
-      rpc, replay, SeatService, MemberService, InventoryService, OrderService, StatisticsService, RealtimeService, SyncManager, testConnection, resetMock: () => mock.reset() };
-  }
-
-  const api = { create, VERSION, DEFAULTS, LIVE_RPC, DEV_RPC, PLANNED, ApiError, uuidv4 };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NetcafeAPI = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
-</script>
 <script>
-(function(){
-'use strict';
-const api = NetcafeAPI.create({ ns: 'app', defaults: { CLIENT_ID: 'member_app' } });
-const $ = s => document.querySelector(s);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money = n => 'NT$' + Number(n||0).toLocaleString();
-const ls = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
-const S = { tab: 'home', me: ls.get('app.me') || '', seat: ls.get('app.seat') || '', seats: [], members: [], products: [], stock: [], orders: [], errors: {}, cart: {}, note: {}, busy: {} };
-const NOTES = { P001: ['少冰'], P003: ['不辣'] }; // 甜度固定、辣度只有「不辣」
-let tt; function toast(m, k){ const t = $('#toast'); t.textContent = m; t.className = 'toast on ' + (k||''); clearTimeout(tt); tt = setTimeout(()=>t.className='toast', 2600); }
-const errText = e => (e && e.text) || (e && e.message) || String(e);
-const meObj = () => S.members.find(m => m.member_code === S.me);
+{
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const p2 = (n) => String(n).padStart(2, '0');
+const clock = (t) => { const d = new Date(t); return p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+const hm = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)); return Math.floor(m / 60) + ':' + p2(m % 60); };
+const dayKey = (t) => { const d = new Date(t); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const now = () => Date.now();
+const PLANS = { 5: 235, 8: 290, 12: 360 };
+const CAP = { A01: 2, A02: 2 };
+const STAFF = [{ id: 'boss', name: '店長', pin: '2468' }, { id: 's1', name: '小美', pin: '1111' }, { id: 's2', name: '阿哲', pin: '1111' }, { id: 's3', name: '小宇', pin: '1111' }];
+const FCATS = ['套餐', '泡麵', '吐司厚片', '炸物', '熱食', '飲料', '加點', '活動', '備品'];
+const COLORS = ['#00C7E6', '#A23BFF', '#3B82F6', '#F59E0B', '#22C55E', '#EC4899', '#94A3B8', '#EAB308', '#14B8A6'];
+const ZC = [['紅', '#F43F5E'], ['橘', '#F97316'], ['黃', '#EAB308'], ['綠', '#22C55E'], ['藍', '#3B82F6'], ['紫', '#A23BFF']];
+const XR = ['設備故障', '打翻飲料需清潔', '座位髒亂／有異味', '鄰座吵鬧／干擾', '冷氣太冷／太熱', '客人要求換位', '其他'];
+const RR = ['不好吃／口味不符', '送錯餐', '出餐太久', '有異物', '份量不符', '其他'];
+const DEF_MENU = (() => { const raw = [
+  ['套餐','K',[['A 火腿蛋吐司餐',99],['B 泡麵雞塊餐',119],['C 總匯薯條餐',129],['D 熱狗堡薯條餐',99]]],
+  ['泡麵','C',[['經典牛肉泡麵',55],['麻辣泡麵',65,'m'],['韓式起司辣泡麵',75,'m'],['豪華泡麵',89]]],
+  ['吐司厚片','K',[['火腿蛋吐司',45],['培根蛋吐司',50],['薯餅蛋吐司',50],['總匯三明治',65],['花生厚片',30],['巧克力厚片',30]]],
+  ['炸物','K',[['薯條',50],['雞塊（6塊）',55],['洋蔥圈',50],['炸物拼盤',119]]],
+  ['熱食','K',[['咖哩雞肉飯',85],['打拋豬飯',85,'m'],['熱狗堡',45]]],
+  ['飲料','C',[['紅茶',25,'i'],['綠茶',25,'i'],['奶茶',35,'i'],['檸檬紅茶',35,'i'],['多多綠茶',40,'i'],['罐裝可樂',30]]],
+  ['加點','C',[['加溫泉蛋',15],['加起司片',10],['薯條升級大份',20,'','K']]],
+  ['活動','C',[['［活動］包夜送紅茶',0,'i'],['［活動］薯條＋飲料組',69]]],
+  ['備品','C',[['紙拖鞋',30],['牙刷組',30],['耳塞',20],['濕紙巾',10]]]];
+  const out = []; let n = 0; raw.forEach(([cat, st, l]) => l.forEach(([name, price, f, st2]) => { n++; out.push({ id: 'm' + n, name, price, cat, st: st2 || st, ice: f === 'i', mild: f === 'm', on: true }); })); return out; })();
+const DEF_PRN = [{ id: 'C', name: '櫃台出單機', ip: '192.168.1.201', port: '9100', width: 80, on: true }, { id: 'K', name: '廚房出單機', ip: '192.168.1.202', port: '9100', width: 80, on: true }];
+const DEMO_MEMBERS = [['A10000','王曉明','金卡',500],['A10001','林小雨','黑卡',1200],['A10002','陳志豪','白卡',0],['A10003','黃品妍','金卡',300],['A10004','張家瑋','白卡',80],['A10005','李昀臻','金卡',800],['A10006','吳柏翰','白卡',150],['A10007','蔡宜庭','黑卡',2400]].map(([card,name,tier,points]) => ({ card, name, tier, points, blacklist: false }));
 
-let loading = null;
-async function reload(){
-  if (loading) return loading;
-  loading = (async () => {
-    const parts = ['seats','members','products','stock','orders'];
-    const { data, errors } = await api.SyncManager.loadAll(parts);
-    Object.keys(data).forEach(k => S[k] = data[k] || []); S.errors = errors;
-  })();
-  try { await loading; } finally { loading = null; render(); }
-}
-const prevOrder = {};
-let rq = false; function queueReload(){ if (rq) return; rq = true; queueMicrotask(() => { rq = false; reload(); }); }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) reload(); });
-api.RealtimeService.on(ev => {
-  if (ev.table === 'orders' && ev.type === 'UPDATE' && ev.row && meObj() && ev.row.member_id === meObj().id && prevOrder[ev.row.id] !== ev.row.status) { prevOrder[ev.row.id] = ev.row.status; toast('訂單更新：' + ({accepted:'櫃檯已接單，製作中',served:'餐點已送達',cancelled:'訂單已取消'})[ev.row.status], 'good'); }
-  queueReload();
-});
-api.onStatus(renderStatus);
+// ---- 平面圖（慢著主控 worker.mjs 座標）----
+const SEATS = [], FAC = [];
+const r = (l, f, x, y, w, h) => SEATS.push({ l, f, x, y: y + (f === 4 ? 425 : 10), w, h });
+const fc = (n, f, x, y, w, h) => FAC.push({ n, x, y: y + (f === 4 ? 425 : 10), w, h });
+fc('樓梯',3,300,22,112,100);fc('電梯',3,500,75,85,65);fc('櫃台',3,380,151,212,88);fc('入口',3,612,171,78,45);fc('男廁',3,61,283,99,98);fc('女廁',3,170,283,99,98);
+r('A01',3,162,22,125,88);r('A02',3,162,116,125,104);r('A03',3,700,170,98,76);r('A04',3,806,170,98,76);r('A05',3,925,24,50,126);r('A06',3,981,18,103,65);r('A07',3,981,89,103,68);r('A08',3,981,163,103,68);r('B01',3,981,238,103,67);r('B02',3,981,313,103,74);
+for (let i = 9; i >= 1; i--) r('C0' + i, 3, 284 + (9 - i) * 76, 316, 70, 70);
+fc('樓梯',4,314,22,101,106);fc('漫畫區',4,433,31,43,184);fc('包廂區',4,510,84,379,36);
+r('Q01',4,159,22,140,66);r('Q02',4,159,94,90,67);r('Q03',4,159,167,90,67);r('Q04',4,314,136,64,67);r('Q05',4,314,209,64,63);
+for (let i = 6; i <= 9; i++) r('Q0' + i, 4, 495 + (i - 6) * 110, 162, 101, 92);
+r('Q10',4,932,33,49,130);r('Q11',4,987,27,97,68);r('Q12',4,987,101,97,63);r('Q13',4,987,170,97,63);r('Q14',4,987,239,97,63);r('Q15',4,973,315,111,70);
+for (let i = 11; i >= 1; i--) r('F' + p2(i), 4, 179 + (11 - i) * 71, 315, 65, 70);
+for (let i = 1; i <= 5; i++) r('G0' + i, 4, i <= 3 ? 26 : 99, i <= 3 ? 320 + (i - 1) * 26 : 320 + (i - 4) * 26, 63, 23);
+const GEO = {}; SEATS.forEach(t => { GEO[t.l] = t; });
 
-function renderStatus(){ const c = api.config.get(), st = api.status(); $('#dMode').className = 'dot ' + (c.MOCK_MODE ? 'y' : st.realtime === 'live' ? 'c' : 'g'); $('#tMode').textContent = c.MOCK_MODE ? 'Mock' : st.realtime === 'live' ? '即時同步' : 'Live'; }
+// ---- 資料層 ----
+const COLS = ['members', 'sessions', 'orders', 'checkins', 'zones', 'audit', 'punches', 'pays', 'config'];
+const D = {}; COLS.forEach(c => { D[c] = {}; });
+let db = null, mode = 'loading';
+const queue = []; let qBusy = false;
+async function pump() { if (qBusy) return; qBusy = true; while (queue.length) { const job = queue.shift(); try { await job(); } catch (e) { toast('沒有存進伺服器：' + ((e && e.text) || (e && e.code) || '未知錯誤')); } await new Promise(r2 => setTimeout(r2, 40)); } qBusy = false; }
+function put(col, id, data) { D[col] = { ...D[col], [id]: data }; schedule(); if (db) { queue.push(() => db.collection(col).doc(id).set(data)); pump(); } }
+function del(col, id) { const c = { ...D[col] }; delete c[id]; D[col] = c; schedule(); if (db) { queue.push(() => db.collection(col).doc(id).delete()); pump(); } }
+const patch = (col, id, p) => { if (D[col][id]) put(col, id, { ...D[col][id], ...p }); };
+const list = (col) => Object.entries(D[col]).map(([id, v]) => ({ id, ...v }));
+const menu = () => (D.config.menu && D.config.menu.items) || DEF_MENU;
+const printers = () => (D.config.printers && D.config.printers.list) || DEF_PRN;
+const saveMenu = (items) => put('config', 'menu', { items });
+const savePrn = (l) => put('config', 'printers', { list: l });
+let rq = 0; function schedule() { if (rq) return; rq = (typeof requestAnimationFrame === 'function' ? requestAnimationFrame : setTimeout)(() => { rq = 0; render(); }); }
+let toastT = 0; function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => { t.style.display = 'none'; }, 2600); }
+function setConn(ok, text) { $('conn').innerHTML = '<span class="dot" style="background:' + (ok ? 'var(--grn)' : 'var(--amb)') + '"></span>' + esc(text); $('srvMode').textContent = mode === 'db' ? '雲端共享資料庫' : '本機示範'; }
+function goLocal() { if (mode === 'db') return; mode = 'local'; DEMO_MEMBERS.forEach(m => { D.members[m.card] = m; }); setConn(false, '本機示範模式：兩個畫面同步，不跨裝置'); schedule(); }
 
-// 簡易「會員碼」圖樣：由會員編號產生的對稱方格，給櫃檯辨識用（正式 QR 由後端簽發後替換）
-function codeArt(code){ let h = 2166136261; for (const ch of code) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
-  const n = 13, cells = []; let x = h >>> 0;
-  for (let r = 0; r < n; r++) for (let c = 0; c < Math.ceil(n/2); c++) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; x >>>= 0; if (x & 1) { cells.push([r,c]); if (c !== n-1-c) cells.push([r,n-1-c]); } }
-  const finder = (r,c) => `<rect x="${c}" y="${r}" width="3" height="3" fill="none" stroke="#060913" stroke-width=".6" transform="translate(.3 .3)"/><rect x="${c+1}" y="${r+1}" width="1.6" height="1.6" fill="#060913"/>`;
-  return `<svg viewBox="-1 -1 ${n+2} ${n+2}" shape-rendering="crispEdges">${cells.filter(([r,c])=>!((r<4&&c<4)||(r<4&&c>n-5)||(r>n-5&&c<4))).map(([r,c])=>`<rect x="${c}" y="${r}" width="1" height="1" fill="#060913"/>`).join('')}${finder(0,0)}${finder(0,n-4)}${finder(n-4,0)}</svg>`; }
-
-function errBanner(keys){ const list = keys.filter(k => S.errors[k]); return list.length ? '<div class="warn">讀取失敗：' + list.map(k => esc(k) + '：' + esc(errText(S.errors[k]))).join('；') + '</div>' : ''; }
-
-function viewHome(){
-  const me = meObj();
-  if (!me) return errBanner(['members']) + `<div class="card"><h2>加入會員 ${api.config.get().MOCK_MODE ? '<span class="tag mock">Mock</span>' : ''}</h2>
-    <p class="note">送出後資料寫進後端，兩台開台軟體會即時看到新會員。測試期間請用假資料。</p>
-    <div class="field"><label>姓名</label><input id="rName" maxlength="20" placeholder="例：測試小明" autocomplete="off"></div>
-    <div class="field"><label>手機（可留空）</label><input id="rPhone" maxlength="15" inputmode="tel" placeholder="0900000000"></div>
-    <button class="btn pri" data-a="register" ${S.busy.reg?'disabled':''}>${S.busy.reg?'送出中…':'註冊'}</button></div>
-    <div class="card"><h2>已經是會員</h2><div class="field"><label>選擇會員編號登入（測試用）</label><select id="lgPick"><option value="">請選擇</option>${S.members.map(m=>`<option value="${esc(m.member_code)}">${esc(m.member_code)}　${esc(m.name)}</option>`).join('')}</select></div><button class="btn" data-a="login">登入</button></div>`;
-  const myOrders = S.orders.filter(o => o.member_id === me.id && o.status !== 'served' && o.status !== 'cancelled');
-  const seat = S.seats.find(s => s.seat_code === S.seat);
-  return `<div class="mcard"><h3>MANZHE MEMBER · Lv${me.membership_level}</h3><div style="font-size:20px;font-weight:900">${esc(me.name)}</div><div class="code">${esc(me.member_code)}</div>
-    <div class="qrbox">${codeArt(me.member_code)}</div><p class="note" style="text-align:center;margin:8px 0 0">會員碼示意圖（正式版換成可掃描 QR）</p></div>
-    <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">我的包廂</h2>${seat ? `<span class="tag ${seat.status==='occupied'?'live':''}">${seat.status==='occupied'?'使用中':seat.status}</span>` : ''}</div>
-    ${seat ? `<div class="en" style="font-size:40px;font-weight:700;margin:6px 0">${esc(seat.seat_code)}</div>` : '<p class="note">還沒選座位。開台後到「座位」點你的位子，點餐時會帶入。</p>'}
-    ${myOrders.length ? '<h3>正在處理的餐點</h3>' + myOrders.map(o => `<div style="padding:8px 0;border-top:1px solid var(--ln)">${o.items.map(i=>esc(i.name)+' ×'+i.quantity).join('、')}<div class="steps"><span class="on"></span><span class="${o.status!=='pending'?'on':''}"></span><span></span></div><div class="note">${o.status==='pending'?'等待櫃檯接單':'製作中'}</div></div>`).join('') : ''}</div>
-    <button class="btn" data-a="logout">登出</button>`;
+// ---- 雲端後端：Supabase hub_docs（取代 Claude 內建資料庫，介面程式不變）----
+const ERRMAP = { SEAT_UNAVAILABLE: '這個座位剛被另一台開台了', VERSION_CONFLICT: '另一台裝置剛改過這筆資料，已重新讀取，請再操作一次', ALREADY_EXISTS: '這筆資料已存在（例如卡號重複）', FORBIDDEN: '這台裝置沒有這個權限', INVALID_DATA: '資料格式不正確', INVALID_ID: '編號格式不正確', INVALID_COLLECTION: '資料類別不正確', INVALID_CLIENT_ID: '裝置代號不被接受', NETWORK: '連不到伺服器，請檢查網路' };
+function backendCfg() {
+  const base = window.MANZHE_CFG || {};
+  let o = {}; try { o = JSON.parse(localStorage.getItem('manzhe.backend.' + (base.client || 'x')) || '{}'); } catch (e) {}
+  return { url: (o.url || base.url || '').replace(/\/+$/, ''), key: o.key || base.key || '', client: base.client || 'client_a', view: base.view || '' };
 }
-function viewSeats(){
-  return errBanner(['seats']) + `<div class="card"><h2>即時座位 <span class="tag live">${api.config.get().MOCK_MODE?'本機':'後端'}</span></h2><p class="note">紅框＝使用中。點一下把它設為「我的包廂」，點餐會送到這個座位。</p>
-  <div class="seats">${S.seats.map(s=>`<button class="seat ${s.status}${s.seat_code===S.seat?' mine':''}" data-seat="${esc(s.seat_code)}">${esc(s.seat_code)}</button>`).join('') || '<div class="empty" style="grid-column:1/-1">尚未讀到座位</div>'}</div></div>`;
-}
-function viewMenu(){
-  const inv = Object.fromEntries(S.stock.map(i=>[i.product_id, i.quantity]));
-  const live = !api.config.get().MOCK_MODE;
-  const total = S.products.reduce((a,p)=>a + (S.cart[p.sku]||0)*p.price, 0), cnt = Object.values(S.cart).reduce((a,b)=>a+b,0);
-  return errBanner(['products','stock']) +
-  `<div class="card"><h2>點餐　<span class="note">送到 ${S.seat ? '<b class="en">'+esc(S.seat)+'</b>' : '（先到座位選包廂）'}</span></h2>
-  ${S.products.filter(p=>p.is_active).map(p => { const q = S.cart[p.sku]||0, left = inv[p.id]; return `<div class="prod"><div class="nm">${esc(p.name)}<small class="num">${money(p.price)}　剩 ${left==null?'—':left}</small>
-    ${q && NOTES[p.sku] ? `<div class="chips" style="margin-top:6px">${NOTES[p.sku].map(n=>`<button class="chip ${S.note[p.sku]===n?'on':''}" data-a="note" data-sku="${esc(p.sku)}" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}</div>
-    <div class="qty">${q?`<button data-a="cart" data-sku="${esc(p.sku)}" data-d="-1">−</button><b class="num">${q}</b>`:''}<button data-a="cart" data-sku="${esc(p.sku)}" data-d="1" ${left===0?'disabled':''}>＋</button></div></div>`; }).join('') || '<div class="empty">尚未讀到菜單</div>'}
-  </div>${cnt ? `<div class="cartbar"><button class="btn pri" data-a="checkout">確認點餐 · ${cnt} 份 · ${money(total)}</button></div>` : ''}`;
-}
-function viewOrders(){
-  const me = meObj(); if (!me) return '<div class="card empty">請先登入會員</div>';
-  const mine = S.orders.filter(o => o.member_id === me.id);
-  return `<h2>我的訂單</h2>` + (mine.map(o => `<div class="card"><div class="row" style="justify-content:space-between"><b class="en">${esc(o.seat_code)}</b><span class="tag">${({pending:'待接單',accepted:'製作中',served:'已送達',cancelled:'已取消'})[o.status]}</span></div>
-    ${o.items.map(i=>`<div class="row" style="justify-content:space-between"><span>${esc(i.name)} ×${i.quantity}${i.note?' <span class="tag">'+esc(i.note)+'</span>':''}</span><span class="num">${money(i.price*i.quantity)}</span></div>`).join('')}
-    <div class="row" style="justify-content:space-between;margin-top:6px"><span class="note">${new Date(o.created_at).toLocaleTimeString()}</span><b class="num">${money(o.total)}</b></div></div>`).join('') || '<div class="card empty">還沒有點餐</div>');
-}
-function render(){
-  renderStatus();
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
-  const keep = {}; ['rName','rPhone'].forEach(id => { const el = document.getElementById(id); if (el) keep[id] = el.value; });
-  $('#main').innerHTML = ({ home: viewHome, seats: viewSeats, menu: viewMenu, orders: viewOrders })[S.tab]();
-  Object.entries(keep).forEach(([id,v]) => { const el = document.getElementById(id); if (el) el.value = v; });
-}
-function openSheet(h){ $('#sheetBody').innerHTML = h; $('#sheet').classList.add('on'); }
-function closeSheet(){ $('#sheet').classList.remove('on'); }
-$('#sheet').addEventListener('pointerdown', e => { if (e.target.id === 'sheet') closeSheet(); });
-
-function settingsSheet(first){
-  const c = api.config.get();
-  openSheet(`<h2>後端連線設定</h2>${first?'<div class="warn">請填入後端組給的 Publishable Key，或先用 Mock 模式試操作。</div>':''}
-  <div class="field"><label>模式</label><select id="cMode"><option value="1" ${c.MOCK_MODE?'selected':''}>Mock 模擬（只在這支手機）</option><option value="0" ${c.MOCK_MODE?'':'selected'}>Live 連線（Supabase 後端）</option></select></div>
-  <div class="field"><label>SUPABASE_URL</label><input id="cUrl" class="en" value="${esc(c.SUPABASE_URL)}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-  <div class="field"><label>SUPABASE_PUBLISHABLE_KEY</label><div class="row"><input id="cKey" class="en" type="password" value="${esc(c.SUPABASE_PUBLISHABLE_KEY)}" placeholder="sb_publishable_…" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn sm" data-a="eye">顯示</button></div></div>
-  <div class="field"><label>CONNECTION_TIMEOUT（毫秒）</label><input id="cTo" class="en" inputmode="numeric" value="${c.CONNECTION_TIMEOUT}"></div>
-  <p class="note">🔒 金鑰只存在這支手機的瀏覽器。禁止填入 service_role、sb_secret_ 或資料庫密碼。CLIENT_ID 固定為 <b class="en">member_app</b>。</p>
-  <pre id="cTest" class="log" style="margin:0 0 12px"></pre>
-  <div class="row"><button class="btn" data-a="testCfg">測試連線</button><button class="btn pri" data-a="saveCfg">儲存</button></div>
-  ${c.MOCK_MODE?'<button class="btn" style="margin-top:8px" data-a="resetMock">重置 Mock 資料</button>':''}`);
-}
-const readCfg = () => ({ MOCK_MODE: $('#cMode').value === '1', SUPABASE_URL: $('#cUrl').value, SUPABASE_PUBLISHABLE_KEY: $('#cKey').value, CONNECTION_TIMEOUT: $('#cTo').value, CLIENT_ID: 'member_app' });
-
-document.addEventListener('click', async e => {
-  const tb = e.target.closest('[data-tab]'); if (tb) { S.tab = tb.dataset.tab; render(); window.scrollTo(0,0); return; }
-  if (e.target.closest('#gear')) { settingsSheet(false); return; }
-  const st = e.target.closest('[data-seat]'); if (st) { S.seat = S.seat === st.dataset.seat ? '' : st.dataset.seat; ls.set('app.seat', S.seat); render(); if (S.seat) toast('我的包廂：' + S.seat, 'good'); return; }
-  const a = e.target.closest('[data-a]'); if (!a) return; const d = a.dataset;
-  switch (d.a) {
-    case 'register': { const n = $('#rName').value.trim(), p = $('#rPhone').value.trim(); if (!n) { toast('請填姓名', 'bad'); break; } if (S.busy.reg) break; S.busy.reg = true; render();
-      try { const r = await api.MemberService.create(n, p, 'reg:' + n + ':' + p); S.me = r.member_code; ls.set('app.me', S.me); toast('註冊成功 ' + r.member_code, 'good'); await reload(); } catch(err){ toast(errText(err), 'bad'); } finally { S.busy.reg = false; render(); } break; }
-    case 'login': { const v = $('#lgPick').value; if (!v) break; S.me = v; ls.set('app.me', v); render(); break; }
-    case 'logout': S.me = ''; ls.set('app.me', ''); render(); break;
-    case 'cart': { const q = Math.max(0, Math.min(20, (S.cart[d.sku]||0) + Number(d.d))); if (q) S.cart[d.sku] = q; else { delete S.cart[d.sku]; delete S.note[d.sku]; } render(); break; }
-    case 'note': S.note[d.sku] = S.note[d.sku] === d.n ? '' : d.n; render(); break;
-    case 'checkout': {
-      const me = meObj(); if (!me) { toast('請先登入會員', 'bad'); S.tab = 'home'; render(); break; }
-      if (!S.seat) { toast('請先在「座位」選你的包廂', 'bad'); S.tab = 'seats'; render(); break; }
-      const items = Object.entries(S.cart).map(([sku, quantity]) => ({ sku, quantity, note: S.note[sku] || '' }));
-      const lines = items.map(i => { const p = S.products.find(x=>x.sku===i.sku); return `<div class="row" style="justify-content:space-between;padding:6px 0"><span>${esc(p.name)} ×${i.quantity}${i.note?' <span class="tag">'+esc(i.note)+'</span>':''}</span><span class="num">${money(p.price*i.quantity)}</span></div>`; }).join('');
-      openSheet(`<h2>確認送出到 <span class="en">${esc(S.seat)}</span></h2>${lines}<p class="note">送出後櫃檯接單才會扣庫存；失敗不會清空購物車。</p><button class="btn pri" data-a="send">確認送出</button>`); break; }
-    case 'send': {
-      if (S.busy.send) break; S.busy.send = true; a.disabled = true; a.textContent = '送出中…';
-      const me = meObj(); const items = Object.entries(S.cart).map(([sku, quantity]) => ({ sku, quantity, note: S.note[sku] || '' }));
-      try { await api.OrderService.create(S.seat, me.id, items, 'order:' + S.seat + ':' + JSON.stringify(items)); S.cart = {}; S.note = {}; closeSheet(); toast('已送出，櫃檯接單後會通知你', 'good'); S.tab = 'home'; await reload(); }
-      catch(err){ closeSheet(); toast(errText(err), 'bad'); } finally { S.busy.send = false; render(); } break; }
-    case 'eye': { const k = $('#cKey'); k.type = k.type === 'password' ? 'text' : 'password'; a.textContent = k.type === 'password' ? '顯示' : '隱藏'; break; }
-    case 'testCfg': { const o = $('#cTest'); o.textContent = '測試中…'; try { api.config.set(readCfg()); const r = await api.testConnection(); o.textContent = r.text; o.className = 'log ' + (r.ok?'good':'bad'); } catch(err){ o.textContent = errText(err); o.className = 'log bad'; } break; }
-    case 'saveCfg': try { api.config.set(readCfg()); closeSheet(); toast('設定已儲存', 'good'); await api.RealtimeService.start(['seats','members','products','inventory','orders']); await reload(); } catch(err){ $('#cTest').textContent = errText(err); $('#cTest').className = 'log bad'; } break;
-    case 'resetMock': api.resetMock(); S.me = ''; ls.set('app.me',''); closeSheet(); reload(); break;
+function makeSB(cfg) {
+  const sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const cache = {}, ver = {}, pend = {}, subs = {}, stSubs = [];
+  COLS.forEach(c => { cache[c] = {}; });
+  let loaded = false, rt = 'connecting';
+  const K = (c, i) => c + '/' + i;
+  const snapOf = (col) => { const m = { ...cache[col] }; Object.entries(pend).forEach(([k, v]) => { const [c, i] = k.split('/'); if (c !== col) return; if (v === null) delete m[i]; else m[i] = v; }); return { docs: Object.entries(m).map(([id, d]) => ({ id, exists: true, data: () => d })), metadata: { fromCache: false } }; };
+  const emit = (col) => (subs[col] || []).forEach(f => { try { f(snapOf(col)); } catch (e) {} });
+  const status = (s) => { rt = s; stSubs.forEach(f => f(s, loaded)); };
+  const errOf = (e) => { const msg = String((e && (e.message || e.code)) || ''); const code = Object.keys(ERRMAP).find(k => msg.includes(k)) || (/fetch|network|Failed/i.test(msg) ? 'NETWORK' : 'ERROR'); const x = new Error(ERRMAP[code] || msg || '未知錯誤'); x.code = code; x.text = ERRMAP[code] || msg; return x; };
+  function apply(row) { if (!row || !cache[row.col]) return; cache[row.col] = { ...cache[row.col], [row.id]: row.data }; ver[K(row.col, row.id)] = row.version; }
+  function drop(col, id) { if (!cache[col]) return; const m = { ...cache[col] }; delete m[id]; cache[col] = m; delete ver[K(col, id)]; }
+  async function loadAll() {
+    const rows = []; for (let from = 0; ; from += 1000) { const { data, error } = await sb.from('hub_docs').select('col,id,data,version').range(from, from + 999); if (error) throw errOf(error); rows.push(...data); if (data.length < 1000) break; }
+    COLS.forEach(c => { cache[c] = {}; }); Object.keys(ver).forEach(k => delete ver[k]); rows.forEach(apply);
+    loaded = true; COLS.forEach(emit); status(rt);
   }
-});
-// 即時推播沒連上時（後端未開 Realtime、網路被擋），每 5 秒重抓一次，畫面仍會跟上
-setInterval(() => { if (!api.config.get().MOCK_MODE && api.status().realtime !== 'live' && !document.hidden) reload(); }, 5000);
-window.addEventListener('online', () => { api.RealtimeService.start(['seats','members','products','inventory','orders']); reload(); });
+  async function refetch(col, id) { const { data } = await sb.from('hub_docs').select('col,id,data,version').eq('col', col).eq('id', id).maybeSingle(); if (data) apply(data); else drop(col, id); }
+  async function call(fn, args) { let last; for (let i = 0; i < 2; i++) { const { data, error } = await sb.rpc(fn, args); if (!error) return data; last = errOf(error); if (last.code !== 'NETWORK') break; await new Promise(r => setTimeout(r, 800)); } throw last; }
+  async function write(col, id, data) {
+    const k = K(col, id); pend[k] = data;
+    try { const r = await call('hub_put', { p_col: col, p_id: id, p_data: data, p_client: cfg.client, p_expect: ver[k] == null ? 0 : ver[k] }); cache[col] = { ...cache[col], [id]: data }; if (!(ver[k] > r.version)) ver[k] = r.version; }
+    catch (e) { try { await refetch(col, id); } catch (e2) {} throw e; }
+    finally { delete pend[k]; emit(col); }
+  }
+  async function remove(col, id) {
+    const k = K(col, id); pend[k] = null;
+    try { await call('hub_del', { p_col: col, p_id: id, p_client: cfg.client, p_expect: ver[k] == null ? null : ver[k] }); drop(col, id); }
+    catch (e) { try { await refetch(col, id); } catch (e2) {} throw e; }
+    finally { delete pend[k]; emit(col); }
+  }
+  sb.channel('hub-' + cfg.client + '-' + Math.random().toString(36).slice(2, 6))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'hub_docs' }, (p) => {
+      if (p.eventType === 'DELETE') { const o = p.old || {}; if (o.col) { drop(o.col, o.id); emit(o.col); } return; }
+      const n = p.new; if (!n || !n.col) return; const k = K(n.col, n.id); if (ver[k] != null && ver[k] >= n.version) return; apply(n); emit(n.col);
+    })
+    .subscribe((s) => { if (s === 'SUBSCRIBED') { status('live'); loadAll().catch(() => {}); } else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') status('poll'); });
+  // 即時推播沒連上時（公司網路擋 WebSocket 等），每 4 秒重讀一次
+  setInterval(() => { if (rt !== 'live' && !document.hidden) loadAll().then(() => status(rt)).catch(() => status('down')); }, 4000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadAll().catch(() => {}); });
+  window.addEventListener('online', () => loadAll().catch(() => {}));
+  return {
+    ready: loadAll, onStatus: (f) => stSubs.push(f),
+    collection: (col) => ({
+      doc: (id) => ({ set: (data) => write(col, id, data), delete: () => remove(col, id) }),
+      onSnapshot: (cb, err) => { (subs[col] = subs[col] || []).push(cb); if (loaded) cb(snapOf(col)); return () => {}; }
+    })
+  };
+}
 
-(async () => { render(); await api.RealtimeService.start(['seats','members','products','inventory','orders']); await reload(); if (!ls.get('app.seen')) { ls.set('app.seen','1'); settingsSheet(true); } })();
+// ---- 本機狀態（每台裝置各自）----
+const U = { // POS
+  auth: null, lgStaff: 's1', lgPin: '', tab: 'floor', sel: null, lastTap: null,
+  zoneMode: false, zd: null, xfer: null, refund: null, scan: null, cardIn: '', plan: 'm', ppl: 1, openPay: '現金',
+  cat: '常用', target: 'takeout', cart: [], pv: null, payAfter: null, pay: null, pm: '現金', tender: null, inv: '紙本',
+  set: 'menu', setCat: '套餐', of: 'all', zf: 'fault', mv: null, mDate: '', pStaff: 's1', pPin: '', dev: false };
+const A = { me: null, tab: 'home', cat: '套餐', cart: [], opt: {}, confirm: false, notif: false };
+try { A.me = localStorage.getItem('haiyi-hub-me'); U.auth = sessionStorage.getItem('haiyi-hub-staff'); } catch (e) {}
+
+// ---- 計算 ----
+const live = () => list('sessions').filter(s => s.state === 'active' || s.state === 'cleaning');
+const bySeat = () => { const o = {}; live().forEach(s => { o[s.seat] = s; }); return o; };
+const ordersOf = (sid) => list('orders').filter(o => o.sid === sid).sort((a, b) => a.ts - b.ts);
+const meter = (s) => { const m = Math.max(60, Math.ceil((now() - s.start) / 60000)); return { m, amt: Math.ceil(m * 68 / 60) * (s.people || 1) }; };
+const bill = (s) => { const t = s.mode === 'metered' ? meter(s).amt : 0; const f = ordersOf(s.id).filter(o => !o.paid && o.status !== 'rejected').reduce((a, o) => a + o.total, 0); return { t, f, due: t + f }; };
+const mem = (card) => D.members[card] || { card, name: card ? '未知會員' : '外帶客', tier: '—', points: 0 };
+const sumLines = (ls) => ls.map(x => x.n + '×' + x.q + (x.notes && x.notes.length ? '（' + x.notes.join('・') + '）' : '') + (x.refunded ? '〔已退〕' : '')).join('、');
+const ST = { pending: ['等待櫃台接單', '#3A1E12', '#FDBA74'], accepted: ['製作中', '#2A1A45', '#E9D5FF'], served: ['已送達', '#12301F', '#86EFAC'], rejected: ['已退回', '#3A1220', '#FDA4AF'] };
+const staffName = (id) => (STAFF.find(s => s.id === id) || { name: id || '—' }).name;
+const onDuty = () => { const last = {}; list('punches').sort((a, b) => a.ts - b.ts).forEach(p => { last[p.staff] = p.kind; }); const on = STAFF.filter(s => last[s.id] === 'in'); return { last, names: on.length ? on.map(s => s.name).join('、') : '尚無人上班' }; };
+const opName = () => staffName(U.auth);
+const openZones = () => list('zones').filter(z => z.status !== '已修復');
+const blocks = () => { const b = {}, f = {}; openZones().forEach(z => { if (z.kind === '故障') z.seats.forEach(l => { f[l] = z.text || '故障'; if (z.block) b[l] = z.text || '故障'; }); }); return { b, f }; };
+const audit = (kind, card, seat, text, amount, extra) => put('audit', rid(), { ts: now(), kind, card: card || '', seat: seat || '', text, amount: amount || 0, by: opName(), ...(extra || {}) });
+const countKind = (card, k) => list('audit').filter(e => e.card === card && e.kind === k).length;
+const sw = (on) => '<span class="sw' + (on ? ' on' : '') + '"><i></i></span>';
+const nextNo = () => { const d = new Date(); return p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(); };
+
+// ================= POS =================
+function posLock() {
+  return '<div class="page" style="align-items:center;justify-content:center;gap:16px"><div style="text-align:center"><div class="logo" style="margin:0 auto 10px;width:56px;height:56px">LOGO</div><div class="big">平板 POS 員工登入</div><div class="mute">選擇員工並輸入 PIN（示範：店長 2468，其他 1111）</div></div>'
+    + '<div class="row" style="justify-content:center">' + STAFF.map(s => '<button class="opt' + (U.lgStaff === s.id ? ' on' : '') + '" data-a="lg-staff" data-v="' + s.id + '">' + s.name + '</button>').join('') + '</div>'
+    + '<div class="num" style="font-size:30px;letter-spacing:12px;height:44px">' + (U.lgPin ? '●'.repeat(U.lgPin.length) : '····') + '</div>'
+    + '<div class="pad" style="width:300px">' + ['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k => '<button data-a="lg-key" data-v="' + k + '" aria-label="' + (k === '⌫' ? '刪除' : k) + '">' + k + '</button>').join('') + '</div>'
+    + '<button class="btn p" style="width:300px;height:54px" data-a="lg-ok">登入</button></div>';
+}
+function posNav() {
+  const pend = list('orders').filter(o => o.status === 'pending').length, mk = list('orders').filter(o => o.status === 'accepted').length;
+  const fix = list('zones').filter(z => z.kind === '故障' && z.status !== '已修復').length + live().filter(s => s.state === 'cleaning').length;
+  const T = [['floor', '座位', pend], ['order', '點餐'], ['orders', '訂單', mk], ['report', '報表'], ['clock', '打卡'], ['fix', '報修', fix], ['set', '設定']];
+  const act = live().filter(s => s.state === 'active'); const ppl = act.reduce((a, s) => a + (s.people || 1), 0); const pr = printers().filter(p => p.on).length;
+  return '<nav class="pnav">' + T.map(([k, l, b]) => '<button class="t' + (U.tab === k ? ' on' : '') + '" data-a="tab" data-v="' + k + '">' + l + (b ? '<span class="badge">' + b + '</span>' : '') + '</button>').join('')
+    + '<span class="grow"></span><span class="mute">使用中 <b class="num" style="color:var(--cy)">' + act.length + '</b>/50・' + ppl + ' 人</span><span class="mute">值班 ' + esc(onDuty().names) + '</span>'
+    + '<button class="chip" data-a="dev"><span class="dot" style="background:' + (pr === 2 ? 'var(--grn)' : 'var(--amb)') + '"></span>出單機 ' + pr + '/2</button><button class="chip" data-a="logout">' + esc(opName()) + '・登出</button></nav>';
+}
+function mapSvg(forApp, mySeat) {
+  const bs = bySeat(), bk = blocks(); let h = '<text x="8" y="22" fill="#7FE7F7" font-size="20" font-weight="700">3F</text><line x1="0" y1="418" x2="1100" y2="418" stroke="#1C2740" stroke-dasharray="6 6"/><text x="8" y="446" fill="#7FE7F7" font-size="20" font-weight="700">4F</text>';
+  FAC.forEach(f => { h += '<rect x="' + f.x + '" y="' + f.y + '" width="' + f.w + '" height="' + f.h + '" rx="8" fill="' + (f.n === '櫃台' ? '#0F2A36' : 'none') + '" stroke="#2A3A5C" stroke-dasharray="5 5"/><text x="' + (f.x + f.w / 2) + '" y="' + (f.y + f.h / 2 + 6) + '" fill="#6B7C9C" font-size="16" text-anchor="middle">' + esc(f.n) + '</text>'; });
+  if (forApp) { SEATS.forEach(t => { const s = bs[t.l]; const c = !s && !bk.b[t.l] ? '#22C55E33' : s && s.state === 'cleaning' ? '#F9731633' : '#2A3A5C'; const me = mySeat === t.l; h += '<rect x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '" rx="8" fill="' + c + '" stroke="' + (me ? '#00C7E6' : '#1C2740') + '" stroke-width="' + (me ? 7 : 2) + '"/>' + (t.h > 40 ? '<text x="' + (t.x + 6) + '" y="' + (t.y + 24) + '" fill="#B9C6DC" font-size="20">' + t.l + '</text>' : ''); }); return h; }
+  // 標註框
+  openZones().filter(z => !(U.zd && U.zd.id === z.id)).forEach(z => { const rs = z.seats.map(l => GEO[l]).filter(Boolean); if (!rs.length) return;
+    const groups = {}; rs.forEach(t => { (groups[t.f] = groups[t.f] || []).push(t); });
+    Object.values(groups).forEach((g, gi) => { const x0 = Math.min(...g.map(t => t.x)) - 6, y0 = Math.min(...g.map(t => t.y)) - 6, x1 = Math.max(...g.map(t => t.x + t.w)) + 6, y1 = Math.max(...g.map(t => t.y + t.h)) + 6;
+      h += '<rect x="' + x0 + '" y="' + y0 + '" width="' + (x1 - x0) + '" height="' + (y1 - y0) + '" rx="10" fill="' + esc(z.color) + '18" stroke="' + esc(z.color) + '" stroke-width="3" stroke-dasharray="10 6"/>';
+      if (gi === 0) { const tx = (z.kind === '故障' ? '⚠ ' : '') + (z.text || '＋ 文字'); const w = Math.min(320, 16 + tx.length * 15); h += '<g class="ztag" data-a="zone-edit" data-v="' + esc(z.id) + '"><rect x="' + x0 + '" y="' + Math.max(0, y0 - 26) + '" width="' + w + '" height="24" rx="6" fill="' + esc(z.color) + '"/><text x="' + (x0 + 8) + '" y="' + (Math.max(0, y0 - 26) + 17) + '" fill="#fff" font-size="15" font-weight="700">' + esc(tx.slice(0, 20)) + '</text></g>'; } }); });
+  SEATS.forEach(t => {
+    const s = bs[t.l]; let fill = '#0F182B', stroke = '#1C2740', dot = '', sub = '空閒', food = 0, swd = 1.5, n = 0;
+    if (s && s.state === 'cleaning') { dot = '#F97316'; sub = '待清潔'; stroke = '#7C3A12'; }
+    else if (s) { fill = '#12233A'; stroke = '#2F4A70'; dot = s.mode === 'metered' ? '#F43F5E' : '#22C55E'; n = s.people || 1;
+      if (s.mode === 'metered') sub = '計時 ' + hm(now() - s.start); else { const left = s.end - now(); sub = left <= 0 ? '逾時 ' + hm(-left) : '剩 ' + hm(left); if (left <= 0) { fill = '#3A1220'; stroke = '#F43F5E'; swd = 3; } else if (left < 1800000) { fill = '#33280C'; stroke = '#FBBF24'; swd = 3; } }
+      food = ordersOf(s.id).filter(o => o.status === 'pending' || o.status === 'accepted').length; }
+    else if (bk.b[t.l]) { fill = '#1F0F16'; sub = '暫停開台'; }
+    if (U.zd && U.zd.seats.indexOf(t.l) >= 0) { fill = '#0F3A48'; stroke = '#00C7E6'; swd = 3; }
+    if (U.sel === t.l) { stroke = '#E6EDF7'; swd = 4; }
+    const small = t.h < 40; let figs = '';
+    if (n && !small && n <= 4) for (let i = 0; i < n; i++) { const fx = t.x + 8 + i * 13, fy = t.y + t.h - 22, col = n > (CAP[t.l] || 1) ? '#FCD34D' : '#E6EDF7'; figs += '<g fill="none" stroke="' + col + '" stroke-width="2"><circle cx="' + (fx + 4) + '" cy="' + (fy + 3) + '" r="2.6" fill="' + col + '"/><path d="M' + (fx + 4) + ' ' + (fy + 6) + 'v6M' + fx + ' ' + (fy + 8) + 'h8M' + (fx + 4) + ' ' + (fy + 12) + 'l-3 5M' + (fx + 4) + ' ' + (fy + 12) + 'l3 5"/></g>'; }
+    else if (n > 1) figs = '<text x="' + (t.x + t.w - 22) + '" y="' + (t.y + 16) + '" fill="#FCD34D" font-size="13" text-anchor="end">×' + n + '</text>';
+    h += '<g class="seat" data-a="seat" data-v="' + t.l + '" tabindex="0" role="button" aria-label="' + t.l + ' ' + esc(s && s.card ? mem(s.card).name + ' ' : '') + sub + '"><rect x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '" rx="8" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + swd + '"/>'
+      + '<text x="' + (t.x + 6) + '" y="' + (t.y + (small ? 17 : 22)) + '" fill="#E6EDF7" font-size="' + (small ? 14 : 18) + '" font-weight="700" font-family="Space Grotesk">' + t.l + '</text>'
+      + (!small && t.h > 60 ? '<text x="' + (t.x + 6) + '" y="' + (t.y + 42) + '" fill="#B9C6DC" font-size="13">' + esc(sub) + '</text>' : '')
+      + (dot ? '<circle cx="' + (t.x + t.w - 10) + '" cy="' + (t.y + 10) + '" r="6" fill="' + dot + '"/>' : '')
+      + (bk.f[t.l] ? '<rect x="' + (t.x + t.w - 22) + '" y="' + (t.y + 20) + '" width="18" height="16" rx="3" fill="#F43F5E"/><text x="' + (t.x + t.w - 13) + '" y="' + (t.y + 32) + '" fill="#fff" font-size="11" text-anchor="middle">修</text>' : '')
+      + figs
+      + (food ? '<rect x="' + (t.x + t.w - 30) + '" y="' + (t.y + t.h - (small ? 20 : 24)) + '" width="26" height="' + (small ? 16 : 20) + '" rx="5" fill="#A23BFF"/><text x="' + (t.x + t.w - 17) + '" y="' + (t.y + t.h - (small ? 8 : 9)) + '" fill="#fff" font-size="' + (small ? 11 : 13) + '" text-anchor="middle">餐' + food + '</text>' : '') + '</g>';
+  });
+  return h;
+}
+function posFloor() {
+  const legend = '<div class="row mute" style="padding:6px 4px 0;gap:12px"><span class="row" style="gap:5px"><span class="dot" style="background:var(--red)"></span>計時</span><span class="row" style="gap:5px"><span class="dot" style="background:var(--grn)"></span>包夜</span><span class="row" style="gap:5px"><span class="dot" style="background:var(--org)"></span>待清潔（點兩下完成）</span><span class="row" style="gap:5px"><span class="pill" style="background:var(--pu);color:#fff">餐</span>點餐</span><span class="grow"></span>'
+    + '<button class="btn s' + (U.zoneMode ? ' p' : '') + '" data-a="zone-mode">⬚ 框選標註</button><button class="btn s g" style="border-color:var(--pu);color:#D9B8FF" data-a="sim">模擬營業中</button></div>';
+  return '<div class="split"><div class="mapw"><svg viewBox="0 0 1100 835" role="img" aria-label="慢著 3F 與 4F 座位平面圖">' + mapSvg(false) + '</svg>' + legend + (U.zoneMode ? '<div class="card mute" style="margin-top:6px">框選模式：點座位加入或移除（已選 ' + (U.zd ? U.zd.seats.length : 0) + '），右側填寫標註。</div>' : '') + '</div><div class="side" data-keep="side">' + posSide() + '</div></div>';
+}
+function reqCards(filterSid) {
+  return list('orders').filter(o => o.status === 'pending' && (!filterSid || o.sid === filterSid)).sort((a, b) => a.ts - b.ts).map(o => '<div class="req"><div class="row"><b>' + esc(o.seat) + '｜' + esc(mem(o.card).name) + '</b><span class="grow"></span><span class="mute">' + esc(o.source) + ' ' + clock(o.ts) + '</span></div><div style="margin:6px 0">' + esc(sumLines(o.lines)) + '</div><div class="g2"><button class="btn g" data-a="reject" data-v="' + esc(o.id) + '">退回</button><button class="btn u" data-a="accept" data-v="' + esc(o.id) + '">接單出單 $' + esc(o.total) + '</button></div></div>').join('');
+}
+function posSide() {
+  const bs = bySeat(), bk = blocks(); let h = '';
+  if (U.xfer) return sideXfer();
+  if (U.refund) return sideRefund();
+  if (U.zd) return sideZone();
+  const s = U.sel ? bs[U.sel] : null;
+  if (!U.sel) {
+    const act = live().filter(x => x.state === 'active');
+    h += reqCards();
+    h += '<b>現場概況</b><div class="g2"><div class="card"><span class="mute">計時中</span><div class="num big" style="color:#FDA4AF">' + act.filter(x => x.mode === 'metered').length + '</div></div><div class="card"><span class="mute">包夜</span><div class="num big" style="color:#86EFAC">' + act.filter(x => x.mode !== 'metered').length + '</div></div><div class="card"><span class="mute">待清潔</span><div class="num big" style="color:#FDBA74">' + live().filter(x => x.state === 'cleaning').length + '</div></div><div class="card"><span class="mute">現場未結</span><div class="num big" style="color:var(--cy)">$' + act.reduce((a, x) => a + bill(x).due, 0) + '</div></div></div>';
+    h += '<div class="mute">點空位：掃客人 App 的會員 QR 開台。點使用中的座位：看會員、方案、點餐、結帳。</div><button class="btn" data-a="takeout">外帶點餐</button>';
+    return h;
+  }
+  if (!s) {
+    const scans = list('checkins').filter(c => now() - c.ts < 600000 && !live().some(x => x.state === 'active' && x.card === c.card)).sort((a, b) => b.ts - a.ts);
+    const sm = U.scan && D.members[U.scan] ? D.members[U.scan] : null;
+    h += '<div class="row"><span class="big num">' + esc(U.sel) + '</span><span class="mute">空位・開台</span><span class="grow"></span><button class="btn s g" data-a="close" aria-label="關閉">✕</button></div>';
+    if (bk.b[U.sel]) h += '<div class="card" style="border-color:var(--red);color:#FDA4AF">故障暫停開台：' + esc(bk.b[U.sel]) + '</div>';
+    if (!sm) {
+      h += '<div class="mute">掃描會員 QR（正在 App 出示 QR 的會員）</div>';
+      h += scans.length ? scans.map(c => { const m = mem(c.card); return '<button class="opt" style="text-align:left;min-height:52px" data-a="scan" data-v="' + esc(c.card) + '"><b>' + esc(m.name) + '</b> <span class="mute num">' + esc(m.card) + '・' + esc(m.tier) + '・' + esc(c.code) + '</span></button>'; }).join('') : '<div class="card mute">還沒有人出示 QR。請客人在 App「會員」頁按「出示會員 QR」。</div>';
+      h += '<div class="row"><input class="grow" aria-label="手動輸入卡號" placeholder="或輸入卡號" value="' + esc(U.cardIn) + '" data-c="card-in"><button class="btn" data-a="lookup">查詢</button></div>';
+    } else {
+      const rf = countKind(sm.card, 'refund');
+      h += '<div class="card" style="border-color:' + (sm.blacklist ? 'var(--red)' : 'var(--cy)') + '"><div class="row"><b style="font-size:19px">' + esc(sm.name) + '</b><span class="mute num">' + esc(sm.card) + '・' + esc(sm.tier) + '</span><span class="grow"></span><button class="btn s g" data-a="unscan">重新掃描</button></div><div class="mute">點數 ' + esc(sm.points) + '・累計換位 ' + countKind(sm.card, 'transfer') + '・退餐 ' + rf + '</div>' + (sm.blacklist ? '<div style="color:#FDA4AF;font-weight:700">黑名單會員：無法開台，請洽店長</div>' : rf >= 3 ? '<div style="color:#FCD34D">退餐次數偏高，請留意</div>' : '') + '</div>';
+    }
+    h += '<div class="row"><span class="mute grow">人數（人頭計費｜' + (CAP[U.sel] ? '雙人包廂' : '單人座') + '）</span><button class="btn s" data-a="ppl" data-v="-1" aria-label="減少人數">−</button><b class="num" style="width:22px;text-align:center">' + U.ppl + '</b><button class="btn s" data-a="ppl" data-v="1" aria-label="增加人數">+</button></div>';
+    if (U.ppl > (CAP[U.sel] || 1)) h += '<div class="mute" style="color:#FCD34D">超過建議人數，仍可開台</div>';
+    h += '<div class="g2">' + [['m', '計時 $68／人／時', 'var(--red)'], ['5', '包夜 5h $235', 'var(--grn)'], ['8', '包夜 8h $290', 'var(--grn)'], ['12', '包夜 12h $360', 'var(--grn)']].map(([v, l, c]) => '<button class="opt' + (U.plan === v ? ' on' : '') + '" data-a="plan" data-v="' + v + '"><span class="dot" style="background:' + c + '"></span> ' + l + '</button>').join('') + '</div>';
+    if (U.plan !== 'm') h += '<div class="g3">' + ['現金', '點數', 'LINE Pay'].map(x => '<button class="opt' + (U.openPay === x ? ' on' : '') + '" data-a="open-pay" data-v="' + x + '">' + x + '</button>').join('') + '</div><div class="mute">包夜開台時收款 $' + PLANS[U.plan] * U.ppl + '</div>';
+    h += '<button class="btn p" style="min-height:54px;font-size:16px" data-a="open">開台 ' + esc(U.sel) + '</button>';
+    return h;
+  }
+  if (s.state === 'cleaning') return '<div class="row"><span class="big num">' + esc(U.sel) + '</span><span class="row" style="color:#FDBA74;gap:6px"><span class="dot" style="background:var(--org)"></span>待清潔</span><span class="grow"></span><button class="btn s g" data-a="close" aria-label="關閉">✕</button></div><div class="mute">' + clock(s.closedAt || now()) + ' 下機。清潔後在平面圖連點兩下橘點座位，或按下方按鈕。</div><button class="btn p" data-a="clean">清潔完成</button>';
+  const m = mem(s.card), b = bill(s), metered = s.mode === 'metered', os = ordersOf(s.id);
+  h += '<div class="row"><span class="big">' + esc(m.name) + '</span><span class="mute num">' + esc(m.card) + '</span><span class="grow"></span><button class="btn s g" data-a="close" aria-label="關閉">✕</button></div>';
+  h += '<div class="row mute"><b class="num" style="color:var(--ink);font-size:17px">' + esc(s.seat) + '</b><span class="pill" style="background:' + (metered ? '#3A1220' : '#12301F') + '"><span class="dot" style="background:' + (metered ? 'var(--red)' : 'var(--grn)') + '"></span> ' + (metered ? '計時' : '包夜 ' + s.hours + 'h') + '</span>' + esc(m.tier) + '・點數 ' + esc(m.points) + '</div>';
+  h += '<div class="row mute"><span class="grow">' + clock(s.start) + ' 開台・' + (metered ? '已用 ' + hm(now() - s.start) : '剩 ' + hm(s.end - now())) + '・' + (s.people || 1) + ' 人</span>' + (metered ? '<button class="btn s" data-a="people" data-v="-1" aria-label="減少人數">−</button><button class="btn s" data-a="people" data-v="1" aria-label="增加人數">+</button>' : '<button class="btn s" data-a="people" data-v="1">＋1 人（$' + PLANS[s.hours] + '）</button>') + '</div>';
+  h += reqCards(s.id);
+  h += '<div class="mute">快速加到帳上</div><div class="row" style="gap:6px">' + ['紙拖鞋', '牙刷組', '耳塞', '紅茶', '奶茶', '薯條'].map(n => menu().find(x => x.name === n && x.on)).filter(Boolean).map(x => '<button class="pill" style="min-height:38px;border:1px solid ' + (x.cat === '備品' ? '#14B8A6' : 'var(--l2)') + ';font-size:13px" data-a="quick" data-v="' + esc(x.id) + '">' + esc(x.name) + ' <span class="num" style="color:#7FE7F7">$' + x.price + '</span></button>').join('') + '</div>';
+  h += '<div class="mute">本次餐點</div>' + (os.length ? '' : '<div class="mute">尚未點餐</div>');
+  const agg = {}; os.forEach(o => o.status !== 'rejected' && o.lines.forEach(x => { if (!x.refunded) agg[x.n] = (agg[x.n] || 0) + x.q; }));
+  os.forEach(o => { const st = ST[o.status] || ST.pending; h += '<div class="card"><div class="row"><span class="mute num">' + clock(o.ts) + '</span><span class="mute">' + esc(o.source) + '</span><span class="pill" style="background:' + st[1] + ';color:' + st[2] + '">' + st[0] + '</span><span class="grow"></span><b class="num">$' + esc(o.total) + '</b></div><div style="font-size:14px;margin:4px 0">' + esc(sumLines(o.lines)) + '</div><div class="row">' + (o.status === 'accepted' ? '<button class="btn s g" style="border-color:var(--pu);color:#D9B8FF" data-a="serve" data-v="' + esc(o.id) + '">標記已送達</button>' : '') + (o.status !== 'rejected' && o.lines.some(x => !x.refunded) ? '<button class="btn s g" style="color:#F08AA0" data-a="refund" data-v="' + esc(o.id) + '">退餐</button>' : '') + '</div></div>'; });
+  if (Object.keys(agg).length) h += '<div class="card"><span class="mute">本次統計</span><div style="font-size:14px">' + esc(Object.keys(agg).sort((x, y) => agg[y] - agg[x]).map(n => n + ' ×' + agg[n]).join('、')) + '</div></div>';
+  h += '<div class="card"><div class="row mute"><span class="grow">上網費' + (metered ? '（' + meter(s).m + ' 分 × ' + (s.people || 1) + ' 人）' : '（包夜已收）') + '</span><span class="num">$' + b.t + '</span></div><div class="row mute"><span class="grow">餐點未結</span><span class="num">$' + b.f + '</span></div><div class="row"><span class="grow">結帳應收</span><b class="num" style="font-size:26px;color:var(--cy)">$' + b.due + '</b></div></div>';
+  h += '<div class="g3"><button class="btn" style="border-color:var(--pu);color:#D9B8FF" data-a="add-seat">＋ 加點</button><button class="btn" data-a="xfer">更換包廂</button><button class="btn p" data-a="checkout">結帳下機</button></div>';
+  return h;
+}
+function sideXfer() {
+  const s = list('sessions').find(x => x.id === U.xfer.sid); if (!s) { U.xfer = null; return ''; }
+  const bk = blocks(), bs = bySeat(); const free = SEATS.filter(t => !bs[t.l] && !bk.b[t.l]); if (!free.some(t => t.l === U.xfer.to)) U.xfer.to = free[0] ? free[0].l : '';
+  const eff = U.xfer.reason === '設備故障' ? '標註「故障」並暫停開台，列入報修；同時待清潔' : U.xfer.reason === '打翻飲料需清潔' ? '待清潔（橘點）並標註「打翻飲料」，清潔後自動消除' : '轉為待清潔（橘點）';
+  return '<div class="row"><b style="font-size:18px">更換包廂</b><span class="grow"></span><button class="btn s g" data-a="xfer-cancel" aria-label="關閉">✕</button></div><div class="soft">' + esc(mem(s.card).name) + '｜目前 <b class="num" style="font-size:18px">' + esc(s.seat) + '</b>・本次已換 ' + (s.xfers || 0) + ' 次</div>'
+    + '<label class="mute">換到哪個包廂<select style="width:100%" data-c="xfer-to">' + free.map(t => '<option value="' + t.l + '"' + (t.l === U.xfer.to ? ' selected' : '') + '>' + t.l + '｜' + t.f + 'F' + (CAP[t.l] ? '｜雙人包廂' : '') + '</option>').join('') + '</select></label>'
+    + '<label class="mute">原因<select style="width:100%" data-c="xfer-reason">' + XR.map(x => '<option' + (x === U.xfer.reason ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>'
+    + '<label class="mute">補充說明' + (U.xfer.reason === '其他' ? '（必填）' : '（選填）') + '<input style="width:100%" value="' + esc(U.xfer.note) + '" data-c="xfer-note" placeholder="例如：螢幕閃爍"></label>'
+    + '<div class="card mute">原座位 ' + esc(s.seat) + '：' + eff + '。計時、餐點、未結帳一起帶到新座位，這次更換記在會員紀錄（客人看不到）。</div><button class="btn p" style="min-height:54px" data-a="xfer-ok">確認更換到 ' + esc(U.xfer.to) + '</button>';
+}
+function sideRefund() {
+  const o = D.orders[U.refund.id]; if (!o) { U.refund = null; return ''; }
+  if (!o.lines[U.refund.line] || o.lines[U.refund.line].refunded) U.refund.line = o.lines.findIndex(x => !x.refunded);
+  const ln = o.lines[U.refund.line], cnt = o.card ? countKind(o.card, 'refund') : 0;
+  return '<div class="row"><b style="font-size:18px">退餐</b><span class="grow"></span><button class="btn s g" data-a="refund-cancel" aria-label="關閉">✕</button></div><div class="soft">' + esc(mem(o.card).name) + '｜' + esc(o.seat) + '・累計退餐 <b style="color:' + (cnt >= 2 ? '#FDA4AF' : 'inherit') + '">' + cnt + '</b> 次</div>'
+    + o.lines.map((x, i) => '<button class="opt' + (i === U.refund.line ? ' on' : '') + '" style="text-align:left" data-a="refund-line" data-v="' + i + '"' + (x.refunded ? ' disabled' : '') + '>' + esc(x.n) + ' ×' + x.q + (x.refunded ? '〔已退〕' : '') + ' <span class="num">$' + x.p * x.q + '</span></button>').join('')
+    + '<label class="mute">退餐原因<select style="width:100%" data-c="refund-reason">' + RR.map(x => '<option' + (x === U.refund.reason ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>'
+    + (cnt + 1 >= 3 ? '<div style="color:#FDA4AF;font-weight:700">第 3 次以上退餐，建議查看會員紀錄並考慮黑名單。</div>' : '') + '<button class="btn r" style="min-height:54px" data-a="refund-ok">確認退餐 $' + (ln ? ln.p * ln.q : 0) + '</button>';
+}
+function sideZone() {
+  const z = U.zd;
+  return '<div class="row"><b style="font-size:18px">' + (z.id ? '編輯標註' : '新增標註') + '</b><span class="grow"></span><button class="btn s g" data-a="zone-cancel" aria-label="關閉">✕</button></div><div class="soft">座位：<b class="num">' + esc(z.seats.join('、') || '尚未選取（點平面圖）') + '</b></div>'
+    + '<label class="mute">標註文字<input style="width:100%" value="' + esc(z.text) + '" data-c="zone-text" placeholder="例如：螢幕閃爍、會漏水"></label>'
+    + '<div class="mute">顏色</div><div class="row">' + ZC.map(([n, c]) => '<button aria-label="' + n + '" data-a="zone-color" data-v="' + c + '" style="width:38px;height:38px;border-radius:19px;background:' + c + ';border:3px solid ' + (z.color === c ? '#E6EDF7' : 'transparent') + '"></button>').join('') + '</div>'
+    + '<div class="g2">' + [['故障', '故障／報修'], ['備註', '一般備註']].map(([k, l]) => '<button class="opt' + (z.kind === k ? ' on' : '') + '" data-a="zone-kind" data-v="' + k + '">' + l + '</button>').join('') + '</div>'
+    + (z.kind === '故障' ? '<button class="row opt" style="justify-content:flex-start" data-a="zone-block">' + sw(z.block) + ' 暫停開台</button>' : '')
+    + '<div class="g2"><button class="btn g" style="color:#F08AA0" data-a="zone-del">' + (z.id ? '刪除標註' : '取消') + '</button><button class="btn p" data-a="zone-save">儲存標註</button></div>';
+}
+function posOrder() {
+  const act = live().filter(s => s.state === 'active'); if (U.target !== 'takeout' && !act.some(s => s.id === U.target)) U.target = 'takeout';
+  const sales = {}; list('orders').forEach(o => o.lines.forEach(x => { sales[x.n] = (sales[x.n] || 0) + x.q; }));
+  const fav = ['紅茶', '奶茶', '薯條', '經典牛肉泡麵', '火腿蛋吐司', '紙拖鞋', '耳塞', 'A 火腿蛋吐司餐'];
+  const items = U.cat === '常用' ? menu().filter(m => m.on).sort((a, b) => (sales[b.name] || 0) - (sales[a.name] || 0) || ((fav.indexOf(a.name) + 99) % 99) - ((fav.indexOf(b.name) + 99) % 99)).slice(0, 12) : menu().filter(m => m.on && m.cat === U.cat);
+  const cq = {}; U.cart.forEach(l => { cq[l.id] = (cq[l.id] || 0) + l.q; });
+  const tot = U.cart.reduce((a, l) => a + l.p * l.q, 0);
+  return '<div class="split" style="grid-template-columns:360px minmax(0,1fr)"><div class="side" style="border-right:1px solid var(--line)"><label class="mute">點給<select style="width:100%" data-c="target"><option value="takeout">外帶（不需會員）</option>' + act.map(s => '<option value="' + esc(s.id) + '"' + (U.target === s.id ? ' selected' : '') + '>' + esc(s.seat) + '｜' + esc(mem(s.card).name) + '</option>').join('') + '</select></label>'
+    + (U.cart.length ? U.cart.map((l, i) => { const m = menu().find(x => x.id === l.id) || {}; return '<div class="card"><div class="row"><span class="grow">' + esc(l.n) + ' <span class="mute num">$' + l.p + '</span></span><b class="num">' + l.p * l.q + '</b></div><div class="row" style="margin-top:6px">' + (m.ice ? '<button class="pill" style="min-height:34px;border:1px solid ' + (l.notes.includes('少冰') ? 'var(--pu)' : 'var(--l2)') + '" data-a="cart-note" data-v="' + i + '" data-n="少冰">少冰</button>' : '') + (m.mild ? '<button class="pill" style="min-height:34px;border:1px solid ' + (l.notes.includes('不辣') ? 'var(--pu)' : 'var(--l2)') + '" data-a="cart-note" data-v="' + i + '" data-n="不辣">不辣</button>' : '') + '<span class="grow"></span><button class="btn s" data-a="cart-q" data-v="' + i + '" data-d="-1" aria-label="減少">−</button><b class="num">' + l.q + '</b><button class="btn s" data-a="cart-q" data-v="' + i + '" data-d="1" aria-label="增加">+</button></div></div>'; }).join('') : '<div class="mute" style="padding:30px 0;text-align:center">點右側品項加入</div>')
+    + '<div class="row"><span class="mute grow">共 ' + U.cart.reduce((a, l) => a + l.q, 0) + ' 件</span><b class="num" style="font-size:28px;color:var(--cy)">$' + tot + '</b></div><div class="row"><button class="btn g" data-a="cart-clear">清空</button><button class="btn p grow" style="min-height:54px" data-a="send">' + (U.target === 'takeout' ? '送單＋結帳' : '送單（記座位帳）') + '</button></div></div>'
+    + '<div class="page"><div class="cats">' + ['常用'].concat(FCATS).map(c => '<button class="' + (U.cat === c ? 'on' : '') + '" data-a="cat" data-v="' + c + '">' + c + '</button>').join('') + '</div><div class="g4">'
+    + items.map(m => '<button class="tile" style="border-color:' + (cq[m.id] ? 'var(--pu)' : 'var(--line)') + '" data-a="add" data-v="' + esc(m.id) + '"><b class="num" style="font-size:20px;color:var(--cy)">$' + m.price + '</b><span class="row" style="width:100%"><span class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(m.name) + '</span><span class="pill" style="background:' + (m.st === 'K' ? 'var(--pud)' : 'var(--cyd)') + '">' + (m.st === 'K' ? '廚房' : '櫃台') + '</span></span>' + (cq[m.id] ? '<span class="q">' + cq[m.id] + '</span>' : '') + '</button>').join('') + '</div></div></div>';
+}
+function posOrders() {
+  const F = [['all', '全部', () => true], ['tab', '座位帳未結', o => !o.paid && o.status !== 'rejected'], ['paid', '已結帳', o => o.paid], ['making', '製作中', o => o.status === 'accepted']];
+  const f = F.find(x => x[0] === U.of) || F[0]; const os = list('orders').filter(o => o.status !== 'pending').filter(f[2]).sort((a, b) => b.ts - a.ts);
+  const pend = reqCards();
+  return '<div class="page">' + (pend ? '<b style="color:#E9D5FF">待接單（App／客機）</b><div class="g2">' + pend + '</div>' : '') + '<div class="row"><b style="font-size:18px">訂單管理</b>' + F.map(x => '<button class="opt' + (U.of === x[0] ? ' on' : '') + '" data-a="of" data-v="' + x[0] + '">' + x[1] + ' ' + list('orders').filter(o => o.status !== 'pending').filter(x[2]).length + '</button>').join('') + '</div><div class="list">'
+    + (os.length ? os.map(o => { const st = ST[o.status]; return '<div style="grid-template-columns:110px 150px minmax(0,1fr) 70px 150px 110px"><span><span class="num">' + esc(o.no || '') + '</span><br><span class="mute">' + clock(o.ts) + '｜' + esc(o.source) + '</span></span><span><b class="num">' + esc(o.seat) + '</b> ' + esc(o.card ? mem(o.card).name : '') + '</span><span class="soft" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(sumLines(o.lines)) + '</span><b class="num" style="text-align:right">$' + o.total + '</b><span class="row" style="gap:4px"><span class="pill" style="background:' + st[1] + ';color:' + st[2] + '">' + st[0] + '</span><span class="pill" style="background:' + (o.paid ? 'var(--cyd)' : '#3A1E12') + ';color:' + (o.paid ? '#7FE7F7' : '#FDBA74') + '">' + (o.paid ? '已結・' + esc(o.method) : '未結') + '</span></span><button class="btn s" data-a="reprint" data-v="' + esc(o.id) + '">明細／重印</button></div>'; }).join('') : '<div class="mute" style="display:block;text-align:center">沒有符合的訂單</div>') + '</div></div>';
+}
+function posReport() {
+  const pays = list('pays'); const net = pays.filter(p => p.kind === 'net').reduce((a, p) => a + p.amount, 0), food = pays.filter(p => p.kind === 'food').reduce((a, p) => a + p.amount, 0), all = net + food;
+  const act = live().filter(s => s.state === 'active'); const due = act.reduce((a, s) => a + bill(s).due, 0);
+  const cat = {}, items = {}, src = { '櫃台': 0, 'App': 0 }; let less = 0, fAll = 0;
+  list('orders').filter(o => o.status !== 'rejected').forEach(o => { src[o.source] = (src[o.source] || 0) + 1; o.lines.forEach(x => { if (x.refunded) return; const v = x.p * x.q; fAll += v; cat[x.cat] = (cat[x.cat] || 0) + v; items[x.n] = (items[x.n] || 0) + x.q; if (x.notes && x.notes.includes('少冰')) less += x.q; }); });
+  let acc = 0; const segs = []; FCATS.forEach((c, i) => { const v = cat[c] || 0; if (v) { const a0 = acc; acc += v / fAll; segs.push(COLORS[i] + ' ' + (a0 * 360).toFixed(1) + 'deg ' + (acc * 360).toFixed(1) + 'deg'); } });
+  const top = Object.keys(items).sort((a, b) => items[b] - items[a]).slice(0, 6), mx = top.length ? items[top[0]] : 1;
+  const ses = list('sessions').filter(s => s.card); const mm = { '現金': 0, '點數': 0, 'LINE Pay': 0 }; pays.forEach(p => { mm[p.method] = (mm[p.method] || 0) + p.amount; });
+  const bar = (l, v, w, c) => '<div><div class="row"><span class="grow">' + esc(l) + '</span><span class="num soft">' + v + '</span></div><div style="height:8px;border-radius:4px;background:var(--line)"><div style="height:8px;border-radius:4px;width:' + w + '%;background:' + c + '"></div></div></div>';
+  return '<div class="page"><div class="row"><b style="font-size:20px">今日營業報表</b><span class="mute">上網費＋餐飲，資料即時來自會員伺服器</span><span class="grow"></span><button class="btn g" style="border-color:var(--pu);color:#D9B8FF" data-a="sim">模擬營業中</button><button class="btn g" data-a="reset">清除營業資料</button></div>'
+    + '<div class="g4"><div class="card kpi"><span class="mute">上網費收入</span><b style="color:var(--cy)">$' + net + '</b><span class="mute">計時 ' + ses.filter(s => s.mode === 'metered').length + '・包夜 ' + ses.filter(s => s.mode !== 'metered').length + '・' + ses.reduce((a, s) => a + (s.people || 1), 0) + ' 人</span></div><div class="card kpi"><span class="mute">餐飲收入</span><b style="color:#D9B8FF">$' + food + '</b><span class="mute">' + list('orders').length + ' 張點單</span></div><div class="card kpi"><span class="mute">現場未結</span><b>$' + due + '</b><span class="mute">計時試算＋未結餐點</span></div><div class="card kpi"><span class="mute">總收入</span><b>$' + all + '</b><span class="mute">餐飲占 ' + (all ? Math.round(food / all * 100) : 0) + '%</span></div></div>'
+    + '<div class="g2" style="grid-template-columns:1.1fr 1fr"><div class="card"><b>餐飲分類占比</b><div class="row" style="margin-top:10px;gap:16px;align-items:center"><div style="width:160px;height:160px;border-radius:80px;background:conic-gradient(' + (segs.length ? segs.join(',') : '#1C2740 0deg 360deg') + ');position:relative;flex:none"><div style="position:absolute;inset:36px;border-radius:50%;background:var(--p2);display:grid;place-items:center;text-align:center"><span><span class="mute">全部</span><br><b class="num">$' + fAll + '</b></span></div></div><div class="grow">' + FCATS.map((c, i) => '<div class="row" style="gap:6px"><span class="dot" style="background:' + COLORS[i] + '"></span><span class="grow">' + c + '</span><span class="num soft">' + (fAll ? Math.round((cat[c] || 0) / fAll * 100) : 0) + '%</span></div>').join('') + '</div></div><div class="mute" style="margin-top:8px">點餐來源：櫃台 ' + src['櫃台'] + '・App ' + (src['App'] || 0) + '・少冰 ' + less + ' 份</div></div>'
+    + '<div class="card" style="display:flex;flex-direction:column;gap:8px"><b>熱銷 Top 6</b>' + (top.length ? top.map(n => bar(n, items[n] + ' 份', Math.round(items[n] / mx * 100), 'var(--cy)')).join('') : '<span class="mute">尚無資料</span>') + '<b style="margin-top:6px">收款方式</b>' + ['現金', '點數', 'LINE Pay'].map(k => bar(k, '$' + (mm[k] || 0), all ? Math.round((mm[k] || 0) / all * 100) : 0, 'var(--pu)')).join('') + '</div></div></div>';
+}
+function posClock() {
+  const d = new Date(), od = onDuty(), today = dayKey(now());
+  const ps = list('punches').filter(p => dayKey(p.ts) === today).sort((a, b) => b.ts - a.ts);
+  return '<div class="page"><div class="g2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div style="display:flex;flex-direction:column;gap:10px"><div class="card" style="text-align:center"><span class="mute">考勤作業</span><div class="num" style="font-size:54px;font-weight:700;color:var(--cy)">' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + '</div><div>' + d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日</div><div class="mute">目前值班：' + esc(od.names) + '</div></div><div class="card"><b>今日打卡紀錄</b>'
+    + (ps.length ? ps.map(p => '<div class="row" style="padding:6px 0;border-bottom:1px solid #141E33"><span class="num soft">' + clock(p.ts) + '</span><b class="grow">' + esc(staffName(p.staff)) + '</b><span class="pill" style="background:' + (p.kind === 'in' ? 'var(--cyd)' : 'var(--pud)') + '">' + (p.kind === 'in' ? '上班' : '下班') + '</span></div>').join('') : '<div class="mute">今天還沒有人打卡</div>') + '</div></div>'
+    + '<div style="display:flex;flex-direction:column;gap:10px"><div class="row">' + STAFF.map(s => '<button class="opt' + (U.pStaff === s.id ? ' on' : '') + '" data-a="p-staff" data-v="' + s.id + '"><span class="dot" style="background:' + (od.last[s.id] === 'in' ? 'var(--grn)' : '#5E6F8F') + '"></span> ' + s.name + '</button>').join('') + '</div><div class="card num" style="text-align:center;font-size:28px;letter-spacing:12px">' + (U.pPin ? '●'.repeat(U.pPin.length) : '····') + '</div><div class="pad">' + ['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k => '<button data-a="p-key" data-v="' + k + '" aria-label="' + (k === '⌫' ? '刪除' : k) + '">' + k + '</button>').join('') + '</div><div class="g2"><button class="btn p" style="min-height:56px" data-a="punch" data-v="in">上班</button><button class="btn u" style="min-height:56px" data-a="punch" data-v="out">下班</button></div></div></div></div>';
+}
+function posFix() {
+  const zs = list('zones'), cl = live().filter(s => s.state === 'cleaning'), bk = blocks();
+  const F = [['fault', '故障處理中', z => z.kind === '故障' && z.status !== '已修復'], ['all', '全部標註', z => z.status !== '已修復'], ['done', '已修復', z => z.status === '已修復']];
+  const f = F.find(x => x[0] === U.zf) || F[0]; const rows = zs.filter(f[2]).sort((a, b) => b.ts - a.ts);
+  const sc = (st) => st === '待處理' ? ['#3A1220', '#FDA4AF'] : st === '已報修' ? ['#33280C', '#FCD34D'] : st === '已修復' ? ['#12301F', '#86EFAC'] : ['#1A2540', '#B9C6DC'];
+  return '<div class="page"><div class="row"><b style="font-size:20px">報修與清潔</b><span class="mute">平面圖「框選標註」與換包廂原因都會出現在這裡</span></div><div class="g4"><div class="card kpi"><span class="mute">故障待處理</span><b style="color:#FDA4AF">' + zs.filter(z => z.kind === '故障' && z.status === '待處理').length + '</b></div><div class="card kpi"><span class="mute">已報修</span><b style="color:#FCD34D">' + zs.filter(z => z.status === '已報修').length + '</b></div><div class="card kpi"><span class="mute">暫停開台</span><b>' + Object.keys(bk.b).length + '</b></div><div class="card kpi"><span class="mute">待清潔</span><b style="color:#FDBA74">' + cl.length + '</b></div></div>'
+    + (cl.length ? '<div class="row"><span style="color:#FDBA74">待清潔：</span>' + cl.map(s => '<button class="opt" style="border-color:var(--org)" data-a="clean-seat" data-v="' + esc(s.seat) + '"><b class="num">' + esc(s.seat) + '</b> 已等 ' + hm(now() - (s.closedAt || now())) + '・清潔完成</button>').join('') + '</div>' : '')
+    + '<div class="row">' + F.map(x => '<button class="opt' + (U.zf === x[0] ? ' on' : '') + '" data-a="zf" data-v="' + x[0] + '">' + x[1] + ' ' + zs.filter(x[2]).length + '</button>').join('') + '</div><div class="list">'
+    + (rows.length ? rows.map(z => { const c = sc(z.status); return '<div style="grid-template-columns:14px 120px minmax(0,1fr) 80px auto"><span class="dot" style="width:14px;height:14px;background:' + esc(z.color) + '"></span><b class="num">' + esc(z.seats.join('、')) + '</b><span>' + esc(z.text || '（未填文字）') + '<br><span class="mute">' + clock(z.ts) + ' ' + esc(z.by || '') + '・' + esc(z.kind) + (z.block && z.status !== '已修復' ? '・暫停開台' : '') + '</span></span><span class="pill" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(z.status) + '</span><span class="row" style="gap:6px">' + (z.kind === '故障' && z.status === '待處理' ? '<button class="btn s" data-a="zst" data-v="' + esc(z.id) + '" data-s="已報修">已報修</button>' : '') + (z.kind === '故障' && z.status !== '已修復' ? '<button class="btn s" data-a="zst" data-v="' + esc(z.id) + '" data-s="已修復">修復完成</button>' : '') + '<button class="btn s g" data-a="zone-edit" data-v="' + esc(z.id) + '">在平面圖編輯</button></span></div>'; }).join('') : '<div class="mute" style="display:block;text-align:center">沒有標註。到「座位」按「⬚ 框選標註」。</div>') + '</div></div>';
+}
+function posSet() {
+  const T = [['menu', '菜單設定'], ['print', '出單機設定'], ['member', '會員與紀錄'], ['sys', '系統狀態']];
+  let b = '';
+  if (U.set === 'menu') {
+    b = '<div class="row"><b style="font-size:18px">菜單設定</b><div class="cats grow">' + FCATS.map(c => '<button class="' + (U.setCat === c ? 'on' : '') + '" data-a="set-cat" data-v="' + c + '">' + c + '</button>').join('') + '</div><button class="btn g" data-a="menu-reset">恢復預設</button><button class="btn p" data-a="menu-add">＋ 新增</button></div><div class="mute">修改後全店平板與手機 App 同步。欄位：品名、價格、出餐站、可選少冰、可選不辣、上架</div><div class="list">'
+      + menu().filter(m => m.cat === U.setCat).map(m => '<div style="grid-template-columns:minmax(0,1fr) 90px 80px auto auto auto 60px"><input aria-label="品名" value="' + esc(m.name) + '" data-c="m-name" data-v="' + esc(m.id) + '"><input aria-label="價格" type="number" value="' + esc(m.price) + '" data-c="m-price" data-v="' + esc(m.id) + '"><button class="btn s" style="background:' + (m.st === 'K' ? 'var(--pud)' : 'var(--cyd)') + '" data-a="m-st" data-v="' + esc(m.id) + '">' + (m.st === 'K' ? '廚房' : '櫃台') + '</button><button class="row mute" data-a="m-tg" data-v="' + esc(m.id) + '" data-f="ice">' + sw(m.ice) + '少冰</button><button class="row mute" data-a="m-tg" data-v="' + esc(m.id) + '" data-f="mild">' + sw(m.mild) + '不辣</button><button class="row mute" data-a="m-tg" data-v="' + esc(m.id) + '" data-f="on">' + sw(m.on) + '上架</button><button class="btn s g" style="color:#F08AA0" data-a="m-del" data-v="' + esc(m.id) + '">刪除</button></div>').join('') + '</div>';
+  } else if (U.set === 'print') {
+    b = '<b style="font-size:18px">出單機設定</b><div class="mute">每台出單機負責一個出餐站，送單時自動分單。正式版以 ESC/POS（Port 9100）直接送到出單機。</div>' + printers().map(p => '<div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="row"><span class="dot" style="background:' + (p.on ? 'var(--grn)' : '#5E6F8F') + '"></span><b>' + esc(p.name) + '</b><span class="pill" style="background:' + (p.id === 'K' ? 'var(--pud)' : 'var(--cyd)') + '">負責' + (p.id === 'K' ? '廚房' : '櫃台') + '品項</span><span class="grow"></span><button class="row mute" data-a="p-on" data-v="' + p.id + '">' + sw(p.on) + '啟用</button></div><div class="row"><label class="mute grow">IP<input style="width:100%" value="' + esc(p.ip) + '" data-c="p-ip" data-v="' + p.id + '"></label><label class="mute">Port<input style="width:90px" value="' + esc(p.port) + '" data-c="p-port" data-v="' + p.id + '"></label><button class="opt' + (p.width === 80 ? ' on' : '') + '" data-a="p-w" data-v="' + p.id + '" data-w="80">80mm</button><button class="opt' + (p.width === 58 ? ' on' : '') + '" data-a="p-w" data-v="' + p.id + '" data-w="58">58mm</button><button class="btn" data-a="p-test" data-v="' + p.id + '">測試列印</button></div></div>').join('');
+  } else if (U.set === 'member') {
+    const mv = U.mv && D.members[U.mv];
+    if (!mv) {
+      b = '<b style="font-size:18px">會員與紀錄</b><div class="mute">會員資料存在會員伺服器，店內只掃 QR 讀取；紀錄僅員工可見。</div><div class="list">' + Object.values(D.members).map(m => { const rf = countKind(m.card, 'refund'), seat = live().find(s => s.state === 'active' && s.card === m.card); return '<button style="grid-template-columns:90px minmax(0,1fr) 70px 70px 60px 60px 80px;text-align:left;width:100%;border-color:' + (m.blacklist ? 'var(--red)' : 'var(--line)') + '" data-a="mv" data-v="' + esc(m.card) + '"><span class="num">' + esc(m.card) + '</span><b>' + esc(m.name) + '</b><span class="mute">' + esc(m.tier) + '</span><span class="num">' + esc(m.points) + ' 點</span><span class="num" style="color:#7FE7F7">' + (seat ? esc(seat.seat) : '—') + '</span><span class="mute">退 ' + rf + '</span><span style="color:' + (m.blacklist ? '#FDA4AF' : rf >= 2 ? '#FCD34D' : '#86EFAC') + '">' + (m.blacklist ? '黑名單' : rf >= 2 ? '注意' : '正常') + '</span></button>'; }).join('') + '</div>';
+    } else {
+      const ev = list('audit').filter(e => e.card === mv.card), os = list('orders').filter(o => o.card === mv.card);
+      const dates = [...new Set([dayKey(now())].concat(ev.map(e => dayKey(e.ts))).concat(os.map(o => dayKey(o.ts))))].sort().reverse(); const dt = dates.includes(U.mDate) ? U.mDate : dates[0];
+      const KC = { open: ['開台', 'var(--cyd)'], checkout: ['結帳', '#12301F'], transfer: ['換包廂', '#33280C'], refund: ['退餐', '#3A1220'], blacklist: ['黑名單', '#3A1220'], order: ['點餐', 'var(--pud)'] };
+      const day = ev.filter(e => dayKey(e.ts) === dt).map(e => ({ ts: e.ts, k: e.kind, t: (e.seat ? e.seat + '｜' : '') + e.text + (e.by ? '　' + e.by : ''), a: e.amount ? (e.kind === 'refund' ? '−$' : '$') + e.amount : '' })).concat(os.filter(o => dayKey(o.ts) === dt).map(o => ({ ts: o.ts, k: 'order', t: o.seat + '｜' + o.source + '｜' + sumLines(o.lines), a: '$' + o.total }))).sort((a, c) => a.ts - c.ts);
+      const rf = ev.filter(e => e.kind === 'refund').length;
+      b = '<div class="row"><button class="btn g" data-a="mv-close">← 會員列表</button><b style="font-size:20px">' + esc(mv.name) + '</b><span class="mute num">' + esc(mv.card) + '・' + esc(mv.tier) + '・' + esc(mv.points) + ' 點</span><span class="grow"></span><button class="btn' + (mv.blacklist ? ' r' : '') + '" style="border-color:var(--red);color:' + (mv.blacklist ? '#fff' : '#FDA4AF') + '" data-a="black" data-v="' + esc(mv.card) + '">' + (mv.blacklist ? '解除黑名單' : '列入黑名單') + '</button></div>'
+        + (mv.blacklist || rf >= 3 ? '<div class="card" style="border-color:var(--red);color:#FDA4AF;font-weight:700">' + (mv.blacklist ? '已列入黑名單：掃 QR 開台會被擋下。' : '累計退餐 ' + rf + ' 次、換包廂 ' + ev.filter(e => e.kind === 'transfer').length + ' 次，請留意是否刻意退餐。') + '</div>' : '')
+        + '<div class="row"><span class="mute">日期</span><select data-c="m-date">' + dates.map(x => '<option' + (x === dt ? ' selected' : '') + '>' + x + '</option>').join('') + '</select><span class="mute">當日：開台 ' + day.filter(e => e.k === 'open').length + '・換包廂 ' + day.filter(e => e.k === 'transfer').length + '・退餐 ' + day.filter(e => e.k === 'refund').length + '・點餐 $' + os.filter(o => dayKey(o.ts) === dt).reduce((a, o) => a + o.total, 0) + '</span></div><div class="list">'
+        + (day.length ? day.map(e => '<div style="grid-template-columns:50px 70px minmax(0,1fr) 70px"><span class="num soft">' + clock(e.ts) + '</span><span class="pill" style="background:' + KC[e.k][1] + '">' + KC[e.k][0] + '</span><span>' + esc(e.t) + '</span><span class="num" style="text-align:right">' + esc(e.a) + '</span></div>').join('') : '<div class="mute" style="display:block;text-align:center">這天沒有紀錄</div>') + '</div>';
+    }
+  } else {
+    const pr = printers(); const cards = [['會員伺服器', mode === 'db', mode === 'db' ? '雲端共享資料庫・多裝置同步' : '本機示範模式'], ['店內主控', true, '運作中（示範）'], [pr[0].name, pr[0].on, pr[0].on ? pr[0].ip + ':' + pr[0].port : '已停用'], [pr[1].name, pr[1].on, pr[1].on ? pr[1].ip + ':' + pr[1].port : '已停用'], ['客機', true, live().filter(s => s.state === 'active').length + ' 台使用中／50'], ['刷卡機・貼紙機', false, '下一階段串接']];
+    b = '<b style="font-size:18px">系統狀態</b><div class="g3">' + cards.map(c => '<div class="card"><div class="row"><span class="dot" style="background:' + (c[1] ? 'var(--grn)' : '#5E6F8F') + '"></span><b>' + esc(c[0]) + '</b></div><div class="mute">' + esc(c[2]) + '</div></div>').join('') + '</div><div class="card mute">沒有網際網路時，店內主控仍可開台、點餐、結帳，恢復後再同步會員伺服器；客機與主控斷線超過 10 分鐘會自動鎖機。</div><button class="btn p" style="align-self:flex-start" data-a="backup">立即備份資料庫</button>';
+  }
+  return '<div class="split" style="grid-template-columns:180px minmax(0,1fr)"><div class="side" style="border-right:1px solid var(--line)">' + T.map(([k, l]) => '<button class="opt' + (U.set === k ? ' on' : '') + '" style="text-align:left" data-a="set-tab" data-v="' + k + '">' + l + '</button>').join('') + '</div><div class="page">' + b + '</div></div>';
+}
+function posModals() {
+  let h = '';
+  const pv = U.pv && D.orders[U.pv];
+  if (pv) {
+    const pr = printers();
+    h += '<div class="modal"><div class="mbox"><div class="row"><b style="font-size:18px">出單預覽</b><span class="mute">依出餐站自動分單</span><span class="grow"></span><button class="btn s g" data-a="pv-close" aria-label="關閉">✕</button></div><div class="row" style="align-items:flex-start;gap:16px">'
+      + [['C', '櫃台單'], ['K', '廚房單']].map(([code, title]) => { const P = pr.find(p => p.id === code) || DEF_PRN[0]; const ls = pv.lines.filter(x => x.st === code); return '<div style="display:flex;flex-direction:column;gap:6px;align-items:center"><span class="mute">' + esc(P.name) + '｜' + P.width + 'mm</span><div class="paper" style="width:' + (P.width === 58 ? 220 : 280) + 'px;opacity:' + (P.on ? 1 : .35) + '"><div style="text-align:center;font-size:21px;font-weight:900;letter-spacing:4px">' + title + '</div><div class="dash"></div><div style="font-size:25px;font-weight:900">' + (pv.sid ? '座位 ' + esc(pv.seat) : '外帶') + '</div><div style="font-weight:700">' + esc(pv.card ? mem(pv.card).name : '') + '</div><div style="font-size:12px">單號 ' + esc(pv.no || '') + '｜' + clock(pv.ts) + '｜' + esc(pv.source) + '</div><div class="dash"></div>'
+          + (ls.length ? ls.map(x => '<div style="display:flex;gap:8px;align-items:baseline"><b style="font-size:19px;min-width:32px">' + x.q + '×</b><b style="flex:1;font-size:18px">' + esc(x.n) + '</b><span>' + x.p * x.q + '</span></div>' + (x.notes && x.notes.length ? '<div class="note">※ ' + esc(x.notes.join('　※ ')) + '</div>' : '')).join('') : '<div style="text-align:center">本單沒有此站品項，不列印</div>') + '<div class="dash"></div><div style="display:flex;justify-content:space-between"><span>共 ' + ls.reduce((a, x) => a + x.q, 0) + ' 份</span><b>小計 $' + ls.reduce((a, x) => a + x.p * x.q, 0) + '</b></div></div>' + (P.on ? '' : '<span style="color:#F08AA0;font-size:12px">此出單機已停用，未列印</span>') + '</div>'; }).join('')
+      + '</div><button class="btn p" style="min-height:52px" data-a="pv-close">' + (U.payAfter ? '下一步：結帳' : '完成') + '</button></div></div>';
+  }
+  if (U.pay) {
+    let rows = [], amt = 0, title = '', m = null, tf = 0, ff = 0, os = [];
+    if (U.pay.sid) { const s = D.sessions[U.pay.sid] && { id: U.pay.sid, ...D.sessions[U.pay.sid] }; if (s && s.state === 'active') { const b = bill(s); m = D.members[s.card]; tf = b.t; ff = b.f; amt = b.due; os = ordersOf(s.id).filter(o => !o.paid && o.status !== 'rejected'); title = '結帳下機｜' + s.seat + '｜' + mem(s.card).name; rows.push([s.mode === 'metered' ? '上網費：計時 ' + meter(s).m + ' 分 × ' + (s.people || 1) + ' 人' : '上網費：包夜 ' + s.hours + 'h（開台已收）', b.t]); } }
+    else { os = (U.pay.ids || []).map(id => D.orders[id] && { id, ...D.orders[id] }).filter(o => o && !o.paid); ff = amt = os.reduce((a, o) => a + o.total, 0); title = '結帳｜外帶'; }
+    os.forEach(o => rows.push([clock(o.ts) + ' ' + sumLines(o.lines), o.total]));
+    const tv = U.tender == null ? amt : U.tender, up = Math.ceil(amt / 100) * 100 === amt ? amt + 100 : Math.ceil(amt / 100) * 100;
+    U._pay = { amt, m, tf, ff, os, tv };
+    h += '<div class="modal"><div class="mbox" style="width:520px"><div class="row"><b style="font-size:18px">' + esc(title) + '</b><span class="grow"></span><button class="btn s g" data-a="pay-close" aria-label="關閉">✕</button></div>' + rows.map(r2 => '<div class="row soft"><span class="grow">' + esc(r2[0]) + '</span><span class="num">$' + r2[1] + '</span></div>').join('')
+      + '<div class="row" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0"><span class="grow">應收</span><b class="num" style="font-size:36px;color:var(--cy)">$' + amt + '</b></div>'
+      + '<div class="g3">' + ['現金', '點數', 'LINE Pay'].map(x => '<button class="opt' + (U.pm === x ? ' on' : '') + '" style="min-height:58px" data-a="pm" data-v="' + x + '">' + x + '<br><span class="mute">' + (x === '點數' ? (m ? '餘額 ' + m.points : '限會員') : x === 'LINE Pay' ? '填交易序號' : '') + '</span></button>').join('') + '</div>'
+      + (U.pm === '現金' ? '<div class="row"><span class="mute">實收</span>' + [['剛好', amt], ['$' + up, up], ['$500', 500], ['$1000', 1000]].map(([l, v]) => '<button class="opt' + (tv === v ? ' on' : '') + '" data-a="tender" data-v="' + v + '"' + (v < amt ? ' disabled' : '') + '>' + l + '</button>').join('') + '<span class="grow" style="text-align:right">找零 <b class="num" style="font-size:20px;color:#D9B8FF">$' + Math.max(0, tv - amt) + '</b></span></div>' : '')
+      + '<div class="row"><span class="mute">發票</span>' + ['紙本', '載具', '統編', '捐贈'].map(x => '<button class="opt' + (U.inv === x ? ' on' : '') + '" data-a="inv" data-v="' + x + '">' + x + '</button>').join('') + '</div><button class="btn p" style="min-height:58px;font-size:17px" data-a="pay-ok">確認收款 $' + amt + (U.pay.sid ? '，下機' : '') + '</button></div></div>';
+  }
+  if (U.dev) { const pr = printers(); h += '<div class="modal" data-a="dev-close"><div class="mbox" style="width:360px"><b>本機裝置狀態</b>' + [['會員伺服器', mode === 'db', mode === 'db' ? '已連線' : '本機示範'], [pr[0].name, pr[0].on, pr[0].ip], [pr[1].name, pr[1].on, pr[1].ip], ['刷卡機', false, '下一階段'], ['貼紙機', false, '下一階段']].map(r2 => '<div class="row" style="border-bottom:1px solid #141E33;padding:6px 0"><span class="grow">' + esc(r2[0]) + '</span><span class="dot" style="background:' + (r2[1] ? 'var(--grn)' : '#5E6F8F') + '"></span><span class="mute">' + esc(r2[1] ? r2[2] : r2[2] === '下一階段' ? r2[2] : '已停用') + '</span></div>').join('') + '<button class="btn" data-a="dev-close">關閉</button></div></div>'; }
+  return h;
+}
+function renderPos() {
+  const el = $('pos');
+  if (!U.auth) { el.innerHTML = posLock(); return; }
+  const body = { floor: posFloor, order: posOrder, orders: posOrders, report: posReport, clock: posClock, fix: posFix, set: posSet }[U.tab] || posFloor;
+  el.innerHTML = posNav() + '<div class="pbody">' + body() + '</div>' + posModals();
+}
+
+// ================= App =================
+const QR = (code) => { let x = 0; for (const ch of code) x = (x * 31 + ch.charCodeAt(0)) >>> 0; const N = 21, c = 8; let s = '';
+  const fd = (cx, cy) => { s += '<rect x="' + cx * c + '" y="' + cy * c + '" width="56" height="56" fill="#04121A"/><rect x="' + (cx + 1) * c + '" y="' + (cy + 1) * c + '" width="40" height="40" fill="#fff"/><rect x="' + (cx + 2) * c + '" y="' + (cy + 2) * c + '" width="24" height="24" fill="#04121A"/>'; };
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { if ((i < 8 && j < 8) || (i < 8 && j > 12) || (i > 12 && j < 8)) continue; x = (x * 1103515245 + 12345) >>> 0; if (x & 0x10000) s += '<rect x="' + j * c + '" y="' + i * c + '" width="8" height="8" fill="#04121A"/>'; }
+  fd(0, 0); fd(14, 0); fd(0, 14); return '<svg viewBox="-8 -8 184 184" width="200" height="200" role="img" aria-label="會員 QR 示意"><rect x="-8" y="-8" width="184" height="184" rx="10" fill="#fff"/>' + s + '</svg>'; };
+function renderApp() {
+  const el = $('app'), me = A.me && D.members[A.me];
+  if (!me) {
+    const ms = Object.values(D.members);
+    el.innerHTML = '<div class="ph-body" style="justify-content:center;padding-top:30px"><div style="text-align:center"><div class="logo" style="margin:0 auto 12px;width:56px;height:56px">LOGO</div><div style="font:900 28px \'Noto Sans TC\'">慢著 MANZHE</div><div class="mute">會員登入</div></div><div class="card mute">正式版用手機號碼驗證登入；示範站請選一位會員。</div>'
+      + (ms.length ? ms.map(m => '<button class="opt" style="text-align:left;min-height:54px" data-a="a-login" data-v="' + esc(m.card) + '"><b>' + esc(m.name) + '</b> <span class="mute num">' + esc(m.card) + '・' + esc(m.tier) + '</span></button>').join('') : '<div class="card mute">' + (mode === 'loading' ? '連線會員伺服器中…' : '會員伺服器還沒有會員') + '</div>') + '</div>';
+    return;
+  }
+  const mine = live().find(s => s.state === 'active' && s.card === me.card);
+  const myOrders = mine ? ordersOf(mine.id) : [];
+  const notes = list('orders').filter(o => o.card === me.card && (o.acceptedAt || o.servedAt || o.rejectedAt)).map(o => [o.servedAt || o.rejectedAt || o.acceptedAt, (o.status === 'served' ? '餐點已送達 ' : o.status === 'rejected' ? '點餐被退回 ' : '櫃台已接單，製作中 ') + o.seat + '：' + sumLines(o.lines)]).sort((a, b) => b[0] - a[0]);
+  let b = '';
+  if (A.tab === 'home') {
+    b += '<div class="hero"><div class="mute">' + esc(me.tier) + '會員・點數 ' + esc(me.points) + '</div><div style="font-size:23px;font-weight:700">' + esc(me.name) + '，歡迎回來</div>';
+    if (mine) { const bl = bill(mine); b += '<div class="row" style="margin-top:12px;gap:14px;align-items:flex-end"><div><div class="mute">我的包廂</div><div class="num" style="font-size:46px;font-weight:700;color:var(--cy);line-height:1">' + esc(mine.seat) + '</div></div><div class="grow"><div class="row" style="gap:6px"><span class="dot" style="background:' + (mine.mode === 'metered' ? 'var(--red)' : 'var(--grn)') + '"></span>' + (mine.mode === 'metered' ? '計時中 ' + hm(now() - mine.start) : '包夜 剩 ' + hm(mine.end - now())) + '</div><div class="mute">' + (mine.people || 1) + ' 人・' + clock(mine.start) + ' 開台</div></div></div><div class="row" style="margin-top:12px;border-top:1px solid #2A3A5C;padding-top:10px"><span class="mute grow">上網費 $' + bl.t + '＋餐點 $' + bl.f + '</span><b class="num" style="font-size:22px">目前 $' + bl.due + '</b></div>'; }
+    else b += '<div class="mute" style="margin-top:8px">尚未開台。到櫃台出示會員 QR 就能開台。</div><button class="btn p" style="width:100%;margin-top:12px" data-a="a-tab" data-v="me">出示會員 QR</button>';
+    b += '</div>';
+    if (mine) {
+      const agg = {}; myOrders.filter(o => o.status !== 'rejected').forEach(o => o.lines.forEach(x => { if (!x.refunded) agg[x.n] = (agg[x.n] || 0) + x.q; }));
+      b += '<div class="row"><b>這次點的餐點</b><span class="grow"></span><span class="mute">' + Object.values(agg).reduce((a, x) => a + x, 0) + ' 份</span></div>';
+      b += myOrders.length ? myOrders.slice().reverse().map(o => { const st = ST[o.status] || ST.pending, k = { pending: 1, accepted: 2, served: 3, rejected: 0 }[o.status]; return '<div class="card"><div class="row"><span class="pill" style="background:' + st[1] + ';color:' + st[2] + '">' + st[0] + '</span><span class="mute">' + (o.source === 'App' ? '我在 App 點的' : '櫃台幫我點的') + '</span><span class="grow"></span><span class="mute num">' + clock(o.ts) + '</span></div>' + o.lines.map(x => '<div class="row" style="margin-top:4px"><span class="grow"' + (x.refunded ? ' style="text-decoration:line-through;color:var(--mute)"' : '') + '>' + esc(x.n) + (x.notes && x.notes.length ? '（' + esc(x.notes.join('・')) + '）' : '') + '</span><span class="num">×' + x.q + '</span><span class="num mute" style="width:48px;text-align:right">$' + x.p * x.q + '</span></div>').join('') + (o.status !== 'rejected' ? '<div class="step" style="margin-top:8px"><span class="' + (k >= 1 ? 'on' : '') + '"></span><span class="' + (k >= 2 ? 'on' : '') + '"></span><span class="' + (k >= 3 ? 'on' : '') + '"></span></div><div class="row mute" style="justify-content:space-between;font-size:11px"><span>已送出</span><span>製作中</span><span>已送達</span></div>' : '') + '</div>'; }).join('') : '<div class="card mute">還沒點餐，在座位上用 App 點，櫃台會即時收到。</div>';
+      b += '<button class="btn u" data-a="a-tab" data-v="order">再點一些</button>';
+    }
+    const bs = bySeat(), bk = blocks(); const f3 = SEATS.filter(t => t.y < 418 && !bs[t.l] && !bk.b[t.l]).length, f4 = SEATS.filter(t => t.y >= 418 && !bs[t.l] && !bk.b[t.l]).length;
+    b += '<b>即時空位</b><div class="g2"><div class="card"><div class="mute">3F 遊戲席</div><div class="num" style="font-size:28px;font-weight:700">' + f3 + '<span class="mute"> / 19</span></div></div><div class="card"><div class="mute">4F 包廂・多人</div><div class="num" style="font-size:28px;font-weight:700">' + f4 + '<span class="mute"> / 31</span></div></div></div>';
+  } else if (A.tab === 'seats') {
+    b += '<b>即時空位</b><div class="mute">與櫃台平面圖同步</div><svg viewBox="0 0 1100 835" style="width:100%;background:#0A101E;border-radius:12px" role="img" aria-label="空位圖">' + mapSvg(true, mine && mine.seat) + '</svg><div class="row mute"><span class="row" style="gap:5px"><span class="dot" style="background:#22C55E66"></span>空位</span><span class="row" style="gap:5px"><span class="dot" style="background:#2A3A5C"></span>使用中</span><span class="row" style="gap:5px"><span class="dot" style="background:var(--cy)"></span>我的包廂</span></div><div class="card mute">訂位（金卡以上）、淋浴預約、房型介紹將於正式版開放。</div>';
+  } else if (A.tab === 'order') {
+    if (!mine) b += '<div class="hero"><b>開台後才能點餐</b><div class="mute">餐點直接送到你的包廂，下機時一起結帳。</div></div>';
+    else {
+      const ms = menu().filter(m => m.on && m.cat === A.cat);
+      b += '<div class="row"><b>送到 <span class="num" style="color:var(--cy)">' + esc(mine.seat) + '</span></b><span class="mute">甜度固定・可選少冰</span></div><div class="cats">' + FCATS.filter(c => menu().some(m => m.on && m.cat === c)).map(c => '<button class="' + (A.cat === c ? 'on' : '') + '" data-a="a-cat" data-v="' + c + '">' + c + '</button>').join('') + '</div>';
+      b += ms.map(m => '<div class="item"><div class="grow"><div>' + esc(m.name) + '</div><div class="mute num">$' + m.price + '</div></div>' + (m.ice ? '<button class="pill" style="min-height:36px;border:1px solid ' + (A.opt[m.id + '少冰'] ? 'var(--pu)' : 'var(--l2)') + ';background:' + (A.opt[m.id + '少冰'] ? 'var(--pud)' : 'none') + '" data-a="a-opt" data-v="' + esc(m.id) + '" data-n="少冰">少冰</button>' : '') + (m.mild ? '<button class="pill" style="min-height:36px;border:1px solid ' + (A.opt[m.id + '不辣'] ? 'var(--pu)' : 'var(--l2)') + ';background:' + (A.opt[m.id + '不辣'] ? 'var(--pud)' : 'none') + '" data-a="a-opt" data-v="' + esc(m.id) + '" data-n="不辣">不辣</button>' : '') + '<button class="add" data-a="a-add" data-v="' + esc(m.id) + '" aria-label="加入 ' + esc(m.name) + '">+</button></div>').join('');
+    }
+  } else {
+    const ck = D.checkins[me.card], fresh = ck && now() - ck.ts < 600000, tc = { 白卡: '#E6EDF7', 金卡: '#FBBF24', 黑卡: '#A23BFF' }[me.tier] || '#00C7E6';
+    const hist = list('sessions').filter(s => s.card === me.card && s.closedAt).sort((a, c) => c.closedAt - a.closedAt).slice(0, 5);
+    b += '<div class="hero" style="border-color:' + tc + '"><div class="row"><b style="color:' + tc + '">' + esc(me.tier) + '</b><span class="grow"></span><span class="mute num">' + esc(me.card) + '</span></div><div style="font-size:22px;font-weight:700;margin-top:6px">' + esc(me.name) + '</div><div class="mute">可用點數 <b class="num" style="color:var(--ink);font-size:20px">' + esc(me.points) + '</b></div></div>';
+    b += fresh ? '<div class="card" style="display:flex;flex-direction:column;align-items:center;gap:8px">' + QR(ck.code) + '<div class="num" style="letter-spacing:4px;font-size:18px">' + esc(ck.code) + '</div><div class="mute">請櫃台掃描開台・' + Math.max(1, Math.ceil((600000 - (now() - ck.ts)) / 60000)) + ' 分鐘內有效</div></div><button class="btn g" data-a="a-qr">重新產生</button>' : '<button class="btn p" style="min-height:56px;font-size:16px" data-a="a-qr">出示會員 QR</button><div class="mute">QR 只帶一次性代碼，櫃台向會員伺服器查你的資料。</div>';
+    b += '<b>最近消費</b>' + (hist.length ? hist.map(s => '<div class="row card"><span class="num">' + esc(s.seat) + '</span><span class="mute grow">' + dayKey(s.closedAt).slice(5) + ' ' + clock(s.start) + '–' + clock(s.closedAt) + '</span><b class="num">$' + (s.total || 0) + '</b></div>').join('') : '<div class="mute">還沒有消費紀錄</div>') + '<button class="btn g" data-a="a-logout">登出</button>';
+  }
+  const tabs = [['home', '首頁', 'M3 11l9-7 9 7v9h-6v-6H9v6H3z'], ['seats', '座位', 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z'], ['order', '點餐', 'M5 8h14l-1 11H6zM9 8V6a3 3 0 016 0v2'], ['me', '會員', 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6']];
+  const cartN = A.cart.reduce((a, x) => a + x.q, 0), cartT = A.cart.reduce((a, x) => a + x.p * x.q, 0);
+  let over = '';
+  if (A.notif) over = '<div class="sheet" data-a="a-notif"><div><b>通知</b>' + (notes.length ? notes.slice(0, 12).map(n => '<div class="card"><span class="mute num">' + clock(n[0]) + '</span> ' + esc(n[1]) + '</div>').join('') : '<div class="mute">沒有新通知</div>') + '<button class="btn" data-a="a-notif">關閉</button></div></div>';
+  if (A.confirm && mine) over = '<div class="sheet"><div><div class="row"><b style="font-size:18px">確認點餐</b><span class="grow"></span><button class="btn s g" data-a="a-confirm-x" aria-label="關閉">✕</button></div><div class="soft">送到包廂 <b class="num" style="color:var(--cy);font-size:20px">' + esc(mine.seat) + '</b>・記在座位帳上，下機一起結帳</div>' + A.cart.map((x, i) => '<div class="row card"><span class="grow">' + esc(x.n) + (x.notes.length ? '（' + esc(x.notes.join('・')) + '）' : '') + '</span><button class="btn s" data-a="a-q" data-v="' + i + '" data-d="-1" aria-label="減少">−</button><b class="num">' + x.q + '</b><button class="btn s" data-a="a-q" data-v="' + i + '" data-d="1" aria-label="增加">+</button><span class="num" style="width:50px;text-align:right">$' + x.p * x.q + '</span></div>').join('') + '<div class="row"><span class="grow mute">合計</span><b class="num" style="font-size:26px">$' + cartT + '</b></div><button class="btn p" style="min-height:56px;font-size:16px" data-a="a-send"' + (cartN ? '' : ' disabled') + '>確認送出</button></div></div>';
+  el.innerHTML = '<div class="ph-top"><b style="font:900 17px \'Noto Sans TC\'">慢著</b><span class="mute num">MANZHE</span><span class="grow"></span>' + (mine ? '<span class="pill" style="background:var(--cyd)">' + esc(mine.seat) + ' 使用中</span>' : '') + '<button class="btn s g" data-a="a-notif" aria-label="通知" style="position:relative">🔔' + (notes.length ? '<span class="badge" style="position:absolute;top:-4px;right:-4px">' + Math.min(9, notes.length) + '</span>' : '') + '</button></div>'
+    + '<div class="ph-body" data-keep="app-' + A.tab + '">' + b + '</div>' + (A.tab === 'order' && mine && cartN ? '<button class="cartbar" data-a="a-confirm"><span class="badge" style="background:#04121A">' + cartN + '</span><span class="grow" style="text-align:left">查看並確認點餐</span><span class="num">$' + cartT + '</span></button>' : '')
+    + '<nav class="tabs">' + tabs.map(([k, l, d]) => '<button class="' + (A.tab === k ? 'on' : '') + '" data-a="a-tab" data-v="' + k + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="' + d + '"/></svg>' + l + '</button>').join('') + '</nav>' + over;
+}
+function renderFeed() {
+  const ev = [];
+  list('checkins').forEach(c => ev.push([c.ts, 'App → 伺服器', mem(c.card).name + ' 出示會員 QR']));
+  list('sessions').forEach(s => { if (s.card) ev.push([s.start, 'POS → App', s.seat + ' 開台｜' + mem(s.card).name + '｜' + (s.mode === 'metered' ? '計時' : '包夜') + '・' + (s.people || 1) + ' 人']); if (s.closedAt && s.card) ev.push([s.closedAt, 'POS → App', s.seat + ' 結帳下機 $' + (s.total || 0)]); });
+  list('orders').forEach(o => { ev.push([o.ts, o.source === 'App' ? 'App → POS' : 'POS → App', o.seat + ' 點餐 ' + sumLines(o.lines)]); if (o.acceptedAt) ev.push([o.acceptedAt, 'POS → App', o.seat + ' 已接單，出單機列印']); if (o.servedAt) ev.push([o.servedAt, 'POS → App', o.seat + ' 已送達']); });
+  list('audit').filter(e => e.kind === 'transfer' || e.kind === 'refund').forEach(e => ev.push([e.ts, 'POS → 伺服器', e.text]));
+  ev.sort((a, b) => b[0] - a[0]);
+  $('feed').innerHTML = ev.length ? ev.slice(0, 40).map(e => '<div><span class="num mute">' + clock(e[0]) + '</span><span style="color:#D9B8FF">' + esc(e[1]) + '</span><span>' + esc(e[2]) + '</span></div>').join('') : '<div class="mute" style="display:block">還沒有事件。試試：App 登入 → 出示會員 QR → POS 點空位開台 → App 點餐並確認 → POS 接單 → App 首頁看到包廂與餐點。</div>';
+}
+function render() {
+  const keep = {}; document.querySelectorAll('[data-keep]').forEach(n => { keep[n.dataset.keep] = n.scrollTop; });
+  renderPos(); renderApp(); renderFeed();
+  document.querySelectorAll('[data-keep]').forEach(n => { if (keep[n.dataset.keep] != null) n.scrollTop = keep[n.dataset.keep]; });
+}
+
+// ================= 動作 =================
+function sendOrder(target, lines, source) {
+  const s = target ? D.sessions[target] && { id: target, ...D.sessions[target] } : null; const id = rid();
+  const o = { no: nextNo(), sid: s ? s.id : null, seat: s ? s.seat : '外帶', card: s ? s.card : '', lines, total: lines.reduce((a, x) => a + x.p * x.q, 0), status: source === 'App' ? 'pending' : 'accepted', source, ts: now(), paid: false };
+  if (source !== 'App') o.acceptedAt = now();
+  put('orders', id, o); return id;
+}
+function recalc(o) { return o.lines.filter(x => !x.refunded).reduce((a, x) => a + x.p * x.q, 0); }
+function simulate() {
+  const bs = bySeat(), bk = blocks(); const freeSeats = SEATS.map(t => t.l).filter(l => !bs[l] && !bk.b[l]).sort(() => Math.random() - .5);
+  const busy = new Set(live().filter(s => s.state === 'active').map(s => s.card)); const ms = Object.values(D.members).filter(m => !busy.has(m.card) && !m.blacklist).sort(() => Math.random() - .5);
+  const on = menu().filter(m => m.on && m.price > 0); const n = Math.min(6, freeSeats.length, ms.length);
+  for (let i = 0; i < n; i++) {
+    const metered = Math.random() < .5, hrs = [5, 8, 12][Math.floor(Math.random() * 3)], seat = freeSeats[i], ppl = CAP[seat] ? 2 : (Math.random() < .15 ? 2 : 1);
+    const st = now() - (metered ? 20 + Math.random() * 200 : 30 + Math.random() * (hrs * 60 - 40)) * 60000, id = rid();
+    put('sessions', id, { seat, card: ms[i].card, mode: metered ? 'metered' : 'prepaid', hours: metered ? 0 : hrs, people: ppl, start: st, end: metered ? 0 : st + hrs * 3600000, state: 'active' });
+    if (!metered) put('pays', rid(), { ts: st, kind: 'net', amount: PLANS[hrs] * ppl, method: '現金' });
+    const k = Math.floor(Math.random() * 3);
+    for (let j = 0; j < k; j++) { const m = on[Math.floor(Math.random() * on.length)]; const notes = m.ice && Math.random() < .4 ? ['少冰'] : []; const pend = j === k - 1 && Math.random() < .4;
+      put('orders', rid(), { no: nextNo(), sid: id, seat, card: ms[i].card, lines: [{ id: m.id, n: m.name, p: m.price, q: 1, st: m.st, cat: m.cat, notes }], total: m.price, status: pend ? 'pending' : (Math.random() < .5 ? 'served' : 'accepted'), source: Math.random() < .6 ? 'App' : '櫃台', ts: st + (j + 1) * 15 * 60000, paid: false, acceptedAt: pend ? null : st + (j + 1) * 16 * 60000 }); }
+  }
+  toast('已模擬 ' + n + ' 組客人開台與點餐');
+}
+const ACT = {
+  'lg-staff': (v) => { U.lgStaff = v; U.lgPin = ''; },
+  'lg-key': (v) => { U.lgPin = v === 'C' ? '' : v === '⌫' ? U.lgPin.slice(0, -1) : (U.lgPin + v).slice(0, 4); },
+  'lg-ok': () => { const s = STAFF.find(x => x.id === U.lgStaff); if (!s || s.pin !== U.lgPin) { U.lgPin = ''; return toast('PIN 不正確'); } U.auth = s.id; U.lgPin = ''; try { sessionStorage.setItem('haiyi-hub-staff', s.id); } catch (e) {} toast(s.name + ' 已登入 POS'); },
+  'logout': () => { U.auth = null; try { sessionStorage.removeItem('haiyi-hub-staff'); } catch (e) {} },
+  'tab': (v) => { U.tab = v; }, 'dev': () => { U.dev = true; }, 'dev-close': () => { U.dev = false; },
+  'seat': (l) => {
+    if (U.zoneMode && U.zd) { const i = U.zd.seats.indexOf(l); if (i >= 0) U.zd.seats.splice(i, 1); else U.zd.seats.push(l); return; }
+    const s = bySeat()[l], t = now();
+    if (s && s.state === 'cleaning' && U.lastTap && U.lastTap.l === l && t - U.lastTap.t < 450) { ACT['clean-seat'](l); return; }
+    U.lastTap = { l, t }; U.sel = l; U.scan = null; U.ppl = 1; U.xfer = null; U.refund = null; U.cardIn = '';
+  },
+  'close': () => { U.sel = null; }, 'takeout': () => { U.tab = 'order'; U.target = 'takeout'; },
+  'scan': (v) => { U.scan = v; }, 'unscan': () => { U.scan = null; },
+  'lookup': () => { const c = (U.cardIn || '').trim().toUpperCase(), m = D.members[c]; if (!m) return toast('查無此卡號，請先在會員伺服器建立'); if (live().some(s => s.state === 'active' && s.card === c)) return toast(m.name + ' 已在其他座位'); U.scan = c; },
+  'ppl': (v) => { U.ppl = Math.max(1, Math.min(6, U.ppl + Number(v))); }, 'plan': (v) => { U.plan = v; }, 'open-pay': (v) => { U.openPay = v; },
+  'open': () => {
+    const m = U.scan && D.members[U.scan]; if (!m) return toast('請先掃描會員 QR'); if (m.blacklist) return toast(m.name + ' 為黑名單會員，無法開台'); if (blocks().b[U.sel]) return toast('此座位故障暫停開台');
+    if (live().some(s => s.state === 'active' && s.card === m.card)) return toast('這位會員已在其他座位');
+    const pl = U.plan === 'm' ? 0 : Number(U.plan), price = pl ? PLANS[pl] * U.ppl : 0;
+    if (pl && U.openPay === '點數' && m.points < price) return toast('點數不足（' + m.points + '）');
+    const id = rid(), st = now();
+    put('sessions', id, { seat: U.sel, card: m.card, mode: pl ? 'prepaid' : 'metered', hours: pl, people: U.ppl, start: st, end: pl ? st + pl * 3600000 : 0, state: 'active' });
+    if (pl) { put('pays', rid(), { ts: st, kind: 'net', amount: price, method: U.openPay }); if (U.openPay === '點數') patch('members', m.card, { points: m.points - price }); }
+    audit('open', m.card, U.sel, '開台 ' + (pl ? '包夜 ' + pl + 'h' : '計時') + ' ' + U.ppl + ' 人', price);
+    del('checkins', m.card); toast(U.sel + ' 已開台｜' + m.name); U.scan = null;
+  },
+  'accept': (id) => { if (!D.orders[id]) return; patch('orders', id, { status: 'accepted', acceptedAt: now() }); U.pv = id; U.payAfter = null; },
+  'reject': (id) => { patch('orders', id, { status: 'rejected', rejectedAt: now() }); toast('已退回，App 會通知客人'); },
+  'serve': (id) => { patch('orders', id, { status: 'served', servedAt: now() }); },
+  'quick': (id) => { const s = bySeat()[U.sel], m = menu().find(x => x.id === id); if (!s || !m) return; const oid = sendOrder(s.id, [{ id: m.id, n: m.name, p: m.price, q: 1, st: m.st, cat: m.cat, notes: [] }], '櫃台'); if (m.cat === '備品') patch('orders', oid, { status: 'served', servedAt: now() }); toast(m.name + ' $' + m.price + ' 已記到 ' + s.seat + ' 帳上'); },
+  'people': (v) => { const s = bySeat()[U.sel]; if (!s) return; const n2 = Math.max(1, Math.min(6, (s.people || 1) + Number(v))); if (s.mode !== 'metered') { if (Number(v) < 0) return; put('pays', rid(), { ts: now(), kind: 'net', amount: PLANS[s.hours], method: '現金' }); toast('加 1 人，現金收 $' + PLANS[s.hours]); } patch('sessions', s.id, { people: n2 }); },
+  'add-seat': () => { const s = bySeat()[U.sel]; U.tab = 'order'; U.target = s ? s.id : 'takeout'; },
+  'checkout': () => { const s = bySeat()[U.sel]; if (s) { U.pay = { sid: s.id }; U.pm = '現金'; U.tender = null; } },
+  'clean': () => { ACT['clean-seat'](U.sel); },
+  'clean-seat': (l) => { const s = live().find(x => x.seat === l && x.state === 'cleaning'); if (!s) return; patch('sessions', s.id, { state: 'closed', cleanedAt: now() }); list('zones').filter(z => z.auto === 'clean' && z.seats.includes(l) && z.status !== '已修復').forEach(z => patch('zones', z.id, { status: '已修復', fixedAt: now() })); toast(l + ' 清潔完成'); },
+  'refund': (id) => { U.refund = { id, line: 0, reason: RR[0] }; }, 'refund-cancel': () => { U.refund = null; }, 'refund-line': (v) => { U.refund.line = Number(v); },
+  'refund-ok': () => { const o = D.orders[U.refund.id]; if (!o) return; const i = U.refund.line, ln = o.lines[i]; if (!ln || ln.refunded) return; const lines = o.lines.map((x, k) => k === i ? { ...x, refunded: true } : x); const no = { ...o, lines }; no.total = recalc(no); put('orders', U.refund.id, no); if (o.paid) put('pays', rid(), { ts: now(), kind: 'food', amount: -ln.p * ln.q, method: o.method }); if (o.card) audit('refund', o.card, o.seat, '退 ' + ln.n + ' ×' + ln.q + '｜' + U.refund.reason, ln.p * ln.q); toast('已退 ' + ln.n + ' $' + ln.p * ln.q); U.refund = null; },
+  'xfer': () => { const s = bySeat()[U.sel]; if (s) U.xfer = { sid: s.id, to: '', reason: XR[0], note: '' }; }, 'xfer-cancel': () => { U.xfer = null; },
+  'xfer-ok': () => {
+    const s = D.sessions[U.xfer.sid] && { id: U.xfer.sid, ...D.sessions[U.xfer.sid] }; const to = U.xfer.to, rs = U.xfer.reason, note = (U.xfer.note || '').trim();
+    if (!s || !to) return toast('沒有可更換的空位'); if (rs === '其他' && note.length < 2) return toast('選「其他」請填寫說明');
+    const from = s.seat, ts = now();
+    patch('sessions', s.id, { seat: to, xfers: (s.xfers || 0) + 1 });
+    put('sessions', rid(), { seat: from, card: '', mode: 'metered', hours: 0, people: 1, start: ts, end: 0, state: 'cleaning', closedAt: ts });
+    ordersOf(s.id).filter(o => !o.paid).forEach(o => patch('orders', o.id, { seat: to }));
+    if (rs === '設備故障') put('zones', rid(), { seats: [from], text: '設備故障' + (note ? '：' + note : ''), color: '#F43F5E', kind: '故障', block: true, status: '待處理', ts, by: opName() });
+    if (rs === '打翻飲料需清潔') put('zones', rid(), { seats: [from], text: '打翻飲料' + (note ? '：' + note : ''), color: '#F97316', kind: '備註', block: false, status: '—', auto: 'clean', ts, by: opName() });
+    audit('transfer', s.card, from, from + ' → ' + to + '｜' + rs + (note ? '：' + note : ''));
+    toast(mem(s.card).name + ' 已從 ' + from + ' 換到 ' + to); U.xfer = null; U.sel = to;
+  },
+  'zone-mode': () => { if (U.zoneMode) { U.zoneMode = false; U.zd = null; } else { U.zoneMode = true; U.sel = null; U.zd = { id: null, seats: [], text: '', color: '#F43F5E', kind: '故障', block: true, status: '待處理' }; } },
+  'zone-edit': (id) => { const z = D.zones[id]; if (!z) return; U.tab = 'floor'; U.zoneMode = true; U.sel = null; U.zd = { ...z, id, seats: z.seats.slice() }; },
+  'zone-cancel': () => { U.zoneMode = false; U.zd = null; }, 'zone-color': (v) => { U.zd.color = v; }, 'zone-kind': (v) => { U.zd.kind = v; U.zd.block = v === '故障'; U.zd.status = v === '故障' ? '待處理' : '—'; }, 'zone-block': () => { U.zd.block = !U.zd.block; },
+  'zone-save': () => { const z = U.zd; if (!z.seats.length) return toast('請先在平面圖點選座位'); const id = z.id || rid(); const data = { seats: z.seats, text: z.text, color: z.color, kind: z.kind, block: !!z.block, status: z.kind === '故障' ? (z.status === '—' ? '待處理' : z.status) : '—', ts: z.ts || now(), by: z.by || opName() }; if (z.auto) data.auto = z.auto; put('zones', id, data); toast('標註已儲存'); U.zoneMode = false; U.zd = null; },
+  'zone-del': () => { if (U.zd.id) { del('zones', U.zd.id); toast('標註已刪除'); } U.zoneMode = false; U.zd = null; },
+  'zst': (id, el) => { patch('zones', id, { status: el.dataset.s, block: el.dataset.s === '已修復' ? false : D.zones[id].block, [el.dataset.s === '已修復' ? 'fixedAt' : 'sentAt']: now() }); },
+  'zf': (v) => { U.zf = v; }, 'of': (v) => { U.of = v; }, 'reprint': (id) => { U.pv = id; U.payAfter = null; },
+  'cat': (v) => { U.cat = v; },
+  'add': (id) => { const m = menu().find(x => x.id === id); if (!m) return; const f = U.cart.find(x => x.id === id && !x.notes.length); if (f) f.q++; else U.cart.push({ id, n: m.name, p: m.price, q: 1, st: m.st, cat: m.cat, notes: [] }); },
+  'cart-q': (v, el) => { const l = U.cart[Number(v)]; l.q += Number(el.dataset.d); if (l.q <= 0) U.cart.splice(Number(v), 1); },
+  'cart-note': (v, el) => { const l = U.cart[Number(v)], n = el.dataset.n; l.notes = l.notes.includes(n) ? l.notes.filter(x => x !== n) : l.notes.concat([n]); },
+  'cart-clear': () => { U.cart = []; },
+  'send': () => { if (!U.cart.length) return; const tk = U.target === 'takeout'; const id = sendOrder(tk ? null : U.target, U.cart.map(x => ({ ...x })), '櫃台'); U.cart = []; U.pv = id; U.payAfter = tk ? id : null; },
+  'pv-close': () => { if (U.payAfter) { U.pay = { ids: [U.payAfter] }; U.pm = '現金'; U.tender = null; } U.pv = null; U.payAfter = null; },
+  'pm': (v) => { U.pm = v; }, 'tender': (v) => { U.tender = Number(v); }, 'inv': (v) => { U.inv = v; }, 'pay-close': () => { U.pay = null; U.tender = null; },
+  'pay-ok': () => {
+    const P = U._pay; if (!P) return; if (U.pm === '點數' && (!P.m || P.m.points < P.amt)) return toast('點數不足或非會員'); if (U.pm === '現金' && P.tv < P.amt) return toast('實收不足');
+    const ts = now(); P.os.forEach(o => patch('orders', o.id, { paid: true, method: U.pm }));
+    if (P.tf) put('pays', rid(), { ts, kind: 'net', amount: P.tf, method: U.pm }); if (P.ff) put('pays', rid(), { ts, kind: 'food', amount: P.ff, method: U.pm });
+    if (U.pm === '點數' && P.m) patch('members', P.m.card, { points: P.m.points - P.amt });
+    if (U.pay.sid) { const s = D.sessions[U.pay.sid]; patch('sessions', U.pay.sid, { state: 'cleaning', closedAt: ts, total: P.amt, method: U.pm }); if (s && s.card) audit('checkout', s.card, s.seat, '結帳下機｜上網 $' + P.tf + '＋餐點 $' + P.ff + '｜' + U.pm, P.amt); }
+    toast('已收款 $' + P.amt + '｜' + U.pm + (U.pm === '現金' ? '｜找零 $' + (P.tv - P.amt) : '') + '｜發票' + U.inv); U.pay = null; U.tender = null;
+  },
+  'sim': simulate,
+  'reset': (v, el) => { if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = '再按一次確認'; return 'keep'; } ['sessions', 'orders', 'checkins', 'pays', 'zones', 'audit'].forEach(c => Object.keys(D[c]).forEach(id => del(c, id))); U.sel = null; toast('已清除營業資料（會員、打卡保留）'); },
+  'p-staff': (v) => { U.pStaff = v; U.pPin = ''; }, 'p-key': (v) => { U.pPin = v === 'C' ? '' : v === '⌫' ? U.pPin.slice(0, -1) : (U.pPin + v).slice(0, 4); },
+  'punch': (v) => { const s = STAFF.find(x => x.id === U.pStaff); if (!s || s.pin !== U.pPin) { U.pPin = ''; return toast('PIN 不正確'); } const last = onDuty().last[s.id]; if (v === 'in' && last === 'in') { U.pPin = ''; return toast(s.name + ' 已在上班中'); } if (v === 'out' && last !== 'in') { U.pPin = ''; return toast(s.name + ' 尚未上班打卡'); } put('punches', rid(), { staff: s.id, kind: v, ts: now() }); U.pPin = ''; toast(s.name + (v === 'in' ? ' 上班打卡' : ' 下班打卡')); },
+  'set-tab': (v) => { U.set = v; U.mv = null; }, 'set-cat': (v) => { U.setCat = v; },
+  'm-st': (id) => saveMenu(menu().map(m => m.id === id ? { ...m, st: m.st === 'K' ? 'C' : 'K' } : m)),
+  'm-tg': (id, el) => saveMenu(menu().map(m => m.id === id ? { ...m, [el.dataset.f]: !m[el.dataset.f] } : m)),
+  'm-del': (id) => saveMenu(menu().filter(m => m.id !== id)), 'm-add': () => saveMenu(menu().concat([{ id: 'u' + rid(), name: '新品項', price: 1, cat: U.setCat, st: 'K', ice: false, mild: false, on: true }])),
+  'menu-add': () => ACT['m-add'](), 'menu-reset': () => saveMenu(DEF_MENU),
+  'p-on': (id) => savePrn(printers().map(p => p.id === id ? { ...p, on: !p.on } : p)), 'p-w': (id, el) => savePrn(printers().map(p => p.id === id ? { ...p, width: Number(el.dataset.w) } : p)),
+  'p-test': (id) => { const p = printers().find(x => x.id === id); toast(p.on ? p.name + ' 測試頁已送出（' + p.ip + '）' : p.name + ' 已停用'); },
+  'mv': (v) => { U.mv = v; U.mDate = ''; }, 'mv-close': () => { U.mv = null; },
+  'black': (card) => { const m = D.members[card]; const on = !m.blacklist; patch('members', card, { blacklist: on }); audit('blacklist', card, '', on ? '列入黑名單' : '解除黑名單'); toast(m.name + (on ? ' 已列入黑名單' : ' 已解除黑名單')); },
+  'backup': () => toast('已備份（示範）'),
+  // App
+  'a-login': (v) => { A.me = v; A.tab = 'home'; try { localStorage.setItem('haiyi-hub-me', v); } catch (e) {} },
+  'a-logout': () => { A.me = null; A.cart = []; try { localStorage.removeItem('haiyi-hub-me'); } catch (e) {} },
+  'a-tab': (v) => { A.tab = v; A.notif = false; }, 'a-cat': (v) => { A.cat = v; }, 'a-notif': () => { A.notif = !A.notif; },
+  'a-opt': (v, el) => { const k = v + el.dataset.n; A.opt[k] = !A.opt[k]; },
+  'a-add': (id) => { const m = menu().find(x => x.id === id); if (!m) return; const notes = ['少冰', '不辣'].filter(n => A.opt[id + n]); const f = A.cart.find(x => x.id === id && x.notes.join() === notes.join()); if (f) f.q++; else A.cart.push({ id, n: m.name, p: m.price, q: 1, st: m.st, cat: m.cat, notes }); toast('已加入 ' + m.name); },
+  'a-q': (v, el) => { const l = A.cart[Number(v)]; l.q += Number(el.dataset.d); if (l.q <= 0) A.cart.splice(Number(v), 1); if (!A.cart.length) A.confirm = false; },
+  'a-confirm': () => { A.confirm = true; }, 'a-confirm-x': () => { A.confirm = false; },
+  'a-send': () => { const me = D.members[A.me]; const mine = me && live().find(s => s.state === 'active' && s.card === me.card); if (!mine || !A.cart.length) return; sendOrder(mine.id, A.cart.map(x => ({ ...x })), 'App'); A.cart = []; A.confirm = false; A.tab = 'home'; toast('已送出，等待櫃台接單'); },
+  'a-qr': () => { const me = D.members[A.me]; if (me) put('checkins', me.card, { card: me.card, code: Math.random().toString(36).slice(2, 8).toUpperCase(), ts: now() }); }
+};
+const CHG = {
+  'card-in': (el) => { U.cardIn = el.value; }, 'target': (el) => { U.target = el.value; },
+  'xfer-to': (el) => { U.xfer.to = el.value; }, 'xfer-reason': (el) => { U.xfer.reason = el.value; }, 'xfer-note': (el) => { U.xfer.note = el.value; },
+  'refund-reason': (el) => { U.refund.reason = el.value; }, 'zone-text': (el) => { U.zd.text = el.value; },
+  'm-name': (el) => { const v = el.value.trim(); if (v) saveMenu(menu().map(m => m.id === el.dataset.v ? { ...m, name: v } : m)); },
+  'm-price': (el) => { const v = parseInt(el.value, 10); if (v >= 0) saveMenu(menu().map(m => m.id === el.dataset.v ? { ...m, price: v } : m)); },
+  'p-ip': (el) => savePrn(printers().map(p => p.id === el.dataset.v ? { ...p, ip: el.value } : p)), 'p-port': (el) => savePrn(printers().map(p => p.id === el.dataset.v ? { ...p, port: el.value } : p)),
+  'm-date': (el) => { U.mDate = el.value; }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
+  if (el.classList.contains('modal') && e.target !== el) return;
+  if (el.classList.contains('sheet') && e.target !== el) return;
+  const fn = ACT[el.dataset.a]; if (!fn) return;
+  if (fn(el.dataset.v, el) !== 'keep') render();
+});
+document.addEventListener('keydown', e => { const g = e.target.closest && e.target.closest('.seat'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ACT.seat(g.dataset.v); render(); } });
+document.addEventListener('change', e => { const el = e.target.closest('[data-c]'); if (!el) return; const fn = CHG[el.dataset.c]; if (fn) { fn(el); if (!['card-in', 'xfer-note', 'zone-text'].includes(el.dataset.c)) render(); } });
+document.addEventListener('input', e => { const el = e.target.closest('[data-c]'); if (el && ['card-in', 'xfer-note', 'zone-text'].includes(el.dataset.c)) CHG[el.dataset.c](el); });
+function route() { const FV = (window.MANZHE_CFG || {}).view; const v = FV || (['pos', 'app', 'dual'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'dual'); document.body.className = 'v-' + v + (FV ? ' solo solo-' + FV : ''); document.querySelectorAll('.seg a').forEach(a => a.classList.toggle('on', a.dataset.v === v)); }
+window.addEventListener('hashchange', route); route();
+setInterval(() => { const a = document.activeElement; if (!(a && (a.tagName === 'INPUT' || a.tagName === 'SELECT'))) render(); }, 20000);
+render();
+(async () => {
+  const cfg = backendCfg();
+  if (!cfg.url || !cfg.key || !(window.supabase && window.supabase.createClient)) { goLocal(); setConn(false, !cfg.key ? '尚未設定伺服器：本機示範模式' : '連線元件載入失敗：本機示範模式'); return; }
+  db = makeSB(cfg); mode = 'db'; setConn(false, '連線伺服器中…');
+  COLS.forEach(col => db.collection(col).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { if (d.exists) o[d.id] = d.data(); }); D[col] = o; schedule(); }));
+  db.onStatus((s, loaded) => setConn(loaded && s !== 'down', !loaded ? '連線伺服器中…' : s === 'live' ? '伺服器已連線・多裝置即時同步' : s === 'down' ? '伺服器連線中斷，重試中…' : '伺服器已連線・每 4 秒同步'));
+  try { await db.ready(); } catch (e) { setConn(false, '連不到伺服器（' + (e.text || e.message) + '），重試中…'); }
 })();
+{ // 開台系統：品牌字樣與伺服器設定（會員 App 不顯示，打開就能用）
+  const C = window.MANZHE_CFG || {}; const KEY = 'manzhe.backend.' + (C.client || 'x');
+  if (C.view === 'pos') { const b = document.querySelector('.brand'); if (b) b.innerHTML = '<b>慢著 MANZHE 開台系統</b><small>' + esc((C.client || '').replace('client_', '').toUpperCase()) + ' 台・雲端同步</small>'; $('cfgBtn').hidden = false; document.title = '慢著 MANZHE 開台系統 ' + (C.client || '').replace('client_', '').toUpperCase(); }
+  if (C.view === 'app') document.title = '慢著 MANZHE';
+  const box = $('cfgBox'), msg = $('cfgMsg');
+  $('cfgBtn').addEventListener('click', () => { let o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {} $('cfgUrl').value = o.url || ''; $('cfgKey').value = o.key || ''; msg.textContent = '目前：' + (backendCfg().url || '未設定'); box.classList.add('on'); });
+  $('cfgClose').addEventListener('click', () => box.classList.remove('on'));
+  $('cfgReset').addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); });
+  $('cfgSave').addEventListener('click', () => {
+    const url = $('cfgUrl').value.trim().replace(/\/+$/, ''), key = $('cfgKey').value.trim();
+    if (!url && !key) { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); return; }
+    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) { msg.textContent = '網址格式不正確'; return; }
+    if (!/^sb_publishable_/.test(key) && !/^eyJ/.test(key)) { msg.textContent = '只能填 sb_publishable_ 開頭的金鑰'; return; }
+    if (/^sb_secret_/.test(key) || /service_role/.test((() => { try { return atob(key.split('.')[1]); } catch (e) { return ''; } })())) { msg.textContent = '禁止使用 secret / service_role 金鑰'; return; }
+    try { localStorage.setItem(KEY, JSON.stringify({ url, key })); } catch (e) {} location.reload();
+  });
+}
+
+}
 </script>
 </body>
 </html>
