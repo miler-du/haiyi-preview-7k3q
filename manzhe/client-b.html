@@ -148,7 +148,8 @@ const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const now = () => Date.now();
 const PLANS = { 5: 235, 8: 290, 12: 360 };
 const CAP = { A01: 2, A02: 2 };
-const STAFF = [{ id: 'boss', name: '店長', pin: '2468' }, { id: 's1', name: '小美', pin: '1111' }, { id: 's2', name: '阿哲', pin: '1111' }, { id: 's3', name: '小宇', pin: '1111' }];
+// 員工編號規則：進位碼＋年末碼＋年倒數第二碼＋月末碼＋兩位流水號（例 062201＝2026 年 12 月第 01 號）
+const STAFF = [{ id: 'boss', no: '', name: '店長', pin: '2468' }, { id: '062201', no: '062201', name: '小宇', pin: '1111' }, { id: '062202', no: '062202', name: '于彬', pin: '1111' }, { id: '062203', no: '062203', name: '沁炩', pin: '1111' }, { id: '062204', no: '062204', name: '米勒', pin: '1111' }];
 const FCATS = ['套餐', '泡麵', '吐司厚片', '炸物', '熱食', '飲料', '加點', '活動', '備品'];
 const COLORS = ['#00C7E6', '#A23BFF', '#3B82F6', '#F59E0B', '#22C55E', '#EC4899', '#94A3B8', '#EAB308', '#14B8A6'];
 const ZC = [['紅', '#F43F5E'], ['橘', '#F97316'], ['黃', '#EAB308'], ['綠', '#22C55E'], ['藍', '#3B82F6'], ['紫', '#A23BFF']];
@@ -289,8 +290,8 @@ const nextNo = () => { const d = new Date(); return p2(d.getMonth() + 1) + p2(d.
 
 // ================= POS =================
 function posLock() {
-  return '<div class="page" style="align-items:center;justify-content:center;gap:16px"><div style="text-align:center"><div class="logo" style="margin:0 auto 10px;width:56px;height:56px">LOGO</div><div class="big">平板 POS 員工登入</div><div class="mute">選擇員工並輸入 PIN（示範：店長 2468，其他 1111）</div></div>'
-    + '<div class="row" style="justify-content:center">' + STAFF.map(s => '<button class="opt' + (U.lgStaff === s.id ? ' on' : '') + '" data-a="lg-staff" data-v="' + s.id + '">' + s.name + '</button>').join('') + '</div>'
+  return '<div class="page" style="align-items:center;justify-content:center;gap:16px"><div style="text-align:center"><div class="logo" style="margin:0 auto 10px;width:56px;height:56px">LOGO</div><div class="big">平板 POS 員工登入</div><div class="mute">選擇員工並輸入 PIN</div></div>'
+    + '<div class="row" style="justify-content:center">' + STAFF.map(s => '<button class="opt' + (U.lgStaff === s.id ? ' on' : '') + '" data-a="lg-staff" data-v="' + s.id + '">' + s.name + (s.no ? '<small class="num" style="display:block;font-size:11px;opacity:.7">' + s.no + '</small>' : '') + '</button>').join('') + '</div>'
     + '<div class="num" style="font-size:30px;letter-spacing:12px;height:44px">' + (U.lgPin ? '●'.repeat(U.lgPin.length) : '····') + '</div>'
     + '<div class="pad" style="width:300px">' + ['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k => '<button data-a="lg-key" data-v="' + k + '" aria-label="' + (k === '⌫' ? '刪除' : k) + '">' + k + '</button>').join('') + '</div>'
     + '<button class="btn p" style="width:300px;height:54px" data-a="lg-ok">登入</button></div>';
