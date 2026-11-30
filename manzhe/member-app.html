@@ -149,7 +149,9 @@ const now = () => Date.now();
 const PLANS = { 5: 235, 8: 290, 12: 360 };
 const CAP = { A01: 2, A02: 2 };
 // 員工編號規則：進位碼＋年末碼＋年倒數第二碼＋月末碼＋兩位流水號（例 062201＝2026 年 12 月第 01 號）
-const STAFF = [{ id: 'boss', no: '', name: '店長', pin: '2468' }, { id: '062201', no: '062201', name: '小宇', pin: '1111' }, { id: '062202', no: '062202', name: '于彬', pin: '1111' }, { id: '062203', no: '062203', name: '沁炩', pin: '1111' }, { id: '062204', no: '062204', name: '米勒', pin: '1111' }];
+// 員工名單與 PIN 由伺服器管理（ERP）；這裡只放離線示範用的名單，不含密碼
+let STAFF = [{ id: '062201', no: '062201', name: '小宇' }, { id: '062202', no: '062202', name: '于彬' }, { id: '062203', no: '062203', name: '沁炩' }, { id: '062204', no: '062204', name: '米勒' }, { id: '062205', no: '062205', name: '店長', role: 'owner' }];
+const CL = (c) => { const m = c && D.members && D.members[c]; return (m && m.short) || (c && c.length > 8 ? c.slice(0, 6) : c) || ''; };
 const FCATS = ['套餐', '泡麵', '吐司厚片', '炸物', '熱食', '飲料', '加點', '活動', '備品'];
 const COLORS = ['#00C7E6', '#A23BFF', '#3B82F6', '#F59E0B', '#22C55E', '#EC4899', '#94A3B8', '#EAB308', '#14B8A6'];
 const ZC = [['紅', '#F43F5E'], ['橘', '#F97316'], ['黃', '#EAB308'], ['綠', '#22C55E'], ['藍', '#3B82F6'], ['紫', '#A23BFF']];
@@ -198,13 +200,88 @@ const menu = () => (D.config.menu && D.config.menu.items) || DEF_MENU;
 const printers = () => (D.config.printers && D.config.printers.list) || DEF_PRN;
 const saveMenu = (items) => put('config', 'menu', { items });
 const savePrn = (l) => put('config', 'printers', { list: l });
-let rq = 0; function schedule() { if (rq) return; rq = (typeof requestAnimationFrame === 'function' ? requestAnimationFrame : setTimeout)(() => { rq = 0; render(); }); }
+// 正在輸入文字時先不重畫畫面（避免打到一半被即時同步打斷），離開輸入框後再更新
+let rq = 0, held = false; const typing = () => { const a = document.activeElement; return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.type !== 'button'); };
+function schedule() { if (rq) return; rq = (typeof requestAnimationFrame === 'function' ? requestAnimationFrame : setTimeout)(() => { rq = 0; if (typing()) { held = true; return; } render(); }); }
+document.addEventListener('focusout', () => setTimeout(() => { if (held && !typing()) { held = false; render(); } }, 0));
 let toastT = 0; function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => { t.style.display = 'none'; }, 2600); }
 function setConn(ok, text) { $('conn').innerHTML = '<span class="dot" style="background:' + (ok ? 'var(--grn)' : 'var(--amb)') + '"></span>' + esc(text); $('srvMode').textContent = mode === 'db' ? '雲端共享資料庫' : '本機示範'; }
 function goLocal() { if (mode === 'db') return; mode = 'local'; DEMO_MEMBERS.forEach(m => { D.members[m.card] = m; }); setConn(false, '本機示範模式：兩個畫面同步，不跨裝置'); schedule(); }
 
+// ---- 相容模式：伺服器還沒執行第三份 SQL 時，用 hub_docs 存員工與發號；執行後自動改用伺服器驗證 ----
+const MZ = (() => {
+  const SEED = [['062201', '小宇', 'staff', 'part', 'f35bb1ff0a8112e70adc93cfbeca6a8e12ea17ee432b483aab67f262ccf19818'], ['062202', '于彬', 'staff', 'part', '7fd626920f4eaafa736554ccbd911ebf1c06289691c453ca192de6fe19a6ec4c'], ['062203', '沁炩', 'staff', 'part', '442f5ed73b3c6fa1b03db2617c0ea5d6f8b3223f8ea79c268a889bc9b8d935e6'], ['062204', '米勒', 'staff', 'part', 'b8f237e3a024e4d58796713873433f33c546b5fb10994b456662e9e70f0b8ee0'], ['062205', '店長', 'owner', 'full', '478fbeb3db480612c60f2541761f8ae6ffeacb21429f7d927924cb898293dfa1']];
+  const hex = (buf) => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  const hash = async (no, pin) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(no + ':' + pin + ':manzhe-dev')));
+  const code6 = (n, d) => { const y = String(d.getFullYear()), m = String(d.getMonth() + 1); return String(Math.floor(n / 100) % 10) + y[3] + y[2] + m[m.length - 1] + String(n % 100).padStart(2, '0') + (n >= 1000 ? String.fromCharCode(96 + Math.min(Math.floor(n / 1000), 26)) : ''); };
+  const series5 = (n) => String((Math.floor((n - 1) / 9999) + 1) * 10000 + ((n - 1) % 9999) + 1);
+  let sb = null, server = null, client = 'client_a';
+  const err = (code) => { const e = new Error(code); e.code = code; return e; };
+  async function detect(c, cl) {
+    sb = c; client = cl === 'erp' ? 'client_a' : cl;
+    const { error } = await sb.from('staff_public').select('no').limit(1);
+    server = !error; return server;
+  }
+  async function readStaff() {
+    const { data, error } = await sb.from('hub_docs').select('data,version').eq('col', 'config').eq('id', 'staff').maybeSingle();
+    if (error) throw error;
+    if (data) return { list: data.data.list || [], version: data.version };
+    const now = Date.now(), list = SEED.map(([no, name, role, employment, h]) => ({ no, name, role, employment, status: 'active', hash: h, hired_at: now, events: [{ kind: 'hired', detail: { role, employment }, by: 'setup', at: now }] }));
+    const r = await sb.rpc('hub_put', { p_col: 'config', p_id: 'staff', p_data: { list, counter: 5 }, p_client: client, p_expect: 0 });
+    if (r.error && !/ALREADY_EXISTS/.test(r.error.message)) throw r.error;
+    return readStaff();
+  }
+  async function writeStaff(mut) {
+    for (let i = 0; i < 3; i++) {
+      const { data, error } = await sb.from('hub_docs').select('data,version').eq('col', 'config').eq('id', 'staff').single(); if (error) throw error;
+      const doc = JSON.parse(JSON.stringify(data.data)); const out = await mut(doc);
+      const r = await sb.rpc('hub_put', { p_col: 'config', p_id: 'staff', p_data: doc, p_client: client, p_expect: data.version });
+      if (!r.error) return out; if (!/VERSION_CONFLICT/.test(r.error.message)) throw r.error;
+    }
+    throw err('VERSION_CONFLICT');
+  }
+  const pub = (s) => ({ no: s.no, name: s.name, role: s.role, status: s.status });
+  return {
+    get server() { return server; }, detect, code6, series5,
+    async publicStaff() { return (await readStaff()).list.filter(s => s.status === 'active' || s.status === 'returned').map(pub); },
+    async login(no, pin) {
+      const s = (await readStaff()).list.find(x => x.no === no);
+      if (!s || !(s.status === 'active' || s.status === 'returned') || s.hash !== await hash(no, pin)) throw err('BAD_PIN');
+      return { success: true, token: null, no: s.no, name: s.name, role: s.role };
+    },
+    async verify(no, pin) { return this.login(no, pin); },
+    async stillActive(no) { const s = (await readStaff()).list.find(x => x.no === no); return !!s && (s.status === 'active' || s.status === 'returned'); },
+    async staffList() { return (await readStaff()).list.map(s => ({ no: s.no, name: s.name, role: s.role, employment: s.employment, status: s.status, hired_at: new Date(s.hired_at).toISOString(), events: (s.events || []).slice().reverse().map(e => ({ ...e, at: new Date(e.at).toISOString() })) })); },
+    async staffAdd(by, name, employment, pin, role) {
+      if (!name || name.length > 20) throw err('INVALID_NAME'); if (!/^\d{4,8}$/.test(pin)) throw err('INVALID_PIN');
+      let no; await writeStaff(async (doc) => { const n = (doc.counter || doc.list.length) + 1; no = code6(n, new Date()); doc.counter = n; const now = Date.now(); doc.list.push({ no, name, role, employment, status: 'active', hash: await hash(no, pin), hired_at: now, events: [{ kind: 'hired', detail: { role, employment }, by, at: now }] }); });
+      return { success: true, no };
+    },
+    async staffUpdate(by, no, a) {
+      if (no === by && (a.status === 'left' || a.status === 'unfit')) throw err('CANNOT_DISABLE_SELF');
+      if (a.pin && !/^\d{4,8}$/.test(a.pin)) throw err('INVALID_PIN');
+      await writeStaff(async (doc) => { const s = doc.list.find(x => x.no === no); if (!s) throw err('STAFF_NOT_FOUND'); s.events = s.events || []; const now = Date.now();
+        if (a.status && a.status !== s.status) { s.events.push({ kind: 'status', detail: { from: s.status, to: a.status, reason: a.reason || '' }, by, at: now }); s.status = a.status; }
+        if (a.employment && a.employment !== s.employment) { s.events.push({ kind: 'employment', detail: { from: s.employment, to: a.employment, reason: a.reason || '' }, by, at: now }); s.employment = a.employment; }
+        if (a.pin) { s.hash = await hash(no, a.pin); s.events.push({ kind: 'pin_reset', detail: null, by, at: now }); } });
+      return { success: true };
+    },
+    async register(name, phone, branch) {
+      name = String(name || '').trim(); if (!name || name.length > 20) throw err('INVALID_NAME'); if (phone && !/^[0-9+\- ]{6,15}$/.test(phone)) throw err('INVALID_PHONE');
+      branch = branch || 'A'; const { data } = await sb.from('hub_docs').select('data').eq('col', 'members');
+      let n = (data || []).filter(r => r.data && r.data.short && r.data.short[0] === branch).length + 1;
+      for (let i = 0; i < 8; i++, n++) {
+        const short = branch + series5(n), code = short + code6(n, new Date());
+        const r = await sb.rpc('hub_put', { p_col: 'members', p_id: code, p_data: { card: code, short, name, phone: phone || null, tier: '白卡', points: 0, blacklist: false, createdAt: Date.now() }, p_client: client, p_expect: 0 });
+        if (!r.error) return { success: true, code, short }; if (!/ALREADY_EXISTS/.test(r.error.message)) throw r.error;
+      }
+      throw err('VERSION_CONFLICT');
+    }
+  };
+})();
+
 // ---- 雲端後端：Supabase hub_docs（取代 Claude 內建資料庫，介面程式不變）----
-const ERRMAP = { SEAT_UNAVAILABLE: '這個座位剛被另一台開台了', VERSION_CONFLICT: '另一台裝置剛改過這筆資料，已重新讀取，請再操作一次', ALREADY_EXISTS: '這筆資料已存在（例如卡號重複）', FORBIDDEN: '這台裝置沒有這個權限', INVALID_DATA: '資料格式不正確', INVALID_ID: '編號格式不正確', INVALID_COLLECTION: '資料類別不正確', INVALID_CLIENT_ID: '裝置代號不被接受', NETWORK: '連不到伺服器，請檢查網路' };
+const ERRMAP = { SEAT_UNAVAILABLE: '這個座位剛被另一台開台了', VERSION_CONFLICT: '另一台裝置剛改過這筆資料，已重新讀取，請再操作一次', ALREADY_EXISTS: '這筆資料已存在（例如卡號重複）', FORBIDDEN: '這台裝置沒有這個權限', INVALID_DATA: '資料格式不正確', INVALID_ID: '編號格式不正確', INVALID_COLLECTION: '資料類別不正確', INVALID_CLIENT_ID: '裝置代號不被接受', NETWORK: '連不到伺服器，請檢查網路', BAD_PIN: 'PIN 不正確', LOCKED: 'PIN 錯太多次，請 5 分鐘後再試', LOGIN_REQUIRED: '登入已過期，請重新登入', OWNER_ONLY: '只有店長可以操作', INVALID_NAME: '姓名必填，最多 20 字', INVALID_PHONE: '電話格式不正確' };
 function backendCfg() {
   const base = window.MANZHE_CFG || {};
   let o = {}; try { o = JSON.parse(localStorage.getItem('manzhe.backend.' + (base.client || 'x')) || '{}'); } catch (e) {}
@@ -228,16 +305,17 @@ function makeSB(cfg) {
     loaded = true; COLS.forEach(emit); status(rt);
   }
   async function refetch(col, id) { const { data } = await sb.from('hub_docs').select('col,id,data,version').eq('col', col).eq('id', id).maybeSingle(); if (data) apply(data); else drop(col, id); }
-  async function call(fn, args) { let last; for (let i = 0; i < 2; i++) { const { data, error } = await sb.rpc(fn, args); if (!error) return data; last = errOf(error); if (last.code !== 'NETWORK') break; await new Promise(r => setTimeout(r, 800)); } throw last; }
+  const tok = () => { try { return sessionStorage.getItem('mz-token') || null; } catch (e) { return null; } };
+  async function call(fn, args) { let last; for (let i = 0; i < 2; i++) { const { data, error } = await sb.rpc(fn, args); if (!error) return data; last = errOf(error); if (last.code === 'LOGIN_REQUIRED' && window.__mzExpired) window.__mzExpired(); if (last.code !== 'NETWORK') break; await new Promise(r => setTimeout(r, 800)); } throw last; }
   async function write(col, id, data) {
     const k = K(col, id); pend[k] = data;
-    try { const r = await call('hub_put', { p_col: col, p_id: id, p_data: data, p_client: cfg.client, p_expect: ver[k] == null ? 0 : ver[k] }); cache[col] = { ...cache[col], [id]: data }; if (!(ver[k] > r.version)) ver[k] = r.version; }
+    try { const r = await call('hub_put', { p_col: col, p_id: id, p_data: data, p_client: cfg.client, p_expect: ver[k] == null ? 0 : ver[k], ...(MZ.server ? { p_token: tok() } : {}) }); cache[col] = { ...cache[col], [id]: data }; if (!(ver[k] > r.version)) ver[k] = r.version; }
     catch (e) { try { await refetch(col, id); } catch (e2) {} throw e; }
     finally { delete pend[k]; emit(col); }
   }
   async function remove(col, id) {
     const k = K(col, id); pend[k] = null;
-    try { await call('hub_del', { p_col: col, p_id: id, p_client: cfg.client, p_expect: ver[k] == null ? null : ver[k] }); drop(col, id); }
+    try { await call('hub_del', { p_col: col, p_id: id, p_client: cfg.client, p_expect: ver[k] == null ? null : ver[k], ...(MZ.server ? { p_token: tok() } : {}) }); drop(col, id); }
     catch (e) { try { await refetch(col, id); } catch (e2) {} throw e; }
     finally { delete pend[k]; emit(col); }
   }
@@ -253,6 +331,12 @@ function makeSB(cfg) {
   window.addEventListener('online', () => loadAll().catch(() => {}));
   return {
     ready: loadAll, onStatus: (f) => stSubs.push(f),
+    detect: () => MZ.detect(sb, cfg.client),
+    login: async (no, pin) => { const r = MZ.server ? await call('staff_login', { p_no: no, p_pin: pin, p_client: cfg.client }) : await MZ.login(no, pin).catch(e => { throw errOf(e); }); try { sessionStorage.setItem('mz-token', r.token || 'compat'); } catch (e) {} return r; },
+    verify: (no, pin) => MZ.server ? call('staff_verify', { p_no: no, p_pin: pin }) : MZ.verify(no, pin).catch(e => { throw errOf(e); }),
+    staff: async () => { if (!MZ.server) return MZ.publicStaff(); const { data, error } = await sb.from('staff_public').select('no,name,role,status'); if (error) throw errOf(error); return data; },
+    stillActive: (no) => MZ.server ? Promise.resolve(true) : MZ.stillActive(no),
+    register: (name, phone) => MZ.server ? call('member_register', { p_name: name, p_phone: phone || null, p_client: cfg.client, p_token: tok() }) : MZ.register(name, phone).catch(e => { throw errOf(e); }),
     collection: (col) => ({
       doc: (id) => ({ set: (data) => write(col, id, data), delete: () => remove(col, id) }),
       onSnapshot: (cb, err) => { (subs[col] = subs[col] || []).push(cb); if (loaded) cb(snapOf(col)); return () => {}; }
@@ -365,11 +449,11 @@ function posSide() {
     if (bk.b[U.sel]) h += '<div class="card" style="border-color:var(--red);color:#FDA4AF">故障暫停開台：' + esc(bk.b[U.sel]) + '</div>';
     if (!sm) {
       h += '<div class="mute">掃描會員 QR（正在 App 出示 QR 的會員）</div>';
-      h += scans.length ? scans.map(c => { const m = mem(c.card); return '<button class="opt" style="text-align:left;min-height:52px" data-a="scan" data-v="' + esc(c.card) + '"><b>' + esc(m.name) + '</b> <span class="mute num">' + esc(m.card) + '・' + esc(m.tier) + '・' + esc(c.code) + '</span></button>'; }).join('') : '<div class="card mute">還沒有人出示 QR。請客人在 App「會員」頁按「出示會員 QR」。</div>';
+      h += scans.length ? scans.map(c => { const m = mem(c.card); return '<button class="opt" style="text-align:left;min-height:52px" data-a="scan" data-v="' + esc(c.card) + '"><b>' + esc(m.name) + '</b> <span class="mute num">' + esc(CL(m.card)) + '・' + esc(m.tier) + '・' + esc(c.code) + '</span></button>'; }).join('') : '<div class="card mute">還沒有人出示 QR。請客人在 App「會員」頁按「出示會員 QR」。</div>';
       h += '<div class="row"><input class="grow" aria-label="手動輸入卡號" placeholder="或輸入卡號" value="' + esc(U.cardIn) + '" data-c="card-in"><button class="btn" data-a="lookup">查詢</button></div>';
     } else {
       const rf = countKind(sm.card, 'refund');
-      h += '<div class="card" style="border-color:' + (sm.blacklist ? 'var(--red)' : 'var(--cy)') + '"><div class="row"><b style="font-size:19px">' + esc(sm.name) + '</b><span class="mute num">' + esc(sm.card) + '・' + esc(sm.tier) + '</span><span class="grow"></span><button class="btn s g" data-a="unscan">重新掃描</button></div><div class="mute">點數 ' + esc(sm.points) + '・累計換位 ' + countKind(sm.card, 'transfer') + '・退餐 ' + rf + '</div>' + (sm.blacklist ? '<div style="color:#FDA4AF;font-weight:700">黑名單會員：無法開台，請洽店長</div>' : rf >= 3 ? '<div style="color:#FCD34D">退餐次數偏高，請留意</div>' : '') + '</div>';
+      h += '<div class="card" style="border-color:' + (sm.blacklist ? 'var(--red)' : 'var(--cy)') + '"><div class="row"><b style="font-size:19px">' + esc(sm.name) + '</b><span class="mute num">' + esc(CL(sm.card)) + '・' + esc(sm.tier) + '</span><span class="grow"></span><button class="btn s g" data-a="unscan">重新掃描</button></div><div class="mute">點數 ' + esc(sm.points) + '・累計換位 ' + countKind(sm.card, 'transfer') + '・退餐 ' + rf + '</div>' + (sm.blacklist ? '<div style="color:#FDA4AF;font-weight:700">黑名單會員：無法開台，請洽店長</div>' : rf >= 3 ? '<div style="color:#FCD34D">退餐次數偏高，請留意</div>' : '') + '</div>';
     }
     h += '<div class="row"><span class="mute grow">人數（人頭計費｜' + (CAP[U.sel] ? '雙人包廂' : '單人座') + '）</span><button class="btn s" data-a="ppl" data-v="-1" aria-label="減少人數">−</button><b class="num" style="width:22px;text-align:center">' + U.ppl + '</b><button class="btn s" data-a="ppl" data-v="1" aria-label="增加人數">+</button></div>';
     if (U.ppl > (CAP[U.sel] || 1)) h += '<div class="mute" style="color:#FCD34D">超過建議人數，仍可開台</div>';
@@ -380,7 +464,7 @@ function posSide() {
   }
   if (s.state === 'cleaning') return '<div class="row"><span class="big num">' + esc(U.sel) + '</span><span class="row" style="color:#FDBA74;gap:6px"><span class="dot" style="background:var(--org)"></span>待清潔</span><span class="grow"></span><button class="btn s g" data-a="close" aria-label="關閉">✕</button></div><div class="mute">' + clock(s.closedAt || now()) + ' 下機。清潔後在平面圖連點兩下橘點座位，或按下方按鈕。</div><button class="btn p" data-a="clean">清潔完成</button>';
   const m = mem(s.card), b = bill(s), metered = s.mode === 'metered', os = ordersOf(s.id);
-  h += '<div class="row"><span class="big">' + esc(m.name) + '</span><span class="mute num">' + esc(m.card) + '</span><span class="grow"></span><button class="btn s g" data-a="close" aria-label="關閉">✕</button></div>';
+  h += '<div class="row"><span class="big">' + esc(m.name) + '</span><span class="mute num">' + esc(CL(m.card)) + '</span><span class="grow"></span><button class="btn s g" data-a="close" aria-label="關閉">✕</button></div>';
   h += '<div class="row mute"><b class="num" style="color:var(--ink);font-size:17px">' + esc(s.seat) + '</b><span class="pill" style="background:' + (metered ? '#3A1220' : '#12301F') + '"><span class="dot" style="background:' + (metered ? 'var(--red)' : 'var(--grn)') + '"></span> ' + (metered ? '計時' : '包夜 ' + s.hours + 'h') + '</span>' + esc(m.tier) + '・點數 ' + esc(m.points) + '</div>';
   h += '<div class="row mute"><span class="grow">' + clock(s.start) + ' 開台・' + (metered ? '已用 ' + hm(now() - s.start) : '剩 ' + hm(s.end - now())) + '・' + (s.people || 1) + ' 人</span>' + (metered ? '<button class="btn s" data-a="people" data-v="-1" aria-label="減少人數">−</button><button class="btn s" data-a="people" data-v="1" aria-label="增加人數">+</button>' : '<button class="btn s" data-a="people" data-v="1">＋1 人（$' + PLANS[s.hours] + '）</button>') + '</div>';
   h += reqCards(s.id);
@@ -483,14 +567,14 @@ function posSet() {
   } else if (U.set === 'member') {
     const mv = U.mv && D.members[U.mv];
     if (!mv) {
-      b = '<b style="font-size:18px">會員與紀錄</b><div class="mute">會員資料存在會員伺服器，店內只掃 QR 讀取；紀錄僅員工可見。</div><div class="list">' + Object.values(D.members).map(m => { const rf = countKind(m.card, 'refund'), seat = live().find(s => s.state === 'active' && s.card === m.card); return '<button style="grid-template-columns:90px minmax(0,1fr) 70px 70px 60px 60px 80px;text-align:left;width:100%;border-color:' + (m.blacklist ? 'var(--red)' : 'var(--line)') + '" data-a="mv" data-v="' + esc(m.card) + '"><span class="num">' + esc(m.card) + '</span><b>' + esc(m.name) + '</b><span class="mute">' + esc(m.tier) + '</span><span class="num">' + esc(m.points) + ' 點</span><span class="num" style="color:#7FE7F7">' + (seat ? esc(seat.seat) : '—') + '</span><span class="mute">退 ' + rf + '</span><span style="color:' + (m.blacklist ? '#FDA4AF' : rf >= 2 ? '#FCD34D' : '#86EFAC') + '">' + (m.blacklist ? '黑名單' : rf >= 2 ? '注意' : '正常') + '</span></button>'; }).join('') + '</div>';
+      b = '<b style="font-size:18px">會員與紀錄</b><div class="mute">會員資料存在會員伺服器，店內只掃 QR 讀取；紀錄僅員工可見。</div><div class="list">' + Object.values(D.members).map(m => { const rf = countKind(m.card, 'refund'), seat = live().find(s => s.state === 'active' && s.card === m.card); return '<button style="grid-template-columns:90px minmax(0,1fr) 70px 70px 60px 60px 80px;text-align:left;width:100%;border-color:' + (m.blacklist ? 'var(--red)' : 'var(--line)') + '" data-a="mv" data-v="' + esc(m.card) + '"><span class="num">' + esc(CL(m.card)) + '</span><b>' + esc(m.name) + '</b><span class="mute">' + esc(m.tier) + '</span><span class="num">' + esc(m.points) + ' 點</span><span class="num" style="color:#7FE7F7">' + (seat ? esc(seat.seat) : '—') + '</span><span class="mute">退 ' + rf + '</span><span style="color:' + (m.blacklist ? '#FDA4AF' : rf >= 2 ? '#FCD34D' : '#86EFAC') + '">' + (m.blacklist ? '黑名單' : rf >= 2 ? '注意' : '正常') + '</span></button>'; }).join('') + '</div>';
     } else {
       const ev = list('audit').filter(e => e.card === mv.card), os = list('orders').filter(o => o.card === mv.card);
       const dates = [...new Set([dayKey(now())].concat(ev.map(e => dayKey(e.ts))).concat(os.map(o => dayKey(o.ts))))].sort().reverse(); const dt = dates.includes(U.mDate) ? U.mDate : dates[0];
       const KC = { open: ['開台', 'var(--cyd)'], checkout: ['結帳', '#12301F'], transfer: ['換包廂', '#33280C'], refund: ['退餐', '#3A1220'], blacklist: ['黑名單', '#3A1220'], order: ['點餐', 'var(--pud)'] };
       const day = ev.filter(e => dayKey(e.ts) === dt).map(e => ({ ts: e.ts, k: e.kind, t: (e.seat ? e.seat + '｜' : '') + e.text + (e.by ? '　' + e.by : ''), a: e.amount ? (e.kind === 'refund' ? '−$' : '$') + e.amount : '' })).concat(os.filter(o => dayKey(o.ts) === dt).map(o => ({ ts: o.ts, k: 'order', t: o.seat + '｜' + o.source + '｜' + sumLines(o.lines), a: '$' + o.total }))).sort((a, c) => a.ts - c.ts);
       const rf = ev.filter(e => e.kind === 'refund').length;
-      b = '<div class="row"><button class="btn g" data-a="mv-close">← 會員列表</button><b style="font-size:20px">' + esc(mv.name) + '</b><span class="mute num">' + esc(mv.card) + '・' + esc(mv.tier) + '・' + esc(mv.points) + ' 點</span><span class="grow"></span><button class="btn' + (mv.blacklist ? ' r' : '') + '" style="border-color:var(--red);color:' + (mv.blacklist ? '#fff' : '#FDA4AF') + '" data-a="black" data-v="' + esc(mv.card) + '">' + (mv.blacklist ? '解除黑名單' : '列入黑名單') + '</button></div>'
+      b = '<div class="row"><button class="btn g" data-a="mv-close">← 會員列表</button><b style="font-size:20px">' + esc(mv.name) + '</b><span class="mute num">' + esc(CL(mv.card)) + '・' + esc(mv.tier) + '・' + esc(mv.points) + ' 點</span><span class="grow"></span><button class="btn' + (mv.blacklist ? ' r' : '') + '" style="border-color:var(--red);color:' + (mv.blacklist ? '#fff' : '#FDA4AF') + '" data-a="black" data-v="' + esc(mv.card) + '">' + (mv.blacklist ? '解除黑名單' : '列入黑名單') + '</button></div>'
         + (mv.blacklist || rf >= 3 ? '<div class="card" style="border-color:var(--red);color:#FDA4AF;font-weight:700">' + (mv.blacklist ? '已列入黑名單：掃 QR 開台會被擋下。' : '累計退餐 ' + rf + ' 次、換包廂 ' + ev.filter(e => e.kind === 'transfer').length + ' 次，請留意是否刻意退餐。') + '</div>' : '')
         + '<div class="row"><span class="mute">日期</span><select data-c="m-date">' + dates.map(x => '<option' + (x === dt ? ' selected' : '') + '>' + x + '</option>').join('') + '</select><span class="mute">當日：開台 ' + day.filter(e => e.k === 'open').length + '・換包廂 ' + day.filter(e => e.k === 'transfer').length + '・退餐 ' + day.filter(e => e.k === 'refund').length + '・點餐 $' + os.filter(o => dayKey(o.ts) === dt).reduce((a, o) => a + o.total, 0) + '</span></div><div class="list">'
         + (day.length ? day.map(e => '<div style="grid-template-columns:50px 70px minmax(0,1fr) 70px"><span class="num soft">' + clock(e.ts) + '</span><span class="pill" style="background:' + KC[e.k][1] + '">' + KC[e.k][0] + '</span><span>' + esc(e.t) + '</span><span class="num" style="text-align:right">' + esc(e.a) + '</span></div>').join('') : '<div class="mute" style="display:block;text-align:center">這天沒有紀錄</div>') + '</div>';
@@ -543,8 +627,8 @@ function renderApp() {
   const el = $('app'), me = A.me && D.members[A.me];
   if (!me) {
     const ms = Object.values(D.members);
-    el.innerHTML = '<div class="ph-body" style="justify-content:center;padding-top:30px"><div style="text-align:center"><div class="logo" style="margin:0 auto 12px;width:56px;height:56px">LOGO</div><div style="font:900 28px \'Noto Sans TC\'">慢著 MANZHE</div><div class="mute">會員登入</div></div><div class="card mute">正式版用手機號碼驗證登入；示範站請選一位會員。</div>'
-      + (ms.length ? ms.map(m => '<button class="opt" style="text-align:left;min-height:54px" data-a="a-login" data-v="' + esc(m.card) + '"><b>' + esc(m.name) + '</b> <span class="mute num">' + esc(m.card) + '・' + esc(m.tier) + '</span></button>').join('') : '<div class="card mute">' + (mode === 'loading' ? '連線會員伺服器中…' : '會員伺服器還沒有會員') + '</div>') + '</div>';
+    el.innerHTML = '<div class="ph-body" style="justify-content:center;padding-top:30px"><div style="text-align:center"><div class="logo" style="margin:0 auto 12px;width:56px;height:56px">LOGO</div><div style="font:900 28px \'Noto Sans TC\'">慢著 MANZHE</div><div class="mute">會員登入</div></div><div class="card" style="display:grid;gap:8px"><b>註冊會員</b><input id="regName" maxlength="20" placeholder="姓名" autocomplete="name" style="background:#060913;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px;font-size:16px"><input id="regPhone" maxlength="15" inputmode="tel" placeholder="手機（選填）" autocomplete="tel" style="background:#060913;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px;font-size:16px"><button class="btn pri" data-a="a-register"' + (A.regBusy ? ' disabled' : '') + '>' + (A.regBusy ? '註冊中…' : '註冊') + '</button></div><div class="mute" style="font-size:13px">已經是會員？下面是測試帳號（正式版改用手機驗證登入）</div>'
+      + (ms.length ? ms.map(m => '<button class="opt" style="text-align:left;min-height:54px" data-a="a-login" data-v="' + esc(m.card) + '"><b>' + esc(m.name) + '</b> <span class="mute num">' + esc(CL(m.card)) + '・' + esc(m.tier) + '</span></button>').join('') : '<div class="card mute">' + (mode === 'loading' ? '連線會員伺服器中…' : '會員伺服器還沒有會員') + '</div>') + '</div>';
     return;
   }
   const mine = live().find(s => s.state === 'active' && s.card === me.card);
@@ -576,7 +660,7 @@ function renderApp() {
   } else {
     const ck = D.checkins[me.card], fresh = ck && now() - ck.ts < 600000, tc = { 白卡: '#E6EDF7', 金卡: '#FBBF24', 黑卡: '#A23BFF' }[me.tier] || '#00C7E6';
     const hist = list('sessions').filter(s => s.card === me.card && s.closedAt).sort((a, c) => c.closedAt - a.closedAt).slice(0, 5);
-    b += '<div class="hero" style="border-color:' + tc + '"><div class="row"><b style="color:' + tc + '">' + esc(me.tier) + '</b><span class="grow"></span><span class="mute num">' + esc(me.card) + '</span></div><div style="font-size:22px;font-weight:700;margin-top:6px">' + esc(me.name) + '</div><div class="mute">可用點數 <b class="num" style="color:var(--ink);font-size:20px">' + esc(me.points) + '</b></div></div>';
+    b += '<div class="hero" style="border-color:' + tc + '"><div class="row"><b style="color:' + tc + '">' + esc(me.tier) + '</b><span class="grow"></span><span class="mute num">' + esc(CL(me.card)) + '</span></div><div style="font-size:22px;font-weight:700;margin-top:6px">' + esc(me.name) + '</div><div class="mute">可用點數 <b class="num" style="color:var(--ink);font-size:20px">' + esc(me.points) + '</b></div></div>';
     b += fresh ? '<div class="card" style="display:flex;flex-direction:column;align-items:center;gap:8px">' + QR(ck.code) + '<div class="num" style="letter-spacing:4px;font-size:18px">' + esc(ck.code) + '</div><div class="mute">請櫃台掃描開台・' + Math.max(1, Math.ceil((600000 - (now() - ck.ts)) / 60000)) + ' 分鐘內有效</div></div><button class="btn g" data-a="a-qr">重新產生</button>' : '<button class="btn p" style="min-height:56px;font-size:16px" data-a="a-qr">出示會員 QR</button><div class="mute">QR 只帶一次性代碼，櫃台向會員伺服器查你的資料。</div>';
     b += '<b>最近消費</b>' + (hist.length ? hist.map(s => '<div class="row card"><span class="num">' + esc(s.seat) + '</span><span class="mute grow">' + dayKey(s.closedAt).slice(5) + ' ' + clock(s.start) + '–' + clock(s.closedAt) + '</span><b class="num">$' + (s.total || 0) + '</b></div>').join('') : '<div class="mute">還沒有消費紀錄</div>') + '<button class="btn g" data-a="a-logout">登出</button>';
   }
@@ -630,8 +714,14 @@ function simulate() {
 const ACT = {
   'lg-staff': (v) => { U.lgStaff = v; U.lgPin = ''; },
   'lg-key': (v) => { U.lgPin = v === 'C' ? '' : v === '⌫' ? U.lgPin.slice(0, -1) : (U.lgPin + v).slice(0, 4); },
-  'lg-ok': () => { const s = STAFF.find(x => x.id === U.lgStaff); if (!s || s.pin !== U.lgPin) { U.lgPin = ''; return toast('PIN 不正確'); } U.auth = s.id; U.lgPin = ''; try { sessionStorage.setItem('haiyi-hub-staff', s.id); } catch (e) {} toast(s.name + ' 已登入 POS'); },
-  'logout': () => { U.auth = null; try { sessionStorage.removeItem('haiyi-hub-staff'); } catch (e) {} },
+  'lg-ok': () => {
+    const s = STAFF.find(x => x.id === U.lgStaff); if (!s) return toast('請先選擇員工'); if (U.lgPin.length < 4) return toast('請輸入 PIN');
+    const pin = U.lgPin; U.lgPin = '';
+    if (mode !== 'db') { U.auth = s.id; toast(s.name + ' 已登入（離線示範）'); return; }
+    db.login(s.id, pin).then(r => { U.auth = r.no; try { sessionStorage.setItem('haiyi-hub-staff', r.no); } catch (e) {} toast(r.name + ' 已登入'); schedule(); })
+      .catch(e => { toast(e.text || 'PIN 不正確'); schedule(); });
+  },
+  'logout': () => { U.auth = null; try { sessionStorage.removeItem('haiyi-hub-staff'); sessionStorage.removeItem('mz-token'); } catch (e) {} },
   'tab': (v) => { U.tab = v; }, 'dev': () => { U.dev = true; }, 'dev-close': () => { U.dev = false; },
   'seat': (l) => {
     if (U.zoneMode && U.zd) { const i = U.zd.seats.indexOf(l); if (i >= 0) U.zd.seats.splice(i, 1); else U.zd.seats.push(l); return; }
@@ -641,7 +731,7 @@ const ACT = {
   },
   'close': () => { U.sel = null; }, 'takeout': () => { U.tab = 'order'; U.target = 'takeout'; },
   'scan': (v) => { U.scan = v; }, 'unscan': () => { U.scan = null; },
-  'lookup': () => { const c = (U.cardIn || '').trim().toUpperCase(), m = D.members[c]; if (!m) return toast('查無此卡號，請先在會員伺服器建立'); if (live().some(s => s.state === 'active' && s.card === c)) return toast(m.name + ' 已在其他座位'); U.scan = c; },
+  'lookup': () => { const c = (U.cardIn || '').trim().toUpperCase(), m = Object.values(D.members).find(x => x.short === c) || D.members[c]; if (!m) return toast('查無此卡號，請先在會員伺服器建立'); if (live().some(s => s.state === 'active' && s.card === (m && m.card))) return toast(m.name + ' 已在其他座位'); U.scan = m.card; },
   'ppl': (v) => { U.ppl = Math.max(1, Math.min(6, U.ppl + Number(v))); }, 'plan': (v) => { U.plan = v; }, 'open-pay': (v) => { U.openPay = v; },
   'open': () => {
     const m = U.scan && D.members[U.scan]; if (!m) return toast('請先掃描會員 QR'); if (m.blacklist) return toast(m.name + ' 為黑名單會員，無法開台'); if (blocks().b[U.sel]) return toast('此座位故障暫停開台');
@@ -704,7 +794,12 @@ const ACT = {
   'sim': simulate,
   'reset': (v, el) => { if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = '再按一次確認'; return 'keep'; } ['sessions', 'orders', 'checkins', 'pays', 'zones', 'audit'].forEach(c => Object.keys(D[c]).forEach(id => del(c, id))); U.sel = null; toast('已清除營業資料（會員、打卡保留）'); },
   'p-staff': (v) => { U.pStaff = v; U.pPin = ''; }, 'p-key': (v) => { U.pPin = v === 'C' ? '' : v === '⌫' ? U.pPin.slice(0, -1) : (U.pPin + v).slice(0, 4); },
-  'punch': (v) => { const s = STAFF.find(x => x.id === U.pStaff); if (!s || s.pin !== U.pPin) { U.pPin = ''; return toast('PIN 不正確'); } const last = onDuty().last[s.id]; if (v === 'in' && last === 'in') { U.pPin = ''; return toast(s.name + ' 已在上班中'); } if (v === 'out' && last !== 'in') { U.pPin = ''; return toast(s.name + ' 尚未上班打卡'); } put('punches', rid(), { staff: s.id, kind: v, ts: now() }); U.pPin = ''; toast(s.name + (v === 'in' ? ' 上班打卡' : ' 下班打卡')); },
+  'punch': (v) => {
+    const s = STAFF.find(x => x.id === U.pStaff); if (!s) return toast('請先選擇員工'); const pin = U.pPin; U.pPin = '';
+    const go = () => { const last = onDuty().last[s.id]; if (v === 'in' && last === 'in') return toast(s.name + ' 已在上班中'); if (v === 'out' && last !== 'in') return toast(s.name + ' 尚未上班打卡'); put('punches', rid(), { staff: s.id, kind: v, ts: now() }); toast(s.name + (v === 'in' ? ' 上班打卡' : ' 下班打卡')); schedule(); };
+    if (mode !== 'db') return go();
+    db.verify(s.id, pin).then(go).catch(e => { toast(e.text || 'PIN 不正確'); schedule(); });
+  },
   'set-tab': (v) => { U.set = v; U.mv = null; }, 'set-cat': (v) => { U.setCat = v; },
   'm-st': (id) => saveMenu(menu().map(m => m.id === id ? { ...m, st: m.st === 'K' ? 'C' : 'K' } : m)),
   'm-tg': (id, el) => saveMenu(menu().map(m => m.id === id ? { ...m, [el.dataset.f]: !m[el.dataset.f] } : m)),
@@ -716,6 +811,12 @@ const ACT = {
   'black': (card) => { const m = D.members[card]; const on = !m.blacklist; patch('members', card, { blacklist: on }); audit('blacklist', card, '', on ? '列入黑名單' : '解除黑名單'); toast(m.name + (on ? ' 已列入黑名單' : ' 已解除黑名單')); },
   'backup': () => toast('已備份（示範）'),
   // App
+  'a-register': () => {
+    const n = ($('regName') || {}).value || '', p = ($('regPhone') || {}).value || ''; if (!n.trim()) return toast('請填姓名');
+    if (mode !== 'db') return toast('離線示範模式不能註冊');
+    A.regBusy = true; db.register(n.trim(), p.trim()).then(r => { A.me = r.code; try { localStorage.setItem('haiyi-hub-me', r.code); } catch (e) {} toast('註冊成功，會員號 ' + r.short); return db.ready(); })
+      .catch(e => toast(e.text || '註冊失敗')).finally(() => { A.regBusy = false; schedule(); });
+  },
   'a-login': (v) => { A.me = v; A.tab = 'home'; try { localStorage.setItem('haiyi-hub-me', v); } catch (e) {} },
   'a-logout': () => { A.me = null; A.cart = []; try { localStorage.removeItem('haiyi-hub-me'); } catch (e) {} },
   'a-tab': (v) => { A.tab = v; A.notif = false; }, 'a-cat': (v) => { A.cat = v; }, 'a-notif': () => { A.notif = !A.notif; },
@@ -755,6 +856,11 @@ render();
   db = makeSB(cfg); mode = 'db'; setConn(false, '連線伺服器中…');
   COLS.forEach(col => db.collection(col).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { if (d.exists) o[d.id] = d.data(); }); D[col] = o; schedule(); }));
   db.onStatus((s, loaded) => setConn(loaded && s !== 'down', !loaded ? '連線伺服器中…' : s === 'live' ? '伺服器已連線・多裝置即時同步' : s === 'down' ? '伺服器連線中斷，重試中…' : '伺服器已連線・每 4 秒同步'));
+  window.__mzExpired = () => { U.auth = null; try { sessionStorage.removeItem('haiyi-hub-staff'); sessionStorage.removeItem('mz-token'); } catch (e) {} schedule(); };
+  if (U.auth && !(() => { try { return sessionStorage.getItem('mz-token'); } catch (e) { return null; } })()) window.__mzExpired();
+  try { await db.detect(); } catch (e) {}
+  const loadStaff = () => db.staff().then(list => { if (list && list.length) { STAFF = list.map(x => ({ id: x.no, no: x.no, name: x.name, role: x.role })); schedule(); } if (U.auth) db.stillActive(U.auth).then(ok => { if (!ok) { window.__mzExpired(); toast('帳號已停用，請洽店長'); } }); }).catch(() => {});
+  loadStaff(); setInterval(loadStaff, 60000);
   try { await db.ready(); } catch (e) { setConn(false, '連不到伺服器（' + (e.text || e.message) + '），重試中…'); }
 })();
 { // 開台系統：品牌字樣與伺服器設定（會員 App 不顯示，打開就能用）
