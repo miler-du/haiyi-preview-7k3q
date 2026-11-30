@@ -754,7 +754,7 @@ const ACT = {
   'clean': () => { ACT['clean-seat'](U.sel); },
   'clean-seat': (l) => { const s = live().find(x => x.seat === l && x.state === 'cleaning'); if (!s) return; patch('sessions', s.id, { state: 'closed', cleanedAt: now() }); list('zones').filter(z => z.auto === 'clean' && z.seats.includes(l) && z.status !== '已修復').forEach(z => patch('zones', z.id, { status: '已修復', fixedAt: now() })); toast(l + ' 清潔完成'); },
   'refund': (id) => { U.refund = { id, line: 0, reason: RR[0] }; }, 'refund-cancel': () => { U.refund = null; }, 'refund-line': (v) => { U.refund.line = Number(v); },
-  'refund-ok': () => { const o = D.orders[U.refund.id]; if (!o) return; const i = U.refund.line, ln = o.lines[i]; if (!ln || ln.refunded) return; const lines = o.lines.map((x, k) => k === i ? { ...x, refunded: true } : x); const no = { ...o, lines }; no.total = recalc(no); put('orders', U.refund.id, no); if (o.paid) put('pays', rid(), { ts: now(), kind: 'food', amount: -ln.p * ln.q, method: o.method }); if (o.card) audit('refund', o.card, o.seat, '退 ' + ln.n + ' ×' + ln.q + '｜' + U.refund.reason, ln.p * ln.q); toast('已退 ' + ln.n + ' $' + ln.p * ln.q); U.refund = null; },
+  'refund-ok': () => { const o = D.orders[U.refund.id]; if (!o) return; const i = U.refund.line, ln = o.lines[i]; if (!ln || ln.refunded) return; const lines = o.lines.map((x, k) => k === i ? { ...x, refunded: true } : x); const no = { ...o, lines }; no.total = recalc(no); put('orders', U.refund.id, no); if (o.paid) put('pays', rid(), { ts: now(), kind: 'food', amount: -ln.p * ln.q, method: o.method, orders: [U.refund.id], refund: true }); if (o.card) audit('refund', o.card, o.seat, '退 ' + ln.n + ' ×' + ln.q + '｜' + U.refund.reason, ln.p * ln.q); toast('已退 ' + ln.n + ' $' + ln.p * ln.q); U.refund = null; },
   'xfer': () => { const s = bySeat()[U.sel]; if (s) U.xfer = { sid: s.id, to: '', reason: XR[0], note: '' }; }, 'xfer-cancel': () => { U.xfer = null; },
   'xfer-ok': () => {
     const s = D.sessions[U.xfer.sid] && { id: U.xfer.sid, ...D.sessions[U.xfer.sid] }; const to = U.xfer.to, rs = U.xfer.reason, note = (U.xfer.note || '').trim();
@@ -785,8 +785,8 @@ const ACT = {
   'pm': (v) => { U.pm = v; }, 'tender': (v) => { U.tender = Number(v); }, 'inv': (v) => { U.inv = v; }, 'pay-close': () => { U.pay = null; U.tender = null; },
   'pay-ok': () => {
     const P = U._pay; if (!P) return; if (U.pm === '點數' && (!P.m || P.m.points < P.amt)) return toast('點數不足或非會員'); if (U.pm === '現金' && P.tv < P.amt) return toast('實收不足');
-    const ts = now(); P.os.forEach(o => patch('orders', o.id, { paid: true, method: U.pm }));
-    if (P.tf) put('pays', rid(), { ts, kind: 'net', amount: P.tf, method: U.pm }); if (P.ff) put('pays', rid(), { ts, kind: 'food', amount: P.ff, method: U.pm });
+    const ts = now(); P.os.forEach(o => patch('orders', o.id, { paid: true, method: U.pm, paidAt: ts }));
+    if (P.tf) put('pays', rid(), { ts, kind: 'net', amount: P.tf, method: U.pm }); if (P.ff) put('pays', rid(), { ts, kind: 'food', amount: P.ff, method: U.pm, orders: P.os.map(o => o.id) });
     if (U.pm === '點數' && P.m) patch('members', P.m.card, { points: P.m.points - P.amt });
     if (U.pay.sid) { const s = D.sessions[U.pay.sid]; patch('sessions', U.pay.sid, { state: 'cleaning', closedAt: ts, total: P.amt, method: U.pm }); if (s && s.card) audit('checkout', s.card, s.seat, '結帳下機｜上網 $' + P.tf + '＋餐點 $' + P.ff + '｜' + U.pm, P.amt); }
     toast('已收款 $' + P.amt + '｜' + U.pm + (U.pm === '現金' ? '｜找零 $' + (P.tv - P.amt) : '') + '｜發票' + U.inv); U.pay = null; U.tender = null;
