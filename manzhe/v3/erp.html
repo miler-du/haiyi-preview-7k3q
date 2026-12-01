@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>慢著 MANZHE 員工入口・ERP</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -13,10 +13,10 @@
   --brand-primary:#00C7E6;--brand-secondary:#A23BFF;--brand-gradient:linear-gradient(110deg,#00C7E6 0%,#367CF5 55%,#A23BFF 100%);
   --bg-base:#060913;--bg-surface:#0B1120;--bg-surface-2:#101A2B;--bg-surface-3:#152238;--bg-hover:#192B42;--bg-selected:#142F42;
   --border-default:#24334B;--border-strong:#34465F;
-  --text-primary:#E8EEF8;--text-secondary:#A5B2C5;--text-muted:#718198;--text-disabled:#536176;--text-on-primary:#03121A;
-  --success:#35D39A;--success-bg:#102B25;--warning:#F5B942;--warning-bg:#302714;--danger:#FF5D6C;--danger-bg:#321A24;--info:#42BFFF;--info-bg:#12283A;--draft:#A5B2C5;--draft-bg:#1A2434;--void:#8993A5;--void-bg:#252B35;
+  --text-primary:#F1F5F9;--text-secondary:#A5B2C5;--text-muted:#8795AA;--text-disabled:#536176;--text-on-primary:#03121A;
+  --success:#35D39A;--success-bg:#10332A;--warning:#F5B942;--warning-bg:#352B18;--danger:#FF5D6C;--danger-fg:#FF8995;--danger-bg:#401E29;--info:#42BFFF;--info-bg:#10283C;--primary-soft:rgba(0,199,230,.10);--draft:#A5B2C5;--draft-bg:#1A2434;--void:#8993A5;--void-bg:#252B35;
   --font-sans:"Noto Sans TC","Space Grotesk",sans-serif;--font-number:"Space Grotesk","Noto Sans TC",sans-serif;
-  --radius-input:6px;--radius-button:8px;--radius-card:10px;--radius-modal:12px;
+  --radius-input:8px;--radius-button:8px;--radius-card:12px;--radius-modal:16px;
   --shadow-dropdown:0 8px 24px rgba(0,0,0,.32);--shadow-modal:0 16px 48px rgba(0,0,0,.48);--shadow-focus:0 0 0 3px rgba(0,199,230,.18);
   --sidebar-width:248px;--topbar-height:64px;--content-padding:32px;
   --row-h:48px;--head-h:44px;--cell-px:16px;--cell-fs:14px;
@@ -42,7 +42,7 @@ button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.4}
 .grp{font:600 11px var(--font-number);letter-spacing:.1em;color:var(--text-muted);padding:14px 10px 6px}
 .item{display:flex;align-items:center;gap:10px;min-height:40px;padding:8px 10px;border-radius:var(--radius-button);border:0;background:none;color:var(--text-secondary);text-align:left;width:100%}
 .item:hover{background:var(--bg-hover);color:var(--text-primary)}
-.item.on{background:var(--bg-selected);color:var(--text-primary);box-shadow:inset 3px 0 0 var(--brand-primary)}
+.item.on{background:var(--primary-soft);color:var(--brand-primary);color:var(--text-primary);box-shadow:inset 3px 0 0 var(--brand-primary)}
 .item .ic{width:20px;text-align:center;flex:none;font-size:15px}
 .item .soon{margin-left:auto;font:600 11px var(--font-number);color:var(--text-disabled)}
 .item[disabled]{opacity:1;color:var(--text-disabled)}
@@ -62,13 +62,13 @@ main{overflow:auto;padding:24px var(--content-padding) 48px}
 .btn{height:36px;padding:0 14px;border-radius:var(--radius-button);border:1px solid var(--border-strong);background:var(--bg-surface-2);color:var(--text-primary);font-weight:500;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .btn:hover{background:var(--bg-hover)}
 .btn.pri{background:var(--brand-primary);border-color:transparent;color:var(--text-on-primary);font-weight:600}
-.btn.grad{background:var(--brand-gradient);border:0;color:#fff;font-weight:600}
+.btn.grad{background:var(--brand-primary);border:0;color:var(--text-on-primary);font-weight:600}
 .btn.sm{height:28px;padding:0 10px;font-size:13px}.btn.lg{height:44px;padding:0 18px}
 .field{display:grid;gap:6px;margin-bottom:14px}.field label{font-size:12px;color:var(--text-secondary)}
 .inp{height:40px;background:var(--bg-surface-2);border:1px solid var(--border-strong);border-radius:var(--radius-input);padding:0 12px;width:100%}
 .inp:hover{border-color:#46607f}.inp:focus{outline:0;border-color:var(--brand-primary);box-shadow:var(--shadow-focus)}
 .pill{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:999px;font-size:12px;white-space:nowrap}
-.p-success{background:var(--success-bg);color:var(--success)}.p-warning{background:var(--warning-bg);color:var(--warning)}.p-danger{background:var(--danger-bg);color:var(--danger)}.p-info{background:var(--info-bg);color:var(--info)}.p-draft{background:var(--draft-bg);color:var(--draft)}.p-void{background:var(--void-bg);color:var(--void);text-decoration:line-through}
+.p-success{background:var(--success-bg);color:var(--success)}.p-warning{background:var(--warning-bg);color:var(--warning)}.p-danger{background:var(--danger-bg);color:var(--danger-fg)}.p-info{background:var(--info-bg);color:var(--info)}.p-draft{background:var(--draft-bg);color:var(--draft)}.p-void{background:var(--void-bg);color:var(--void);text-decoration:line-through}
 .card{background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-card);padding:20px}
 .card h3{margin:0 0 12px;font-size:18px;font-weight:600}
 .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-bottom:24px}
@@ -151,6 +151,50 @@ textarea.inp{height:auto;min-height:96px;padding:10px 12px;resize:vertical;line-
 .body-text{white-space:pre-wrap;line-height:1.75;background:var(--bg-surface-2);border-radius:var(--radius-card);padding:16px;margin-bottom:20px}
 .seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:var(--radius-button);overflow:hidden}.seg button{height:36px;padding:0 14px;border:0;background:var(--bg-surface-2);color:var(--text-secondary)}.seg button.on{background:var(--bg-selected);color:var(--brand-primary)}
 .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0 8px}
+
+/* v3.1：GPT「UI/UX 優化提案 V1.1」—— 觸控、排班、簽核、手機底部導覽、任務型工作台、線性圖示 */
+.ui-icon{flex:none;display:block}.item .ic{display:grid;place-items:center;width:24px}
+.ph .act .btn,.btn{gap:6px}
+.kpi-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.kpi3{padding:20px}.kpi3 .lb{font-size:13px;color:var(--text-secondary)}.kpi3 .v{font:600 32px/1.2 var(--font-number);margin:6px 0 2px;font-variant-numeric:tabular-nums}.kpi3 .s{font-size:12px;color:var(--text-muted)}
+@media (max-width:767px){.kpi-row{grid-template-columns:minmax(0,1fr);gap:12px}.kpi3{padding:16px}.kpi3 .v{font-size:28px}}
+h3.sec{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600;margin:0 0 12px}
+.task{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 12px;border-radius:var(--radius-button);background:var(--bg-surface-2);border:1px solid var(--border-default);margin-bottom:8px;cursor:pointer}
+.task:hover{background:var(--bg-hover)}.task .ti{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;flex:none}
+.task .tt{flex:1;min-width:0;display:flex;flex-direction:column}.task .tt b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.task small{color:var(--text-muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.task .chev{color:var(--text-muted);font-size:20px}
+.t-danger{border-color:#5b2330}.t-danger .ti{background:var(--danger-bg);color:var(--danger-fg)}.t-warning .ti{background:var(--warning-bg);color:var(--warning)}.t-info .ti{background:var(--info-bg);color:var(--info)}
+.tile .ti svg{width:22px;height:22px}
+.sched-wrap{max-height:calc(100vh - 300px);min-height:320px}
+.sched{border-collapse:separate;border-spacing:0}.sched th,.sched td{min-width:88px;height:64px;padding:4px;border-bottom:1px solid var(--border-default)}
+.sched thead th{position:sticky;top:0;background:var(--bg-surface-2);z-index:3;height:44px}
+.sched tr>:first-child{position:sticky;left:0;min-width:104px;background:var(--bg-surface-2);z-index:2}.sched thead th:first-child{z-index:4}
+.sched tfoot td{position:sticky;bottom:0;background:var(--bg-surface-2);height:40px;z-index:2}.sched tfoot td:first-child{z-index:3}
+.sched tbody tr{cursor:default}.sched .cell{width:100%;min-height:52px;height:auto;border-radius:6px;font-weight:500}
+.cell.s{border:1px solid transparent}.cell.bad{box-shadow:inset 0 0 0 2px var(--danger);position:relative}.cell.bad::after{content:'!';position:absolute;top:2px;right:5px;font:700 11px var(--font-number);color:var(--danger-fg)}
+.lawbox{border-radius:var(--radius-card);padding:12px 16px;margin-bottom:12px;font-size:13px;line-height:1.7}.lawbox b{display:block;margin-bottom:2px}.lawbox b svg{display:inline-block;vertical-align:-3px;margin-right:4px}
+.lawbox.ok{background:var(--success-bg);color:var(--success)}.lawbox.block{background:var(--danger-bg);color:var(--danger-fg)}.lawbox.warn{background:var(--warning-bg);color:var(--warning)}
+table.appr th{font-size:12px;font-weight:600}table.appr td{height:56px}table.appr tbody tr:nth-child(even) td{background:#0E1727}table.appr tbody tr.is-sel td{background:#10303C}
+.dact{display:flex;gap:8px;flex-wrap:wrap}.dact .btn{height:48px;padding:0 20px;font-size:15px;font-weight:600}
+.btn.rej{background:transparent;border:1px solid var(--danger);color:var(--danger-fg)}.btn.armed{background:var(--warning);color:#1a1205;border-color:transparent}
+.denoms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+.ho-total{display:flex;align-items:baseline;justify-content:space-between;padding:14px 16px;margin:4px 0 16px;border-radius:var(--radius-card);background:var(--bg-surface-2);color:var(--text-secondary)}.ho-total b{font-size:28px;color:var(--text-primary)}
+.bnav{display:none}
+@media (max-width:767px){
+  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;min-height:64px;padding-bottom:env(safe-area-inset-bottom);background:var(--bg-surface);border-top:1px solid var(--border-default);z-index:200}
+  .bnav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border:0;background:none;color:var(--text-secondary);font-size:11px}
+  .bnav button.on{color:var(--brand-primary);background:rgba(0,199,230,.06)}.bnav .badge{position:absolute;top:6px;left:calc(50% + 6px);margin:0;min-width:16px;height:16px;line-height:16px;font-size:10px;padding:0 4px}
+  main .wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom))}.top .menu-btn{display:none!important}
+  .side{width:min(280px,85vw)}.denoms{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (pointer:coarse){
+  button,a,[role=button]{touch-action:manipulation}
+  .btn{height:44px;padding:0 16px}.btn.sm{height:40px;min-width:40px;padding:0 12px}.btn.pri,.btn.grad{height:48px}
+  .inp,select.inp{height:48px;font-size:16px}textarea.inp{font-size:16px}#gq{font-size:16px}
+  .chip{height:40px;padding:0 14px}.item{min-height:48px}.cbx{min-height:44px}.cbx input{width:22px;height:22px}
+  .seg button{height:44px}.brush{height:44px}
+}
+.interactive,.btn,.item,.task,.tile,.chip{transition:background-color 150ms ease,border-color 150ms ease,color 150ms ease}
+@media (prefers-reduced-motion:reduce){.btn,.item,.task,.tile,.chip{transition:none}}
 @media (max-width:767px){.user{margin-left:auto}.user .btn[data-a="apps"]{padding:0 8px}.app{grid-template-columns:minmax(0,1fr)}.side{position:fixed;left:0;top:0;bottom:0;width:260px;z-index:310;transform:translateX(-100%);transition:transform 180ms ease}.side.open{transform:none}.side.open .grp,.side.open .item .lb,.side.open .item .soon,.side.open .logo-slot div{display:block}.side.open .item{justify-content:flex-start}.btn.menu-btn{display:inline-flex}.search-wrap{display:none}.user .uname{display:none}}
 </style>
 </head>
@@ -271,14 +315,14 @@ if (ls.get('erp-density') === 'compact') document.documentElement.classList.add(
 
 // 選單依身分顯示：每個人都有「我的」；店長多出簽核、營運、人事
 const NAV = [
-  ['MY｜我的', [['home', '⌂', '工作台'], ['notices', '✉', '公告欄', '', 'nt'], ['requests', '✎', '我的申請', '', 'myrq'], ['forms', '☑', '表單中心'], ['schedule', '▦', '排班表'], ['attendance', '◷', '出勤考勤']]],
-  ['APPROVAL｜簽核', [['approvals', '✓', '簽核中心', '', 'appr']], 'owner'],
-  ['OPS｜營運', [['dash', '◧', '營運儀表板'], ['report', '▥', '營運報表'], ['members', '◉', '會員列表'], ['items', '▤', '品項與方案']], 'owner'],
-  ['HRM｜人事', [['staff', '☺', '員工檔案'], ['punches', '⌚', '打卡明細'], ['x2', '⇄', '交班管理', 'P4']], 'owner'],
-  ['PLAN｜規劃中', [['x1', '◎', '會員點數帳', 'P3'], ['x3', '⇣', '進貨／盤點', 'P3'], ['x7', '⚿', '使用者權限', 'P2']], 'owner']
+  ['MY｜我的', [['home', 'home', '工作台'], ['notices', 'notice', '公告欄', '', 'nt'], ['requests', 'edit', '我的申請', '', 'myrq'], ['forms', 'form', '表單中心'], ['handover', 'cash', '交班點收', '', 'ho'], ['schedule', 'calendar', '排班表'], ['attendance', 'clock', '出勤考勤']]],
+  ['APPROVAL｜簽核', [['approvals', 'approve', '簽核中心', '', 'appr']], 'owner'],
+  ['OPS｜營運', [['dash', 'dash', '營運儀表板'], ['report', 'report', '營運報表'], ['members', 'members', '會員列表'], ['items', 'items', '品項與方案']], 'owner'],
+  ['HRM｜人事', [['staff', 'staff', '員工檔案'], ['punches', 'punch', '打卡明細']], 'owner'],
+  ['PLAN｜規劃中', [['x1', 'points', '會員點數帳', 'P3'], ['x3', 'stock', '進貨／盤點', 'P3'], ['x7', 'shield', '使用者權限', 'P2']], 'owner']
 ];
 const OWNER_PAGES = ['approvals', 'dash', 'report', 'members', 'items', 'staff', 'punches'];
-const TITLE = { home: ['我的', '工作台'], notices: ['我的', '公告欄'], requests: ['我的', '我的申請'], forms: ['我的', '表單中心'], schedule: ['人事', '排班表'], attendance: ['人事', '出勤考勤'], approvals: ['簽核', '簽核中心'], dash: ['營運', '營運儀表板'], members: ['營運', '會員列表'], staff: ['人事', '員工檔案'], punches: ['人事', '打卡明細'], items: ['營運', '品項與方案'], report: ['營運', '營運報表｜訂單對帳'] };
+const TITLE = { handover: ['我的', '交班點收'], home: ['我的', '工作台'], notices: ['我的', '公告欄'], requests: ['我的', '我的申請'], forms: ['我的', '表單中心'], schedule: ['人事', '排班表'], attendance: ['人事', '出勤考勤'], approvals: ['簽核', '簽核中心'], dash: ['營運', '營運儀表板'], members: ['營運', '會員列表'], staff: ['人事', '員工檔案'], punches: ['人事', '打卡明細'], items: ['營運', '品項與方案'], report: ['營運', '營運報表｜訂單對帳'] };
 
 // 伺服器已執行第三份 SQL 就走伺服器驗證，否則用相容模式
 async function rpc(fn, args) {
@@ -452,7 +496,7 @@ function pgReport() {
   <div class="tbl-wrap"><table><thead><tr><th>單號</th><th>點餐時間</th><th>座位</th><th>品項</th><th class="r">金額</th><th>付款狀態</th><th>結帳時間</th><th>來源</th></tr></thead><tbody>
   ${rows.map(o => { const ps = payStatus(o); return `<tr data-order="${esc(o._id)}"><td class="num">${esc(o.no || o._id)}</td><td class="num">${new Date(orderTs(o)).toLocaleTimeString('zh-TW', { hour12: false })}</td><td>${esc(o.seat || '外帶')}</td><td style="white-space:normal;min-width:240px">${esc(linesText(o))}</td><td class="r num"${o.status === 'rejected' ? ' style="text-decoration:line-through;color:var(--text-muted)"' : ''}>${money(o.total)}</td><td><span class="pill ${ps[1]}">${ps[0]}</span></td><td class="num">${o.paidAt ? new Date(+o.paidAt).toLocaleTimeString('zh-TW', { hour12: false }) : '—'}</td><td>${esc(o.source || '')}</td></tr>`; }).join('') || '<tr><td colspan="8"><div class="empty"><b>這一天沒有符合的訂單</b>換個日期或篩選條件</div></td></tr>'}
   </tbody><tfoot><tr><td>當日合計</td><td colspan="3">${rows.length} 筆（篩選後，不含已退回金額）</td><td class="r num">${money(t.rowsSum)}</td><td colspan="3">已結帳 ${money(t.paid)}｜未結帳 ${money(t.unpaid)}</td></tr></tfoot></table></div>
-  <div class="tfoot-bar"><span>網費收款 ${money(t.netPay)}（不在訂單裡，另列參考）</span><span>點選列看明細與對應的收款紀錄</span></div>
+  <div class="tfoot-bar"><span>網費收款 ${money(t.netPay)}（不在訂單裡，另列參考）</span>${(() => { const hd = hos().filter(h => ymd(new Date(h.at)) === day); if (!hd.length) return ''; const all = hd.reduce((s2, h) => s2 + (h.diff || 0), 0), ap = hd.filter(h => (hoFe(h) || {}).status === 'approved').reduce((s2, h) => s2 + (h.diff || 0), 0); return `<span>交班點收 ${hd.length} 次・短溢 ${smoney(all)}（已核准列為收銀短溢 ${smoney(ap)}）</span>`; })()}<span>點選列看明細與對應的收款紀錄</span></div>
   ${ok ? '' : `<div class="card" style="margin-top:12px;border-color:#5a4a1f"><h3 style="font-size:16px;color:var(--warning)">差額說明</h3><p style="margin:0;color:var(--text-secondary)">常見原因：前一天點餐、今天才結帳（或反過來）；退餐發生在隔天；或凌晨前的舊交易沒有結帳時間。點選「已結帳」的列可以看到它對應的收款紀錄。</p></div>`}`;
 }
 function orderDrawer(id) {
@@ -505,8 +549,8 @@ function dlCsv(name, rows) {
 }
 
 // ---------- 班別與班表 ----------
-const SHIFT_DEF = { A: { n: '早班', s: '08:00', e: '16:00', c: '#1C8FB0', t: '#42BFFF' }, B: { n: '中班', s: '12:00', e: '20:00', c: '#1E9E73', t: '#35D39A' }, C: { n: '晚班', s: '16:00', e: '00:00', c: '#7A3BD1', t: '#B98CFF' }, D: { n: '大夜', s: '00:00', e: '08:00', c: '#B07A1F', t: '#F5B942' } };
-const shifts = () => { const t = (cfg1('sh_types') || {}).types || {}, o = {}; Object.keys(SHIFT_DEF).forEach(k => { o[k] = { ...SHIFT_DEF[k], ...(t[k] || {}) }; }); return o; };
+const SHIFT_DEF = { A: { n: '早班', s: '08:00', e: '16:00', bg: '#103642', fg: '#67DCEB' }, B: { n: '中班', s: '12:00', e: '20:00', bg: '#163248', fg: '#7CC8FF' }, C: { n: '晚班', s: '16:00', e: '00:00', bg: '#2B1B46', fg: '#C89CFF' }, D: { n: '大夜', s: '00:00', e: '08:00', bg: '#3A2E14', fg: '#F5C866' } };
+const shifts = () => { const t = (cfg1('sh_types') || {}).types || {}, o = {}; Object.keys(SHIFT_DEF).forEach(k => { const u = t[k] || {}; o[k] = { ...SHIFT_DEF[k], ...(u.n ? { n: u.n } : {}), ...(u.s ? { s: u.s } : {}), ...(u.e ? { e: u.e } : {}) }; }); return o; };
 const shiftWin = (date, code) => { const x = shifts()[code]; if (!x) return null; const a = atTs(date, x.s); let b = atTs(date, x.e); if (b <= a) b += 864e5; return [a, b]; };
 const weekId = (mon) => 'sh_' + mon.replace(/-/g, '');
 const curMon = () => addDays(mondayOf(todayStr()), S.sh.off * 7);
@@ -516,9 +560,9 @@ const schedCode = (no, date) => { if (S.sh.edit && mondayOf(date) === S.sh.editM
 const LEAVE = ['特休', '事假', '病假', '公假', '喪假', '婚假', '產假／陪產假', '生理假', '補休', '其他'];
 const FIXR = ['忘記打卡', '開台系統故障', '外出公務', '其他'];
 const RQ_ST = { pending: ['待簽核', 'p-warning'], approved: ['已核准', 'p-success'], rejected: ['已退回', 'p-danger'], cancelled: ['已撤回', 'p-void'] };
-const reqs = () => cfgList('rq_').filter(r => r.type === 'leave' ? r.leave : r.fix).sort((a, b) => b.at - a.at);
-const rqTitle = (r) => r.type === 'leave' ? '請假・' + r.leave.kind : '補打卡・' + (r.fix.kind === 'in' ? '上班卡' : '下班卡');
-const rqSum = (r) => r.type === 'leave' ? r.leave.from.replace('T', ' ') + ' → ' + r.leave.to.replace('T', ' ') + '・' + r.leave.hours + ' 小時' : r.fix.date + ' ' + r.fix.time + '・' + r.fix.reason;
+const reqs = () => cfgList('rq_').filter(r => ['leave', 'fix', 'ot'].includes(r.type) && r[r.type]).sort((a, b) => b.at - a.at);
+const rqTitle = (r) => r.type === 'leave' ? '請假・' + r.leave.kind : r.type === 'ot' ? '加班・' + (r.ot.comp === 'leave' ? '換補休' : '加班費') : '補打卡・' + (r.fix.kind === 'in' ? '上班卡' : '下班卡');
+const rqSum = (r) => r.type === 'leave' ? r.leave.from.replace('T', ' ') + ' → ' + r.leave.to.replace('T', ' ') + '・' + r.leave.hours + ' 小時' : r.type === 'ot' ? r.ot.date + ' ' + r.ot.from + '–' + r.ot.to + '・' + r.ot.hours + ' 小時・' + r.ot.reason : r.fix.date + ' ' + r.fix.time + '・' + r.fix.reason;
 const lvEnd = (r) => r.leave.to.slice(11) === '00:00' ? addDays(r.leave.to, -1) : r.leave.to.slice(0, 10);
 const leaveOn = (no, date) => reqs().find(r => r.type === 'leave' && r.no === no && r.status === 'approved' && r.leave.from.slice(0, 10) <= date && lvEnd(r) >= date);
 const lvHours = (fd, ft, td, tt) => { const h = (atTs(td, tt) - atTs(fd, ft)) / 36e5; if (!(h > 0)) return ''; if (h > 12) return (Math.round((pd(td) - pd(fd)) / 864e5) + 1) * 8; return Math.round(h * 2) / 2; };
@@ -541,7 +585,7 @@ const entries = () => cfgList('fe_').filter(e => e.values).sort((a, b) => b.at -
 const feFields = (e) => e.fields || ((forms().find(f => f._id === e.form) || {}).fields) || [];
 const fval = (x, v) => x.type === 'check' ? (v ? '✓ 已確認' : '✗ 未確認') : (v === undefined || v === '' || v === null ? '—' : String(v));
 const cashDiff = (e) => (+e.values.actual || 0) - (+e.values.expect || 0);
-const feSum = (e) => { if (e.form === 'fm_cash') { const d = cashDiff(e); return (d === 0 ? '無差額' : (d > 0 ? '溢收 ' : '短少 ') + money(Math.abs(d))) + '｜' + (e.values.date || '') + ' ' + (e.values.shift || ''); } const fs = feFields(e), chk = fs.filter(x => x.type === 'check'); const txt = fs.filter(x => x.type !== 'check' && e.values[x.k] !== undefined && e.values[x.k] !== '').slice(0, 3).map(x => x.label + '：' + e.values[x.k]).join('｜'); return txt + (chk.length ? (txt ? '｜' : '') + '確認 ' + chk.filter(x => e.values[x.k]).length + '/' + chk.length : ''); };
+const feSum = (e) => { if (e.form === 'fm_cash' && !isOwner()) return '金額由店長確認｜' + (e.values.date || '') + ' ' + (e.values.shift || ''); if (e.form === 'fm_cash') { const d = cashDiff(e); return (d === 0 ? '無差額' : (d > 0 ? '溢收 ' : '短少 ') + money(Math.abs(d))) + '｜' + (e.values.date || '') + ' ' + (e.values.shift || ''); } const fs = feFields(e), chk = fs.filter(x => x.type === 'check'); const txt = fs.filter(x => x.type !== 'check' && e.values[x.k] !== undefined && e.values[x.k] !== '').slice(0, 3).map(x => x.label + '：' + e.values[x.k]).join('｜'); return txt + (chk.length ? (txt ? '｜' : '') + '確認 ' + chk.filter(x => e.values[x.k]).length + '/' + chk.length : ''); };
 
 // ---------- 公告 ----------
 const NT_CAT = { general: ['一般', 'p-info'], hr: ['人事', 'p-success'], ops: ['營運', 'p-warning'], sys: ['系統', 'p-draft'] };
@@ -556,7 +600,7 @@ const apprItems = (done) => {
   const b = entries().filter(e => e.flow && e.flow !== 'none' && (done ? !['pending', 'processing'].includes(e.status) : ['pending', 'processing'].includes(e.status))).map(e => ({ type: 'fe', id: e._id, at: done ? ((e.log || []).slice(-1)[0] || e).at : e.at, no: e.no, title: e.fname, sum: feSum(e), st: FE_ST[e.status] || FE_ST.pending }));
   return a.concat(b).sort((x, y) => done ? y.at - x.at : x.at - y.at);
 };
-const badges = () => ({ nt: unread().length, myrq: S.me ? reqs().filter(r => r.no === S.me.no && r.status === 'pending').length : 0, appr: isOwner() ? apprItems(false).length : 0 });
+const badges = () => ({ ho: S.me ? hos().filter(h => h.no === S.me.no && h.status === 'need').length : 0, nt: unread().length, myrq: S.me ? reqs().filter(r => r.no === S.me.no && r.status === 'pending').length : 0, appr: isOwner() ? apprItems(false).length : 0 });
 
 // ---------- 考勤：排班 × 打卡自動比對 ----------
 function attendance(from, to, nos) {
@@ -576,6 +620,7 @@ function attendance(from, to, nos) {
       else if (pin.ts - a > 5 * 6e4) { r.late = Math.round((pin.ts - a) / 6e4); r.flags.push(['遲到 ' + r.late + ' 分', 'p-warning']); }
       if (!pout) { if (pin && now < b + 30 * 6e4) r.flags.push(['上班中', 'p-success']); else if (pin || now >= b) r.flags.push(['缺下班卡', 'p-danger']); }
       else if (b - pout.ts > 5 * 6e4) { r.early = Math.round((b - pout.ts) / 6e4); r.flags.push(['早退 ' + r.early + ' 分', 'p-warning']); }
+      if (pout && pout.ts - b > 30 * 6e4 && !otOn(no, d).length) { r.over = Math.round((pout.ts - b) / 6e4); r.flags.push(['超時 ' + r.over + ' 分未申請加班', 'p-warning']); }
       if (!r.flags.length) r.flags.push(['正常', 'p-success']);
     }
     rows.push(r);
@@ -586,7 +631,7 @@ function attendance(from, to, nos) {
     if (!r) { r = { date: d, no: p.staff, code: '', extra: true, flags: [['未排班出勤', 'p-info']], mins: 0, late: 0, early: 0 }; rows.push(r); }
     if (p.kind === 'in' && !r.pin) r.pin = p; if (p.kind === 'out') r.pout = p;
   });
-  rows.forEach(r => { if (r.extra && r.pin && r.pout && r.pout.ts > r.pin.ts) r.mins = Math.round((r.pout.ts - r.pin.ts) / 6e4); });
+  rows.forEach(r => { if (r.extra && r.pin && r.pout && r.pout.ts > r.pin.ts) r.mins = Math.round((r.pout.ts - r.pin.ts) / 6e4); r.ot = otOn(r.no, r.date).filter(q => q.status === 'approved').reduce((t, q) => t + (+q.ot.hours || 0), 0); });
   return rows.sort((x, y) => x.date === y.date ? (x.no < y.no ? -1 : 1) : (x.date < y.date ? -1 : 1));
 }
 const attRange = () => {
@@ -602,31 +647,7 @@ const attWho = () => isOwner() ? (S.att.who ? [S.att.who] : activeStaff().map(x 
 const ntItem = (n) => { const rd = (n.reads || {})[S.me.no], c = NT_CAT[n.cat] || NT_CAT.general, tot = activeStaff().length, rc = activeStaff().filter(s => (n.reads || {})[s.no]).length;
   return `<div class="ntc" data-nt="${esc(n._id)}" role="button" tabindex="0"><span class="dt ${rd ? 'r' : ''}" title="${rd ? '已讀' : '未讀'}"></span><div class="bd"><div>${n.pin ? '<span class="pill p-danger" style="margin-right:6px">置頂</span>' : ''}<span class="pill ${c[1]}" style="margin-right:6px">${c[0]}</span><b>${esc(n.title)}</b></div><p>${esc(String(n.body || '').split('\n')[0])}</p><small class="num">${fmtDT(n.at)}・${esc(staffName(n.by))}${isOwner() ? `・已讀 ${rc}/${tot}` : ''}${n.archived ? '・已封存' : !ntLive(n) ? (n.from > todayStr() ? '・排程中' : '・已過期') : ''}</small></div></div>`; };
 const stat = (lb, v, s) => `<div class="stat"><div class="lb">${lb}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
-const tile = (ic, lb, sub, attr, ext) => { const tag = attr.startsWith('href') ? 'a' : 'button'; return `<${tag} class="tile${ext ? ' ext' : ''}" ${attr}><span class="ti">${ic}</span>${lb}<small>${sub}</small></${tag}>`; };
-
-function pgHome() {
-  const me = S.me, t = todayStr(), code = schedCode(me.no, t), x = shifts()[code], lv = leaveOn(me.no, t), h = new Date().getHours();
-  const myP = S.docs.punches.filter(p => p.staff === me.no && p.ts >= today0()).sort((a, b) => a.ts - b.ts), last = myP[myP.length - 1];
-  const ur = unread(), nts = notices().filter(ntLive).slice(0, 5), b = badges(), mon = mondayOf(t), wk = [...Array(7)].map((_, i) => addDays(mon, i));
-  const myReq = reqs().filter(r => r.no === me.no).slice(0, 5), todo = isOwner() ? apprItems(false).slice(0, 6) : [];
-  const greet = h < 11 ? '早安' : h < 18 ? '午安' : '晚安';
-  return `<div class="card hero"><div><span class="pill p-info" style="margin-bottom:8px">${isOwner() ? '店長' : '員工'}・<span class="num">${esc(me.no)}</span></span><h1>${greet}，${esc(me.name)}</h1><p>${new Date().toLocaleDateString('zh-TW', { month: 'long', day: 'numeric', weekday: 'long' })}・一個登入就能用開台系統、簽核、排班與表單</p>${S.viaSso ? '<p style="color:var(--success)">✓ 已沿用其他頁面的登入，不用再輸入 PIN</p>' : ''}</div>
-    ${stat('今日班別', lv ? '請假' : x ? esc(x.n) : code === 'O' ? '休假' : '未排班', lv ? esc(lv.leave.kind) : x ? `<span class="num">${x.s}–${x.e}</span>` : '查看排班表')}
-    ${stat('打卡狀態', last ? (last.kind === 'in' ? '<span style="color:var(--success)">上班中</span>' : '已下班') : '尚未打卡', last ? `<span class="num">${hhmm(last.ts)}</span> ${last.kind === 'in' ? '上班' : '下班'}打卡` : '請在店內開台系統打卡')}
-    ${stat(isOwner() ? '待我簽核' : '我的申請', `<span class="num">${isOwner() ? b.appr : b.myrq}</span> 件`, `公告未讀 <span class="num">${ur.length}</span> 則`)}</div>
-  <div class="tiles">
-    ${tile('✎', '請假申請', '送店長簽核', 'data-a="rq-new" data-t="leave"')}${tile('⌚', '補打卡', '忘記打卡在這裡補', 'data-a="rq-new" data-t="fix"')}${tile('☑', '填寫表單', '報修・巡檢・報廢・短溢', 'data-go="forms"')}${tile('▦', '排班表', '本週與下週班表', 'data-go="schedule"')}
-    ${isOwner() ? tile('✓', '簽核中心', `${b.appr} 件待處理`, 'data-go="approvals"') + tile('✉', '發布公告', '全店即時看到', 'data-a="nt-new"') + tile('◧', '營運儀表板', '營收・上機・待辦', 'data-go="dash"') : tile('◷', '我的出勤', '遲到・缺卡・工時', 'data-go="attendance"')}
-    ${tile('▣', '開台系統 A', '同一組登入直接進入', 'href="client-a.html" target="mz-pos-a"', true)}${tile('▣', '開台系統 B', '第二台櫃台', 'href="client-b.html" target="mz-pos-b"', true)}
-  </div>
-  <div class="grid2"><div class="card"><h3 style="display:flex;align-items:center;gap:8px">公告欄${ur.length ? `<span class="pill p-danger">${ur.length} 則未讀</span>` : ''}<button class="btn sm" data-go="notices" style="margin-left:auto">全部公告</button></h3>
-      ${nts.map(ntItem).join('') || '<div class="empty"><b>目前沒有公告</b>' + (isOwner() ? '在工作台按「發布公告」' : '有新公告會出現在這裡') + '</div>'}
-      <h3 style="margin-top:20px;display:flex;align-items:center">我的本週班表<button class="btn sm" data-go="schedule" style="margin-left:auto">完整班表</button></h3>
-      <div class="week">${wk.map(d => { const c = schedCode(me.no, d), y = shifts()[c], l = leaveOn(me.no, d); return `<div class="${d === t ? 'today' : ''}">${mdw(d).replace(/（.）/, '')}<br>${'日一二三四五六'[pd(d).getDay()]}<b style="${y && !l ? 'color:' + y.t : ''}">${l ? '假' : y ? esc(y.n) : c === 'O' ? '休' : '—'}</b>${y && !l ? `<span class="num" style="font-size:10px">${y.s}</span>` : ''}</div>`; }).join('')}</div></div>
-    <div class="card">${isOwner() ? `<h3 style="display:flex;align-items:center">待我簽核<button class="btn sm" data-go="approvals" style="margin-left:auto">簽核中心</button></h3>${todo.map(i => `<div class="alert" data-${i.type}="${esc(i.id)}" style="cursor:pointer"><span class="pill ${i.st[1]}">${i.st[0]}</span><span class="t"><b>${esc(i.title)}</b>・${esc(staffName(i.no))}<small class="num">${esc(i.sum)}</small></span></div>`).join('') || '<div class="empty"><b>沒有待簽核的單據</b>員工送出的請假、補卡、表單會出現在這裡</div>'}`
-      : `<h3 style="display:flex;align-items:center">我的申請<button class="btn sm" data-go="requests" style="margin-left:auto">全部</button></h3>${myReq.map(r => `<div class="alert" data-rq="${esc(r._id)}" style="cursor:pointer"><span class="pill ${RQ_ST[r.status][1]}">${RQ_ST[r.status][0]}</span><span class="t"><b>${esc(rqTitle(r))}</b><small class="num">${esc(rqSum(r))}</small></span></div>`).join('') || '<div class="empty"><b>還沒有申請</b>請假或補打卡從上方按鈕送出</div>'}`}
-      <p style="margin:16px 0 0;color:var(--text-muted);font-size:12px">打卡請在店內的開台系統輸入 PIN（避免在店外打卡）。忘了打卡就送「補打卡」，店長核准後自動寫回。</p></div></div>`;
-}
+const tile = (ic, lb, sub, attr, ext) => { const tag = attr.startsWith('href') ? 'a' : 'button'; return `<${tag} class="tile${ext ? ' ext' : ''}" ${attr}><span class="ti">${ico(ic, 22)}</span>${lb}<small>${sub}</small></${tag}>`; };
 
 function pgNotices() {
   const f = S.nf, list = notices().filter(n => f === 'all' ? (isOwner() || ntLive(n)) : f === 'unread' ? ntLive(n) && !(n.reads || {})[S.me.no] : f === 'arch' ? n.archived : ntLive(n));
@@ -666,6 +687,14 @@ function rqModal(t, pre) {
     <div class="field"><label for="rqNote">說明（選填）</label><textarea class="inp" id="rqNote" maxlength="200" rows="3" placeholder="例：家中有事"></textarea></div>
     <div class="note">說明會被同店的裝置讀到，請不要寫病名、診斷等隱私內容；證明文件請直接交給店長。</div>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="mclose">取消</button><button class="btn grad" data-save data-a="rq-save" data-t="leave">送出申請</button></div>`);
+  } else if (t === 'ot') {
+    const d0 = pre.date || todayStr(), x = shifts()[schedCode(S.me.no, d0)], f0 = pre.from || (x ? x.e : ''), t0 = pre.to || '';
+    openModal(`<h2 style="margin:0 0 4px;font-size:20px">加班申請</h2><p style="color:var(--text-secondary);margin:0 0 16px">加班要先申請、店長核准才算數（事後補申請也可以）。單日連同正常工時不超過 12 小時、每月不超過 46 小時。</p>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px"><div class="field"><label for="otD">日期</label><input class="inp" type="date" id="otD" value="${esc(d0)}"></div><div class="field"><label for="otF">開始</label><input class="inp" type="time" id="otF" value="${esc(f0)}"></div><div class="field"><label for="otT">結束</label><input class="inp" type="time" id="otT" value="${esc(t0)}"></div></div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px"><div class="field"><label for="otH">時數</label><input class="inp num" id="otH" inputmode="decimal" maxlength="4" value="${otHours(d0, f0, t0)}"></div><div class="field"><label for="otC">補償方式</label><select class="inp" id="otC"><option value="pay">加班費</option><option value="leave">換補休</option></select></div><div class="field"><label for="otR">原因</label><select class="inp" id="otR">${OT_REASON.map(k => `<option>${k}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="rqNote">說明（選填）</label><textarea class="inp" id="rqNote" maxlength="200" rows="2"></textarea></div>
+    <p style="margin:0 0 12px;color:var(--text-muted);font-size:12px">本月已申請（含審核中）<b class="num">${otMonth(S.me.no, d0, ['approved', 'pending'])}</b> 小時。換補休的時數，到期沒休完要改發加班費（§32-1）。</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="mclose">取消</button><button class="btn grad" data-save data-a="rq-save" data-t="ot">送出申請</button></div>`);
   } else {
     openModal(`<h2 style="margin:0 0 4px;font-size:20px">補打卡申請</h2><p style="color:var(--text-secondary);margin:0 0 16px">店長核准後會自動寫入打卡紀錄，考勤彙總跟著更新。</p>
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px"><div class="field"><label for="fxD">日期</label><input class="inp" type="date" id="fxD" value="${esc(pre.date || todayStr())}" max="${todayStr()}"></div><div class="field"><label for="fxK">卡別</label><select class="inp" id="fxK"><option value="in" ${pre.kind === 'out' ? '' : 'selected'}>上班卡</option><option value="out" ${pre.kind === 'out' ? 'selected' : ''}>下班卡</option></select></div><div class="field"><label for="fxT">時間</label><input class="inp" type="time" id="fxT" value="${esc(pre.time || '')}"></div></div>
@@ -683,19 +712,22 @@ function pgRequests() {
   </tbody></table></div><div class="tfoot-bar"><span>共 <b class="num">${list.length}</b> 筆</span><span>報修、報廢等其他單據在「表單中心」</span></div>`;
 }
 function rqDrawer(id) {
-  const r = cfg1(id); if (!r || !(r.leave || r.fix)) return ''; const st = RQ_ST[r.status], own = r.no === S.me.no, canDecide = isOwner() && r.status === 'pending';
+  const r = cfg1(id); if (!r || !r[r.type]) return ''; const st = RQ_ST[r.status], own = r.no === S.me.no, canDecide = isOwner() && r.status === 'pending';
   let extra = '';
   if (r.type === 'leave') {
     const days = []; for (let d = r.leave.from.slice(0, 10), n = 0; d <= lvEnd(r) && n < 14; d = addDays(d, 1), n++) days.push(d);
     const lines = days.map(d => { const c = schedCode(r.no, d), x = shifts()[c]; if (!x) return `<div>${mdw(d)}・${c === 'O' ? '原本休假' : '未排班'}</div>`; const others = activeStaff().filter(s => s.no !== r.no && schedCode(s.no, d) === c && !leaveOn(s.no, d)).length; return `<div>${mdw(d)}・${esc(x.n)}・同班還有 <b style="color:${others ? 'var(--success)' : 'var(--warning)'}">${others}</b> 人${others ? '' : '（需要找人代班）'}</div>`; }).join('');
     extra = `<dt>假別</dt><dd>${esc(r.leave.kind)}</dd><dt>開始</dt><dd class="num">${esc(r.leave.from.replace('T', ' '))}</dd><dt>結束</dt><dd class="num">${esc(r.leave.to.replace('T', ' '))}</dd><dt>時數</dt><dd class="num">${esc(r.leave.hours)} 小時</dd><dt>影響班別</dt><dd style="font-size:13px">${lines}</dd>`;
+  } else if (r.type === 'ot') {
+    const c = schedCode(r.no, r.ot.date), x = shifts()[c], m = otMonth(r.no, r.ot.date, ['approved'], id), why = r.status === 'pending' ? otRule(r.no, r.ot.date, +r.ot.hours, id) : '';
+    extra = `<dt>日期</dt><dd class="num">${esc(mdw(r.ot.date))}</dd><dt>時間</dt><dd class="num">${esc(r.ot.from)}–${esc(r.ot.to)}・${esc(r.ot.hours)} 小時</dd><dt>補償方式</dt><dd>${r.ot.comp === 'leave' ? '換補休' : '加班費'}</dd><dt>原因</dt><dd>${esc(r.ot.reason)}</dd><dt>當天班別</dt><dd>${x ? esc(x.n) + ' ' + x.s + '–' + x.e : c === 'O' ? '休假（休息日出勤）' : '未排班'}</dd><dt>本月已核准</dt><dd class="num">${m} 小時（上限 46）</dd>${why ? `<dt>勞基法</dt><dd style="color:var(--danger-fg)">${esc(why)}</dd>` : ''}`;
   } else {
     const done = S.docs.punches.some(p => p._id === fixId(id));
     extra = `<dt>補登</dt><dd class="num">${esc(r.fix.date)} ${esc(r.fix.time)}・${r.fix.kind === 'in' ? '上班卡' : '下班卡'}</dd><dt>原因</dt><dd>${esc(r.fix.reason)}</dd>${r.status === 'approved' ? `<dt>打卡紀錄</dt><dd>${done ? '<span class="pill p-success">已寫入</span>' : `<span class="pill p-warning">尚未寫入</span> ${isOwner() ? `<button class="btn sm" data-a="fx-retry" data-id="${esc(id)}">重新寫入</button>` : ''}`}</dd>` : ''}`;
   }
   return `<div class="dh"><h2 style="font-size:18px">${esc(rqTitle(r))}</h2><span class="pill ${st[1]}">${st[0]}</span><button class="btn sm x" data-a="close">關閉</button></div><div class="db">
   <dl class="kv"><dt>申請人</dt><dd>${esc(staffName(r.no))} <span class="num" style="color:var(--text-muted)">${esc(r.no)}</span></dd>${extra}<dt>說明</dt><dd style="white-space:pre-wrap">${esc(r.note || '—')}</dd><dt>送出時間</dt><dd class="num">${fmtDT(r.at)}</dd></dl>
-  ${canDecide ? `<div class="card" style="padding:16px;margin-bottom:20px"><h3 style="font-size:16px">簽核</h3><div class="field"><label for="cmt">簽核意見（退回時必填）</label><input class="inp" id="cmt" maxlength="200"></div><div style="display:flex;gap:8px"><button class="btn pri" data-a="rq-ok" data-id="${esc(id)}">核准</button><button class="btn" data-a="rq-no" data-id="${esc(id)}" style="color:var(--danger)">退回</button></div></div>` : ''}
+  ${canDecide ? `<div class="card" style="padding:16px;margin-bottom:20px"><h3 style="font-size:16px">簽核</h3><div class="field"><label for="cmt">簽核意見（退回時必填）</label><input class="inp" id="cmt" maxlength="200"></div><div class="dact"><button class="btn pri" data-a="rq-ok" data-id="${esc(id)}">確認核准</button><button class="btn rej" data-a="rq-no" data-id="${esc(id)}">退回</button></div><p style="margin:8px 0 0;color:var(--text-muted);font-size:12px">為避免誤觸，按下後要在 4 秒內再按一次才會送出。</p></div>` : ''}
   ${own && r.status === 'pending' ? `<button class="btn" data-a="rq-cancel" data-id="${esc(id)}" style="margin-bottom:20px">撤回申請</button>` : ''}
   <h3 style="font-size:16px">簽核歷程</h3><div class="tl">${(r.log || []).map(l => `<div><b>${{ submit: '送出申請', approve: '核准', reject: '退回', cancel: '撤回' }[l.act] || esc(l.act)}</b>${l.text ? `<small>意見：${esc(l.text)}</small>` : ''}<small class="num">${fmtDT(l.at)}｜${esc(staffName(l.by))}</small></div>`).join('')}</div></div>`;
 }
@@ -709,27 +741,28 @@ function pgApprovals() {
   const done = S.ap === 'done', todo = apprItems(false), list = done ? apprItems(true).filter(x => x.at >= Date.now() - 30 * 864e5) : todo;
   return `<div class="ph"><div><h1>簽核中心</h1><p>請假、補打卡、報修、報廢、收銀短溢…所有要店長處理的單據都集中在這個收件匣，不用再開好幾個系統。</p></div></div>
   <div class="filters"><div class="seg"><button class="${done ? '' : 'on'}" data-ap="todo">待處理 <span class="num">${todo.length}</span></button><button class="${done ? 'on' : ''}" data-ap="done">近 30 天已處理</button></div></div>
-  <div class="tbl-wrap"><table><thead><tr><th>${done ? '處理時間' : '送出時間'}</th><th>單據</th><th>申請人</th><th>內容</th><th>狀態</th>${done ? '' : '<th></th>'}</tr></thead><tbody>
-  ${list.map(x => `<tr data-${x.type}="${esc(x.id)}"><td class="num">${fmtDT(x.at)}</td><td><b>${esc(x.title)}</b></td><td>${esc(staffName(x.no))}</td><td class="num" style="white-space:normal;min-width:240px">${esc(x.sum)}</td><td><span class="pill ${x.st[1]}">${x.st[0]}</span></td>${done ? '' : `<td class="r">${x.type === 'rq' ? `<button class="btn sm pri" data-a="rq-ok" data-quick="1" data-id="${esc(x.id)}">核准</button> ` : ''}<button class="btn sm">查看</button></td>`}</tr>`).join('') || `<tr><td colspan="6"><div class="empty"><b>${done ? '近 30 天沒有處理紀錄' : '沒有待處理的單據'}</b>${done ? '' : '員工送出的申請和表單會出現在這裡'}</div></td></tr>`}
-  </tbody></table></div><div class="tfoot-bar"><span>補打卡核准後會自動寫入打卡紀錄</span><span>點選列查看完整內容與歷程</span></div>`;
+  <div class="tbl-wrap"><table class="appr"><thead><tr><th>${done ? '處理時間' : '送出時間'}</th><th>單據</th><th>申請人</th><th>內容</th><th>狀態</th>${done ? '' : '<th></th>'}</tr></thead><tbody>
+  ${list.map(x => `<tr data-${x.type}="${esc(x.id)}" class="${S.drawer && S.drawer.id === x.id ? 'is-sel' : ''}"><td class="num">${fmtDT(x.at)}</td><td><b>${esc(x.title)}</b></td><td>${esc(staffName(x.no))}</td><td class="num" style="white-space:normal;min-width:240px">${esc(x.sum)}</td><td><span class="pill ${x.st[1]}">${x.st[0]}</span></td>${done ? '' : `<td class="r" style="color:var(--text-muted);font-size:20px">›</td>`}</tr>`).join('') || `<tr><td colspan="6"><div class="empty"><b>${done ? '近 30 天沒有處理紀錄' : '沒有待處理的單據'}</b>${done ? '' : '員工送出的申請和表單會出現在這裡'}</div></td></tr>`}
+  </tbody></table></div><div class="tfoot-bar"><span>補打卡核准後自動寫入打卡紀錄；加班核准後列入考勤加班時數</span><span>點選列，在右側面板核准或退回</span></div>`;
 }
 
 function pgSchedule() {
-  const mon = curMon(), days = [...Array(7)].map((_, i) => addDays(mon, i)), sh = shifts(), editing = !!S.sh.edit && S.sh.editMon === mon, t = todayStr(), staff = activeStaff(), doc = cfg1(weekId(mon));
+  const mon = curMon(), days = [...Array(7)].map((_, i) => addDays(mon, i)), sh = shifts(), editing = !!S.sh.edit && S.sh.editMon === mon, t = todayStr(), staff = activeStaff(), doc = cfg1(weekId(mon)), law = isOwner() ? laborCheck(mon) : { cells: {}, block: [], warn: [] };
   const cellHtml = (no, d) => {
-    const c = schedCode(no, d), x = sh[c], lv = leaveOn(no, d), dc = editing ? `data-cell="${esc(no)}|${d}" role="button" tabindex="0"` : '';
-    if (lv) return `<span class="cell lv" ${dc}><b>假</b><small>${esc(lv.leave.kind)}${x ? '・' + esc(x.n) : ''}</small></span>`;
-    if (x) return `<span class="cell s" style="background:${x.c};border-color:${x.c}" ${dc}><b>${esc(x.n)}</b><small>${x.s}–${x.e}</small></span>`;
-    if (c === 'O') return `<span class="cell" ${dc}><b>休</b></span>`;
-    return `<span class="cell" ${dc}>${editing ? '＋' : '—'}</span>`;
+    const c = schedCode(no, d), x = sh[c], lv = leaveOn(no, d), dc = editing ? `data-cell="${esc(no)}|${d}" role="button" tabindex="0"` : '', iss = law.cells[no + '|' + d], bad = iss ? ` bad" title="${esc(iss.join('；'))}` : '';
+    if (lv) return `<span class="cell lv${bad}" ${dc}><b>假</b><small>${esc(lv.leave.kind)}${x ? '・' + esc(x.n) : ''}</small></span>`;
+    if (x) return `<span class="cell s${bad}" style="background:${x.bg};color:${x.fg}" ${dc}><b>${esc(x.n)}</b><small>${x.s}–${x.e}</small></span>`;
+    if (c === 'O') return `<span class="cell${bad}" style="background:#182233;color:#A5B2C5;border-style:solid;border-color:transparent" ${dc}><b>休</b></span>`;
+    return `<span class="cell${bad}" ${dc}>${editing ? '＋' : '—'}</span>`;
   };
-  const brushes = Object.entries(sh).map(([k, x]) => [k, x.n, x.c]).concat([['O', '休', '#3a475c'], ['', '清除', 'transparent']]);
+  const brushes = Object.entries(sh).map(([k, x]) => [k, x.n, x.bg, x.fg]).concat([['O', '休', '#182233', '#A5B2C5'], ['', '清除', 'transparent', '']]);
+  const lawHtml = !isOwner() ? '' : law.block.length ? `<div class="lawbox block"><b>${ico('alert', 16)} 有 ${law.block.length} 項違反勞基法，調整後才能儲存</b>${law.block.map(esc).join('<br>')}</div>` : law.warn.length ? `<div class="lawbox warn"><b>勞基法提醒（可以儲存，但要注意加班與同意）</b>${law.warn.map(esc).join('<br>')}</div>` : `<div class="lawbox ok">✓ 這週班表符合勞基法排班規則：換班間隔 ≥ 11 小時、沒有連續上班超過 6 天</div>`;
   return `<div class="ph"><div><h1>排班表</h1><p>店長排班、員工隨時查看；核准的請假自動標在班表上，出勤考勤依這張表比對打卡。</p></div><div class="act">
     ${isOwner() ? (editing ? '<button class="btn" data-a="sh-copy">複製上週</button><button class="btn" data-a="sh-cancel">取消</button><button class="btn grad" data-a="sh-save">儲存班表</button>' : '<button class="btn" data-a="sh-types">班別時間</button><button class="btn grad" data-a="sh-edit">編輯這週班表</button>') : ''}</div></div>
   <div class="filters"><button class="btn sm" data-a="sh-week" data-d="-1">‹ 上週</button><b class="num">${mdw(days[0])} – ${mdw(days[6])}</b><button class="btn sm" data-a="sh-week" data-d="1">下週 ›</button>${S.sh.off ? '<button class="btn sm" data-a="sh-week" data-d="0">回本週</button>' : ''}
-    ${editing ? `<span style="flex-basis:100%;height:0"></span><span style="color:var(--text-secondary);font-size:13px">畫筆</span>${brushes.map(([k, n, c]) => `<button class="brush ${S.sh.brush === k ? 'on' : ''}" data-a="sh-brush" data-v="${k}"><i style="background:${c};border:1px solid var(--border-strong)"></i>${n}</button>`).join('')}` : ''}</div>
-  ${editing ? '<div class="note" style="color:var(--info);background:var(--info-bg)">先選上方畫筆，再點格子套用，可以連續點很多格；改完按「儲存班表」，員工馬上看得到。</div>' : ''}
-  <div class="tbl-wrap ${editing ? 'editing' : ''}" style="max-height:none"><table class="sched"><thead><tr><th>員工</th>${days.map(d => `<th class="${d === t ? 'today' : ''}">${mdw(d)}</th>`).join('')}</tr></thead><tbody>
+    ${editing ? `<span style="flex-basis:100%;height:0"></span><span style="color:var(--text-secondary);font-size:13px">畫筆</span>${brushes.map(([k, n, bg, fg]) => `<button class="brush ${S.sh.brush === k ? 'on' : ''}" data-a="sh-brush" data-v="${k}"><i style="background:${bg};border:1px solid ${fg || 'var(--border-strong)'}"></i>${n}</button>`).join('')}` : ''}</div>
+  ${editing ? '<div class="note" style="color:var(--info);background:var(--info-bg)">先選上方畫筆，再點格子套用，可以連續點很多格；改完按「儲存班表」，員工馬上看得到。</div>' : ''}${lawHtml}
+  <div class="tbl-wrap sched-wrap ${editing ? 'editing' : ''}"><table class="sched"><thead><tr><th>員工</th>${days.map(d => `<th class="${d === t ? 'today' : ''}">${mdw(d)}</th>`).join('')}</tr></thead><tbody>
   ${staff.map(s => `<tr class="${s.no === S.me.no ? 'mine' : ''}"><td><b>${esc(s.name)}</b><div class="num" style="font-size:11px;color:var(--text-muted)">${esc(s.no)}</div></td>${days.map(d => `<td class="${d === t ? 'today' : ''}">${cellHtml(s.no, d)}</td>`).join('')}</tr>`).join('')}
   </tbody><tfoot><tr><td>各班人數</td>${days.map(d => { const n = {}; Object.keys(sh).forEach(k => { n[k] = 0; }); staff.forEach(s => { const c = schedCode(s.no, d); if (n[c] !== undefined && !leaveOn(s.no, d)) n[c]++; }); const gap = Object.values(n).some(v => !v); return `<td><span class="cov ${gap ? 'gap' : ''}" title="${gap ? '有班別沒人' : ''}">${Object.entries(n).map(([k, v]) => sh[k].n.slice(0, 1) + v).join(' ')}</span></td>`; }).join('')}</tr></tfoot></table></div>
   <div class="tfoot-bar"><span>${doc ? '最後更新 <span class="num">' + fmtDT(doc.at) + '</span>・' + esc(staffName(doc.by)) : '這週還沒排班'}</span><span class="num">${Object.values(sh).map(x => esc(x.n) + ' ' + x.s + '–' + x.e).join('｜')}</span></div>`;
@@ -743,26 +776,26 @@ function shTypesModal() {
 
 function pgAttendance() {
   const [from, to] = attRange(), who = attWho(), rows = attendance(from, to, who), now = Date.now(), sh = shifts();
-  const sum = {}; who.forEach(no => { sum[no] = { sched: 0, came: 0, late: 0, miss: 0, leave: 0, mins: 0, extra: 0 }; });
-  rows.forEach(r => { const s = sum[r.no]; if (!s) return; s.mins += r.mins; if (r.extra) { s.extra++; return; } if (r.a > now && !r.pin) return; s.sched++; if (r.pin) s.came++; if (r.late) s.late++; if (r.lv && !r.pin) s.leave++; s.miss += r.flags.filter(f => f[0].startsWith('缺')).length; });
+  const sum = {}; who.forEach(no => { sum[no] = { sched: 0, came: 0, late: 0, miss: 0, leave: 0, mins: 0, extra: 0, ot: 0 }; });
+  rows.forEach(r => { const s = sum[r.no]; if (!s) return; s.mins += r.mins; s.ot += r.ot || 0; if (r.extra) { s.extra++; return; } if (r.a > now && !r.pin) return; s.sched++; if (r.pin) s.came++; if (r.late) s.late++; if (r.lv && !r.pin) s.leave++; s.miss += r.flags.filter(f => f[0].startsWith('缺')).length; });
   const pendFix = (no, date, kind) => reqs().some(q => q.type === 'fix' && q.no === no && q.status === 'pending' && q.fix.kind === kind && Math.abs(pd(q.fix.date) - pd(date)) <= 864e5);
   return `<div class="ph"><div><h1>出勤考勤</h1><p>排班表 × 開台系統打卡自動比對，遲到、早退、缺卡一目了然；缺卡直接按「申請補卡」，店長核准後自動寫回。</p></div><div class="act"><button class="btn" data-a="att-csv">匯出 CSV</button></div></div>
   <div class="filters"><div class="chips">${[['week', '本週'], ['lastweek', '上週'], ['month', '本月'], ['lastmonth', '上月']].map(([v, l]) => `<button class="chip ${S.att.r === v ? 'on' : ''}" data-att="${v}">${l}</button>`).join('')}</div>
     ${isOwner() ? `<select class="inp" id="attWho" style="min-width:150px;width:auto" aria-label="員工"><option value="">全部員工</option>${activeStaff().map(x => `<option value="${esc(x.no)}" ${S.att.who === x.no ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : ''}
     <span class="num" style="color:var(--text-muted);font-size:13px">${mdw(from)} – ${mdw(to)}</span></div>
-  <div class="tbl-wrap" style="margin-bottom:16px;max-height:none"><table><thead><tr><th>員工</th><th class="r">應出勤</th><th class="r">實到</th><th class="r">遲到</th><th class="r">缺卡</th><th class="r">請假</th><th class="r">未排班出勤</th><th class="r">工時</th></tr></thead><tbody>
-  ${who.map(no => { const s = sum[no]; return `<tr style="cursor:default"><td><b>${esc(staffName(no))}</b></td><td class="r num">${s.sched}</td><td class="r num">${s.came}</td><td class="r num"${s.late ? ' style="color:var(--warning)"' : ''}>${s.late}</td><td class="r num"${s.miss ? ' style="color:var(--danger)"' : ''}>${s.miss}</td><td class="r num">${s.leave}</td><td class="r num">${s.extra}</td><td class="r num">${(s.mins / 60).toFixed(1)} 小時</td></tr>`; }).join('')}
+  <div class="tbl-wrap" style="margin-bottom:16px;max-height:none"><table><thead><tr><th>員工</th><th class="r">應出勤</th><th class="r">實到</th><th class="r">遲到</th><th class="r">缺卡</th><th class="r">請假</th><th class="r">未排班出勤</th><th class="r">工時</th><th class="r">加班（核准）</th></tr></thead><tbody>
+  ${who.map(no => { const s = sum[no]; return `<tr style="cursor:default"><td><b>${esc(staffName(no))}</b></td><td class="r num">${s.sched}</td><td class="r num">${s.came}</td><td class="r num"${s.late ? ' style="color:var(--warning)"' : ''}>${s.late}</td><td class="r num"${s.miss ? ' style="color:var(--danger)"' : ''}>${s.miss}</td><td class="r num">${s.leave}</td><td class="r num">${s.extra}</td><td class="r num">${(s.mins / 60).toFixed(1)} 小時</td><td class="r num">${s.ot} 小時</td></tr>`; }).join('')}
   </tbody></table></div>
   <div class="tbl-wrap"><table><thead><tr><th>日期</th><th>員工</th><th>班別</th><th>上班卡</th><th>下班卡</th><th class="r">工時</th><th>狀態</th><th></th></tr></thead><tbody>
   ${rows.map(r => { const x = sh[r.code], missIn = r.flags.some(f => f[0] === '缺上班卡'), missOut = r.flags.some(f => f[0] === '缺下班卡'), mineRow = r.no === S.me.no;
     const kind = missIn ? 'in' : 'out', fd = missIn ? r.date : (r.b ? ymd(new Date(r.b)) : r.date), ft = r.a ? hhmm(missIn ? r.a : r.b) : '';
-    const act = mineRow && (missIn || missOut) ? (pendFix(r.no, r.date, kind) ? '<span class="pill p-warning">補卡審核中</span>' : `<button class="btn sm" data-a="rq-new" data-t="fix" data-date="${fd}" data-kind="${kind}" data-time="${ft}">申請補卡</button>`) : '';
-    return `<tr style="cursor:default"><td class="num">${mdw(r.date)}</td><td><b>${esc(staffName(r.no))}</b></td><td>${x ? `${esc(x.n)} <span class="num" style="color:var(--text-muted)">${x.s}–${x.e}</span>` : '<span style="color:var(--text-muted)">未排班</span>'}</td><td class="num">${r.pin ? hhmm(r.pin.ts) + (r.pin.fix ? ' <span class="pill p-info">補</span>' : '') : '—'}</td><td class="num">${r.pout ? hhmm(r.pout.ts) + (r.pout.fix ? ' <span class="pill p-info">補</span>' : '') : '—'}</td><td class="r num">${r.mins ? (r.mins / 60).toFixed(1) : '—'}</td><td>${r.flags.map(f => `<span class="pill ${f[1]}" style="margin-right:4px">${esc(f[0])}</span>`).join('')}</td><td class="r">${act}</td></tr>`; }).join('') || '<tr><td colspan="8"><div class="empty"><b>這段期間沒有班表或打卡</b>店長在「排班表」排好班後，這裡會自動比對打卡</div></td></tr>'}
+    const act = mineRow && (missIn || missOut) ? (pendFix(r.no, r.date, kind) ? '<span class="pill p-warning">補卡審核中</span>' : `<button class="btn sm" data-a="rq-new" data-t="fix" data-date="${fd}" data-kind="${kind}" data-time="${ft}">申請補卡</button>`) : mineRow && r.over ? `<button class="btn sm" data-a="rq-new" data-t="ot" data-date="${r.date}" data-from="${hhmm(r.b)}" data-to="${hhmm(r.pout.ts)}">申請加班</button>` : '';
+    return `<tr style="cursor:default"><td class="num">${mdw(r.date)}</td><td><b>${esc(staffName(r.no))}</b></td><td>${x ? `${esc(x.n)} <span class="num" style="color:var(--text-muted)">${x.s}–${x.e}</span>` : '<span style="color:var(--text-muted)">未排班</span>'}</td><td class="num">${r.pin ? hhmm(r.pin.ts) + (r.pin.fix ? ' <span class="pill p-info">補</span>' : '') : '—'}</td><td class="num">${r.pout ? hhmm(r.pout.ts) + (r.pout.fix ? ' <span class="pill p-info">補</span>' : '') : '—'}</td><td class="r num">${r.mins ? (r.mins / 60).toFixed(1) : '—'}${r.ot ? ` <span class="pill p-info">加班 ${r.ot}h</span>` : ''}</td><td>${r.flags.map(f => `<span class="pill ${f[1]}" style="margin-right:4px">${esc(f[0])}</span>`).join('')}</td><td class="r">${act}</td></tr>`; }).join('') || '<tr><td colspan="8"><div class="empty"><b>這段期間沒有班表或打卡</b>店長在「排班表」排好班後，這裡會自動比對打卡</div></td></tr>'}
   </tbody></table></div><div class="tfoot-bar"><span>遲到、早退超過 5 分鐘才標示；「補」代表經店長核准的補登打卡</span></div>`;
 }
 function attCsv() {
   const [from, to] = attRange(), rows = attendance(from, to, attWho()), sh = shifts();
-  dlCsv('MANZHE-出勤考勤-' + from + '_' + to + '.csv', [['日期', '員工編號', '姓名', '班別', '表定時間', '上班卡', '下班卡', '工時（小時）', '狀態']].concat(rows.map(r => { const x = sh[r.code]; return [r.date, r.no, staffName(r.no), x ? x.n : '未排班', x ? x.s + '-' + x.e : '', r.pin ? hhmm(r.pin.ts) + (r.pin.fix ? '（補）' : '') : '', r.pout ? hhmm(r.pout.ts) + (r.pout.fix ? '（補）' : '') : '', r.mins ? (r.mins / 60).toFixed(2) : '', r.flags.map(f => f[0]).join('、')]; })));
+  dlCsv('MANZHE-出勤考勤-' + from + '_' + to + '.csv', [['日期', '員工編號', '姓名', '班別', '表定時間', '上班卡', '下班卡', '工時（小時）', '核准加班（小時）', '狀態']].concat(rows.map(r => { const x = sh[r.code]; return [r.date, r.no, staffName(r.no), x ? x.n : '未排班', x ? x.s + '-' + x.e : '', r.pin ? hhmm(r.pin.ts) + (r.pin.fix ? '（補）' : '') : '', r.pout ? hhmm(r.pout.ts) + (r.pout.fix ? '（補）' : '') : '', r.mins ? (r.mins / 60).toFixed(2) : '', r.ot || '', r.flags.map(f => f[0]).join('、')]; })));
 }
 
 function fieldHtml(x) {
@@ -784,7 +817,7 @@ function pgForms() {
   const mine = entries().filter(e => isOwner() || e.no === S.me.no), list = mine.filter(e => (!S.ff || e.form === S.ff) && (S.f.st === 'all' || e.status === S.f.st));
   const head = `<div class="ph"><div><h1>表單中心</h1><p>報修、巡檢、報廢、收銀短溢、顧客意見⋯⋯從填寫、簽核到結案都在這裡，不用另外登入表單系統。</p></div><div class="act">${isOwner() ? '<button class="btn grad" data-a="fm-design" data-id="">＋ 自訂表單</button>' : ''}</div></div>
   <div class="filters"><div class="seg"><button class="${S.fv === 'fill' ? 'on' : ''}" data-fv="fill">填寫表單</button><button class="${S.fv === 'list' ? 'on' : ''}" data-fv="list">${isOwner() ? '全部紀錄' : '我的紀錄'} <span class="num">${mine.length}</span></button></div></div>`;
-  if (S.fv !== 'list') return head + cats.map(c => `<h3 style="font-size:13px;color:var(--text-secondary);margin:8px 0 10px;letter-spacing:.08em">${esc(c)}</h3><div class="tiles">${fs.filter(f => (f.cat || '其他') === c).map(f => `<div class="tile" data-a="fm-fill" data-id="${esc(f._id)}" role="button" tabindex="0" style="cursor:pointer${f.on === false ? ';opacity:.5' : ''}"><span class="ti">${esc(f.icon || '☑')}</span>${esc(f.name)}${f.on === false ? ' <span class="pill p-void">停用</span>' : ''}<small>${esc(f.desc || '')}</small><small>${FLOW[f.flow] || ''}</small>${isOwner() ? `<button class="btn sm" data-a="fm-design" data-id="${esc(f._id)}" style="margin-top:auto">設計</button>` : ''}</div>`).join('')}</div>`).join('');
+  if (S.fv !== 'list') return head + cats.map(c => `<h3 style="font-size:13px;color:var(--text-secondary);margin:8px 0 10px;letter-spacing:.08em">${esc(c)}</h3><div class="tiles">${fs.filter(f => (f.cat || '其他') === c).map(f => `<div class="tile" data-a="fm-fill" data-id="${esc(f._id)}" role="button" tabindex="0" style="cursor:pointer${f.on === false ? ';opacity:.5' : ''}"><span class="ti">${ico(formIcon(f), 22)}</span>${esc(f.name)}${f.on === false ? ' <span class="pill p-void">停用</span>' : ''}<small>${esc(f.desc || '')}</small><small>${FLOW[f.flow] || ''}</small>${isOwner() ? `<button class="btn sm" data-a="fm-design" data-id="${esc(f._id)}" style="margin-top:auto">設計</button>` : ''}</div>`).join('')}</div>`).join('');
   return head + `<div class="filters"><select class="inp" id="ffSel" style="min-width:180px;width:auto" aria-label="表單"><option value="">全部表單</option>${fs.map(f => `<option value="${esc(f._id)}" ${S.ff === f._id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select><div class="chips">${[['all', '全部'], ['pending', '待處理'], ['processing', '處理中'], ['done', '已完成'], ['approved', '已核准'], ['rejected', '已退回'], ['filed', '已歸檔']].map(([v, l]) => `<button class="chip ${S.f.st === v ? 'on' : ''}" data-st="${v}">${l}</button>`).join('')}</div></div>
   <div class="tbl-wrap"><table><thead><tr><th>送出時間</th><th>表單</th><th>填寫人</th><th>摘要</th><th>狀態</th></tr></thead><tbody>
   ${list.map(e => { const st = FE_ST[e.status] || FE_ST.pending; return `<tr data-fe="${esc(e._id)}"><td class="num">${fmtDT(e.at)}</td><td><b>${esc(e.fname)}</b></td><td>${esc(staffName(e.no))}</td><td class="num" style="white-space:normal;min-width:240px">${esc(feSum(e))}</td><td><span class="pill ${st[1]}">${st[0]}</span></td></tr>`; }).join('') || '<tr><td colspan="5"><div class="empty"><b>沒有符合的紀錄</b>切到「填寫表單」送出第一張</div></td></tr>'}
@@ -793,12 +826,12 @@ function pgForms() {
 function feDrawer(id) {
   const e = cfg1(id); if (!e || !e.values) return ''; const st = FE_ST[e.status] || FE_ST.pending, fs = feFields(e);
   const acts = !isOwner() ? [] : e.flow === 'approve' && e.status === 'pending' ? [['approve', '核准', 'pri'], ['reject', '退回', '']] : e.flow === 'handle' && e.status === 'pending' ? [['start', '開始處理', 'pri'], ['done', '直接結案', '']] : e.flow === 'handle' && e.status === 'processing' ? [['done', '處理完成', 'pri']] : [];
-  const d = e.form === 'fm_cash' ? cashDiff(e) : null;
+  const d = e.form === 'fm_cash' && isOwner() ? cashDiff(e) : null;
   return `<div class="dh"><h2 style="font-size:18px">${esc(e.fname)}</h2><span class="pill ${st[1]}">${st[0]}</span><button class="btn sm x" data-a="close">關閉</button></div><div class="db">
   <dl class="kv"><dt>填寫人</dt><dd>${esc(staffName(e.no))}</dd><dt>送出時間</dt><dd class="num">${fmtDT(e.at)}</dd><dt>流程</dt><dd>${FLOW[e.flow] || '—'}</dd>
-  ${fs.map(x => `<dt>${esc(x.label)}</dt><dd style="white-space:pre-wrap"${x.type === 'check' && !e.values[x.k] ? ' class="mask"' : ''}>${esc(fval(x, e.values[x.k]))}</dd>`).join('')}
+  ${fs.filter(x => isOwner() || e.form !== 'fm_cash' || !['expect', 'actual'].includes(x.k)).map(x => `<dt>${esc(x.label)}</dt><dd style="white-space:pre-wrap"${x.type === 'check' && !e.values[x.k] ? ' class="mask"' : ''}>${esc(fval(x, e.values[x.k]))}</dd>`).join('')}
   ${d !== null ? `<dt>差額</dt><dd class="num" style="color:${d === 0 ? 'var(--success)' : 'var(--warning)'};font-weight:600">${d === 0 ? '無差額' : (d > 0 ? '溢收 +' : '短少 −') + money(Math.abs(d))}</dd>` : ''}</dl>
-  ${acts.length ? `<div class="card" style="padding:16px;margin-bottom:20px"><h3 style="font-size:16px">處理</h3><div class="field"><label for="cmt">處理說明${acts.some(a => a[0] === 'reject') ? '（退回時必填）' : '（選填）'}</label><input class="inp" id="cmt" maxlength="200"></div><div style="display:flex;gap:8px;flex-wrap:wrap">${acts.map(([k, l, c]) => `<button class="btn ${c}" data-a="fe-step" data-s="${k}" data-id="${esc(id)}"${k === 'reject' ? ' style="color:var(--danger)"' : ''}>${l}</button>`).join('')}</div></div>` : ''}
+  ${acts.length ? `<div class="card" style="padding:16px;margin-bottom:20px"><h3 style="font-size:16px">處理</h3><div class="field"><label for="cmt">處理說明${acts.some(a => a[0] === 'reject') ? '（退回時必填）' : '（選填）'}</label><input class="inp" id="cmt" maxlength="200"></div><div class="dact">${acts.map(([k, l, c]) => `<button class="btn ${k === 'reject' ? 'rej' : c}" data-a="fe-step" data-s="${k}" data-id="${esc(id)}">${l}</button>`).join('')}</div></div>` : ''}
   <h3 style="font-size:16px">歷程</h3><div class="tl">${(e.log || []).map(l => `<div><b>${{ submit: '送出', start: '開始處理', done: '結案', approve: '核准', reject: '退回' }[l.act] || esc(l.act)}</b>${l.text ? `<small>${esc(l.text)}</small>` : ''}<small class="num">${fmtDT(l.at)}｜${esc(staffName(l.by))}</small></div>`).join('')}</div></div>`;
 }
 function fdOpen(id) {
@@ -825,9 +858,9 @@ function fdModal(focus) {
   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="mclose">取消</button><button class="btn grad" data-save data-a="fd-save">儲存表單</button></div>`, true, !focus);
 }
 function appsModal() {
-  const apps = [['client-a.html', 'mz-pos-a', '▣', '開台系統 A', '櫃台一・座位、點餐、打卡'], ['client-b.html', 'mz-pos-b', '▣', '開台系統 B', '櫃台二']].concat(isOwner() ? [['member-app.html', 'mz-app', '◉', '會員 App', '顧客端畫面預覽']] : []);
+  const apps = [['client-a.html', 'mz-pos-a', 'pos', '開台系統 A', '櫃台一・座位、點餐、打卡'], ['client-b.html', 'mz-pos-b', 'pos', '開台系統 B', '櫃台二']].concat(isOwner() ? [['member-app.html', 'mz-app', 'user', '會員 App', '顧客端畫面預覽']] : []);
   openModal(`<h2 style="margin:0 0 4px;font-size:20px">切換系統</h2><p style="color:var(--text-secondary);margin:0">同一組登入，打開就是「${esc(S.me.name)}」，不用再輸入 PIN；在任何一邊登出，另一邊也會一起登出。</p>
-  <div class="apps">${apps.map(([h, t, ic, n, s]) => `<a class="tile ext" href="${h}" target="${t}"><span class="ti">${ic}</span>${n}<small>${s}</small></a>`).join('')}<button class="tile" data-a="mclose"><span class="ti">⌂</span>員工工作台<small>目前所在</small></button></div>
+  <div class="apps">${apps.map(([h, t, ic, n, s]) => `<a class="tile ext" href="${h}" target="${t}"><span class="ti">${ico(ic, 22)}</span>${n}<small>${s}</small></a>`).join('')}<button class="tile" data-a="mclose"><span class="ti">${ico('home', 22)}</span>員工工作台<small>目前所在</small></button></div>
   <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn" data-a="mclose">關閉</button></div>`, true);
 }
 
@@ -835,25 +868,191 @@ function appsModal() {
 function palItems(q) {
   q = q.trim().toLowerCase(); const out = [], add = (ic, lb, sub, run, kw) => out.push({ ic, lb, sub, run, kw: (lb + ' ' + (kw || '') + ' ' + sub).toLowerCase() });
   NAV.forEach(([, items, role]) => { if (role === 'owner' && !isOwner()) return; items.forEach(([k, ic, lb, ph]) => { if (!ph) add(ic, lb, '頁面', () => go(k), k); }); });
-  add('✎', '請假申請', '動作', () => rqModal('leave'), 'leave 休假 特休 病假 事假');
-  add('⌚', '補打卡申請', '動作', () => rqModal('fix'), 'fix 補卡 忘記打卡');
-  forms().filter(f => f.on !== false).forEach(f => add('☑', '填寫：' + f.name, '表單', () => fillModal(f._id), f.cat));
-  add('▣', '開台系統 A', '切換系統', () => window.open('client-a.html', 'mz-pos-a'), 'pos 開台 櫃台');
-  add('▣', '開台系統 B', '切換系統', () => window.open('client-b.html', 'mz-pos-b'), 'pos 開台 櫃台');
+  add('edit', '請假申請', '動作', () => rqModal('leave'), 'leave 休假 特休 病假 事假');
+  add('punch', '補打卡申請', '動作', () => rqModal('fix'), 'fix 補卡 忘記打卡');
+  add('ot', '加班申請', '動作', () => rqModal('ot'), 'overtime 加班 補休');
+  add('cash', '交班點收', '動作', () => hoModal(), 'handover 交班 點錢 短溢');
+  forms().filter(f => f.on !== false).forEach(f => add(formIcon(f), '填寫：' + f.name, '表單', () => fillModal(f._id), f.cat));
+  add('pos', '開台系統 A', '切換系統', () => window.open('client-a.html', 'mz-pos-a'), 'pos 開台 櫃台');
+  add('pos', '開台系統 B', '切換系統', () => window.open('client-b.html', 'mz-pos-b'), 'pos 開台 櫃台');
   if (isOwner()) {
-    add('✉', '發布公告', '動作', () => ntModal(null), 'notice 公告');
-    add('▦', '編輯這週班表', '動作', () => { go('schedule'); S.sh.off = 0; const w = cfg1(weekId(curMon())); S.sh.edit = JSON.parse(JSON.stringify((w && w.cells) || {})); S.sh.editMon = curMon(); render(); }, '排班');
-    S.staff.forEach(s => add('☺', s.name + '　' + s.no, '員工', () => { go('staff'); openDrawer({ type: 'staff', id: s.no }); }, s.no));
-    if (q.length >= 2) S.docs.members.forEach(m => add('◉', (m.name || '') + '　' + (m.short || m._id), '會員', () => { go('members'); openDrawer({ type: 'member', id: m._id }); }, (m.phone || '') + ' ' + (m.short || '')));
+    add('notice', '發布公告', '動作', () => ntModal(null), 'notice 公告');
+    add('calendar', '編輯這週班表', '動作', () => { go('schedule'); S.sh.off = 0; const w = cfg1(weekId(curMon())); S.sh.edit = JSON.parse(JSON.stringify((w && w.cells) || {})); S.sh.editMon = curMon(); render(); }, '排班');
+    S.staff.forEach(s => add('staff', s.name + '　' + s.no, '員工', () => { go('staff'); openDrawer({ type: 'staff', id: s.no }); }, s.no));
+    if (q.length >= 2) S.docs.members.forEach(m => add('members', (m.name || '') + '　' + (m.short || m._id), '會員', () => { go('members'); openDrawer({ type: 'member', id: m._id }); }, (m.phone || '') + ' ' + (m.short || '')));
   }
   return (q ? out.filter(x => x.kw.includes(q)) : out).slice(0, q ? 10 : 8);
 }
 function renderPal() {
   const el = $('pal'); if (!el) return; S.pal = palItems(S.pq); S.pi = Math.min(S.pi, Math.max(0, S.pal.length - 1));
-  el.innerHTML = S.pal.map((x, i) => `<button type="button" data-pi="${i}" class="${i === S.pi ? 'on' : ''}"><span class="ic">${x.ic}</span><span>${esc(x.lb)}</span><small>${esc(x.sub)}</small></button>`).join('') || `<div class="empty" style="padding:16px">找不到「${esc(S.pq)}」</div>`;
+  el.innerHTML = S.pal.map((x, i) => `<button type="button" data-pi="${i}" class="${i === S.pi ? 'on' : ''}"><span class="ic">${ico(x.ic, 18)}</span><span>${esc(x.lb)}</span><small>${esc(x.sub)}</small></button>`).join('') || `<div class="empty" style="padding:16px">找不到「${esc(S.pq)}」</div>`;
   el.classList.add('on');
 }
 function runPal(i) { const x = S.pal[i]; if (!x) return; if ($('pal')) $('pal').classList.remove('on'); if ($('gq')) { $('gq').value = ''; $('gq').blur(); } S.pq = ''; S.pi = 0; x.run(); }
+
+// ======================= v3.1：GPT 介面規格 V1.1 × Gemini 商用建議 =======================
+// 線性圖示：24×24、線寬 1.75，全站同一種風格（取代原本的符號字元）
+const ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  notice: '<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6l-6 4H4a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/><path d="M19.5 6.5a8 8 0 0 1 0 11"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  form: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  approve: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/>',
+  dash: '<rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/>',
+  report: '<path d="M3 21h18"/><path d="M6 17v-6M11 17V6M16 17v-4M20 17V9"/>',
+  members: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5"/>',
+  items: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
+  staff: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 16.5a3.5 3.5 0 0 1 7 0M15 10h3M15 13h3"/>',
+  punch: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4M12 2v3"/>',
+  points: '<circle cx="12" cy="12" r="9"/><path d="M12 6.5v11"/><path d="M15 9.2c-.4-1-1.5-1.7-3-1.7-1.7 0-3 .8-3 2.2 0 3 6 1.6 6 4.6 0 1.4-1.3 2.2-3 2.2-1.6 0-2.7-.7-3.1-1.8"/>',
+  stock: '<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  grid: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+  pos: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  alert: '<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/>',
+  ot: '<circle cx="11" cy="13" r="8"/><path d="M11 9v4l2.5 1.5"/><path d="M19 2v4M17 4h4"/>',
+  wrench: '<path d="M15 4a5 5 0 0 0-4.6 6.9L4 17.3V20h2.7l6.4-6.4A5 5 0 0 0 20 9l-3 1-2-2 1-3z"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+  checklist: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 8 1.5 1.5L12 7M8 14l1.5 1.5L12 13M14.5 8.5H17M14.5 14.5H17"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  swap: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>'
+};
+const ico = (n, s) => `<svg class="ui-icon" viewBox="0 0 24 24" width="${s || 20}" height="${s || 20}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ICONS.form}</svg>`;
+const FORM_ICON = { fm_repair: 'wrench', fm_patrol: 'checklist', fm_scrap: 'trash', fm_cash: 'cash', fm_feedback: 'chat' };
+const formIcon = (f) => FORM_ICON[f._id] || (ICONS[f.icon] ? f.icon : 'form');
+
+// 重要簽核要按兩次：第一次變成「再按一次確認」，4 秒內再按才送出，避免誤觸
+function armed(a) {
+  if (a.dataset.armed === '1') { delete a.dataset.armed; a.classList.remove('armed'); return true; }
+  const t0 = a.innerHTML; a.dataset.armed = '1'; a.classList.add('armed'); a.innerHTML = '再按一次確認';
+  setTimeout(() => { if (a.isConnected && a.dataset.armed === '1') { delete a.dataset.armed; a.classList.remove('armed'); a.innerHTML = t0; } }, 4000);
+  return false;
+}
+
+// ---------- 勞基法排班檢查（Gemini 建議 B；數字已對照勞動部公告） ----------
+// §34 輪班換班至少連續 11 小時休息；§36 每 7 日 2 日休息、不得連續工作逾 6 日；§30 每週正常工時 40 小時
+function laborCheck(mon) {
+  const sh = shifts(), cells = {}, block = [], warn = [], days = [...Array(7)].map((_, i) => addDays(mon, i)), span = [...Array(21)].map((_, i) => addDays(mon, i - 7));
+  const add = (no, d, msg, hard) => { const k = no + '|' + d; (cells[k] = cells[k] || []).push(msg); (hard ? block : warn).push(staffName(no) + ' ' + mdw(d) + '：' + msg); };
+  activeStaff().forEach(s => {
+    const wins = span.map(d => { const c = schedCode(s.no, d); if (!sh[c] || leaveOn(s.no, d)) return null; const w = shiftWin(d, c); return { d, c, a: w[0], b: w[1] }; }).filter(Boolean);
+    for (let i = 1; i < wins.length; i++) {
+      const p = wins[i - 1], q = wins[i], gap = (q.a - p.b) / 36e5;
+      if (p.c !== q.c && gap < 11 && (days.includes(q.d) || days.includes(p.d))) add(s.no, days.includes(q.d) ? q.d : p.d, `${sh[p.c].n}接${sh[q.c].n}只休 ${Math.max(0, gap).toFixed(1)} 小時（§34 換班至少 11 小時）`, true);
+    }
+    let run = 0; span.forEach(d => { const c = schedCode(s.no, d), work = !!sh[c] && !leaveOn(s.no, d); run = work ? run + 1 : 0; if (run > 6 && days.includes(d)) add(s.no, d, `連續上班第 ${run} 天（§36 不得連續工作超過 6 天）`, true); });
+    const wd = days.filter(d => sh[schedCode(s.no, d)] && !leaveOn(s.no, d)), hrs = wd.reduce((t, d) => { const w = shiftWin(d, schedCode(s.no, d)); return t + (w[1] - w[0]) / 36e5; }, 0);
+    if (wd.length > 5) add(s.no, wd[wd.length - 1], `本週排 ${wd.length} 天，第 6 天屬休息日出勤，需本人同意並給加班費（§24、§36）`, false);
+    else if (hrs > 40) add(s.no, wd[wd.length - 1], `本週 ${hrs} 小時，超過 40 小時的部分算加班（§30、§32）`, false);
+  });
+  return { cells, block, warn };
+}
+
+// ---------- 加班申請（Gemini：先申請、核准才算；§32 單日連同正常工時 ≤ 12 小時、每月 ≤ 46 小時） ----------
+const OT_REASON = ['營業需要', '人手不足', '盤點／進貨', '交班延誤', '其他'];
+const otMonth = (no, date, statuses, skipId) => reqs().filter(r => r.type === 'ot' && r.no === no && r._id !== skipId && statuses.includes(r.status) && r.ot.date.slice(0, 7) === date.slice(0, 7)).reduce((t, r) => t + (+r.ot.hours || 0), 0);
+const otHours = (date, from, to) => { if (!date || !from || !to) return ''; let h = (atTs(date, to) - atTs(date, from)) / 36e5; if (h <= 0) h += 24; return Math.round(h * 2) / 2; };
+const otOn = (no, date) => reqs().filter(r => r.type === 'ot' && r.no === no && r.ot.date === date && (r.status === 'approved' || r.status === 'pending'));
+function otRule(no, date, hours, skipId) {
+  const c = schedCode(no, date), w = shifts()[c] && !leaveOn(no, date) ? shiftWin(date, c) : null, base = w ? (w[1] - w[0]) / 36e5 : 0;
+  if (base + hours > 12) return `當天班 ${base} 小時，加上加班 ${hours} 小時超過 12 小時（§32 單日上限）`;
+  const m = otMonth(no, date, ['approved', 'pending'], skipId); if (m + hours > 46) return `本月加班已申請 ${m} 小時，再加 ${hours} 小時會超過 46 小時（§32；經工會或勞資會議同意才可到 54 小時）`;
+  return '';
+}
+
+// ---------- 交班盲點收（Gemini 建議 C）：員工不看應收、只點現金；有差額自動開收銀短溢單給店長 ----------
+const DENOMS = [2000, 1000, 500, 200, 100, 50, 10, 5, 1];
+const smoney = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + money(Math.abs(v || 0));
+const hos = () => cfgList('ho_').filter(h => h.counts).sort((a, b) => b.at - a.at);
+const hoFloat = () => +((cfg1('ho_cfg') || {}).float || 0);
+const hoFe = (h) => h.fe ? cfg1(h.fe) : null;
+const hoSt = (h) => { if (h.status === 'ok') return ['無誤', 'p-success']; if (h.status === 'need') return ['待補原因', 'p-danger']; const e = hoFe(h); return e ? (FE_ST[e.status] || FE_ST.pending) : ['待核准', 'p-warning']; };
+async function fetchCol(col) { const out = []; for (let f = 0; ; f += 1000) { const { data, error } = await sb.from('hub_docs').select('id,data').eq('col', col).range(f, f + 999); if (error) throw new Error(errText(error)); out.push(...data.map(r => ({ _id: r.id, ...r.data }))); if (data.length < 1000) break; } return out; }
+function hoModal() {
+  const last = hos()[0], from = last ? last.at : today0(), fl = hoFloat();
+  openModal(`<h2 style="margin:0 0 4px;font-size:20px">交班點收</h2><p style="color:var(--text-secondary);margin:0 0 12px">請清點收銀抽屜裡<b>全部現金（含備用金）</b>，輸入各面額張數或枚數。系統不會顯示應收金額，點完直接送出。</p>
+  <div class="note" style="color:var(--info);background:var(--info-bg)">本次期間：<span class="num">${fmtDT(from)}</span> 起（${last ? '上一次交班：' + esc(staffName(last.no)) : '今天第一次交班'}）・備用金 <span class="num">${money(fl)}</span>${fl ? '' : '（店長尚未設定）'}</div>
+  <div class="denoms">${DENOMS.map(v => `<div class="field"><label for="dn${v}">${v >= 100 ? v + ' 元鈔' : v + ' 元幣'}</label><input class="inp num" id="dn${v}" inputmode="numeric" maxlength="4" placeholder="0" autocomplete="off"></div>`).join('')}</div>
+  <div class="ho-total">點收合計 <b id="hoTot" class="num">${money(0)}</b></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="mclose">取消</button><button class="btn grad" data-save data-a="ho-save" data-from="${from}">送出點收</button></div>`, true);
+}
+const hoCount = () => { const counts = {}; let tot = 0, bad = false; DENOMS.forEach(v => { const el = $('dn' + v), raw = el ? el.value.trim() : ''; if (raw && !/^\d{1,4}$/.test(raw)) bad = true; const n = raw ? parseInt(raw, 10) : 0; if (n) counts[v] = n; tot += v * n; }); return { counts, tot, bad }; };
+function hoReasonModal(id) {
+  openModal(`<h2 style="margin:0 0 4px;font-size:20px">點收金額與系統紀錄不一致</h2><p style="color:var(--text-secondary);margin:0 0 16px">請寫下可能的原因（例如找錯零錢、退款沒登記），會自動開一張「收銀短溢報告」給店長確認。差額由店長查看。</p>
+  <div class="field"><label for="hoWhy">可能原因</label><textarea class="inp" id="hoWhy" maxlength="300" rows="4"></textarea></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="mclose">稍後再填</button><button class="btn grad" data-save data-a="ho-reason" data-id="${esc(id)}">送出給店長</button></div>`);
+}
+function hoFloatModal() {
+  openModal(`<h2 style="margin:0 0 4px;font-size:20px">備用金設定</h2><p style="color:var(--text-secondary);margin:0 0 16px">每次交班後抽屜要留的零用金。交班應收 = 備用金 + 這段期間的現金收款。</p>
+  <div class="field"><label for="hoF">備用金（元）</label><input class="inp num" id="hoF" inputmode="numeric" maxlength="6" value="${hoFloat() || ''}"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="mclose">取消</button><button class="btn grad" data-save data-a="ho-float-save">儲存</button></div>`);
+}
+function pgHandover() {
+  const own = isOwner(), list = own ? hos() : hos().filter(h => h.no === S.me.no), mine = hos().filter(h => h.no === S.me.no && h.status === 'need');
+  const m0 = new Date(); m0.setDate(1); m0.setHours(0, 0, 0, 0); const month = hos().filter(h => h.at >= m0.getTime()), mdiff = month.reduce((t, h) => t + (h.diff || 0), 0);
+  const kpi = (lb, v, s) => `<div class="card kpi"><div class="lb">${lb}</div><div class="v num">${v}</div><div class="s">${s}</div></div>`;
+  return `<div class="ph"><div><h1>交班點收</h1><p>盲點收：交班的人只清點現金、看不到應收金額；系統自動比對這段期間的現金收款，有差額就開「收銀短溢報告」進簽核中心。</p></div><div class="act">${own ? '<button class="btn" data-a="ho-float">備用金設定</button>' : ''}<button class="btn grad" data-a="ho-new">${ico('cash', 18)}開始交班點收</button></div></div>
+  ${mine.length ? `<div class="alert" style="border-color:#5b2330;background:var(--danger-bg)"><span class="pill p-danger">待補原因</span><span class="t">你有 ${mine.length} 次交班點收金額不一致，還沒寫原因</span><button class="btn sm" data-a="ho-why" data-id="${esc(mine[0]._id)}">補填原因</button></div>` : ''}
+  ${own ? `<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">${kpi('本月交班', month.length + ' 次', '含無誤與有差額')}${kpi('本月短溢合計', smoney(mdiff), mdiff ? '<span style="color:var(--warning)">正數溢收、負數短少</span>' : '<span style="color:var(--success)">✓ 全部一致</span>')}${kpi('待處理', hos().filter(h => h.status === 'need' || (h.status === 'pending' && hoFe(h) && hoFe(h).status === 'pending')).length + ' 筆', '待補原因或待核准')}</div>` : ''}
+  <div class="tbl-wrap"><table class="appr"><thead><tr><th>交班時間</th>${own ? '<th>交班人</th>' : ''}<th>期間起</th>${own ? '<th class="r">備用金</th><th class="r">實點</th><th class="r">應收</th><th class="r">差額</th>' : ''}<th>狀態</th></tr></thead><tbody>
+  ${list.map(h => { const st = hoSt(h); return `<tr ${h.fe ? `data-fe="${esc(h.fe)}"` : 'style="cursor:default"'}><td class="num">${fmtDT(h.at)}</td>${own ? `<td><b>${esc(staffName(h.no))}</b></td>` : ''}<td class="num">${fmtDT(h.from)}</td>${own ? `<td class="r num">${money(h.float)}</td><td class="r num">${money(h.actual)}</td><td class="r num">${money(h.expected)}</td><td class="r num" style="color:${h.diff ? 'var(--warning)' : 'var(--success)'}">${smoney(h.diff)}</td>` : ''}<td><span class="pill ${st[1]}">${st[0]}</span>${!own && h.status === 'need' ? ` <button class="btn sm" data-a="ho-why" data-id="${esc(h._id)}">補填原因</button>` : ''}</td></tr>`; }).join('') || `<tr><td colspan="${own ? 8 : 3}"><div class="empty"><b>還沒有交班點收紀錄</b>交班時按右上角「開始交班點收」</div></td></tr>`}
+  </tbody></table></div><div class="tfoot-bar"><span>應收 = 備用金 + 期間內「現金」收款（網費＋餐飲，含退款）</span><span>${own ? '點選有差額的列可直接核准或退回短溢單' : '差額只有店長看得到'}</span></div>`;
+}
+
+// ---------- 工作台：任務導向（GPT 建議 ①：異常 → 待辦 → 今日資訊 → 功能入口） ----------
+function homeTasks() {
+  const t = todayStr(), now = Date.now(), me = S.me, out = [], add = (lv, ic, title, sub, attr) => out.push({ lv, ic, title, sub, attr });
+  if (isOwner()) {
+    attendance(t, t, activeStaff().map(s => s.no)).filter(r => !r.extra && !r.pin && !r.lv && r.a && now > r.a + 15 * 6e4).forEach(r => add('danger', 'alert', `${staffName(r.no)} 已過上班時間仍未打卡`, `${shifts()[r.code].n} ${hhmm(r.a)} 上班・晚了 ${Math.round((now - r.a) / 6e4)} 分`, 'data-go="attendance"'));
+    hos().filter(h => h.status === 'need').forEach(h => add('danger', 'cash', `${staffName(h.no)} 交班點收有差額、還沒寫原因`, fmtDT(h.at), 'data-go="handover"'));
+    const pend = S.docs.orders.filter(o => o.status === 'pending'); if (pend.length) add('warning', 'alert', `${pend.length} 筆點餐待接單`, '到開台系統接單', 'data-go="report"');
+    apprItems(false).forEach(i => add('warning', i.type === 'rq' ? 'edit' : 'form', `${i.title}・${staffName(i.no)}`, i.sum, `data-${i.type}="${esc(i.id)}"`));
+  } else {
+    const wk = attendance(addDays(t, -6), t, [me.no]).filter(r => r.flags.some(f => f[0].startsWith('缺')) && !reqs().some(q => q.type === 'fix' && q.no === me.no && q.status === 'pending' && q.fix.date === r.date));
+    wk.forEach(r => add('danger', 'punch', `${mdw(r.date)} ${r.flags.filter(f => f[0].startsWith('缺')).map(f => f[0]).join('、')}`, '按這裡到出勤考勤申請補卡', 'data-go="attendance"'));
+    hos().filter(h => h.no === me.no && h.status === 'need').forEach(h => add('danger', 'cash', '交班點收金額不一致，請補填原因', fmtDT(h.at), `data-a="ho-why" data-id="${esc(h._id)}"`));
+    reqs().filter(r => r.no === me.no && r.decidedAt && now - r.decidedAt < 3 * 864e5).forEach(r => add(r.status === 'approved' ? 'info' : 'warning', 'approve', `${rqTitle(r)}${RQ_ST[r.status][0]}`, rqSum(r), `data-rq="${esc(r._id)}"`));
+    reqs().filter(r => r.no === me.no && r.status === 'pending').forEach(r => add('info', 'edit', `${rqTitle(r)}審核中`, rqSum(r), `data-rq="${esc(r._id)}"`));
+  }
+  unread().slice(0, 3).forEach(n => add('info', 'notice', '未讀公告：' + n.title, fmtDT(n.at), `data-nt="${esc(n._id)}"`));
+  return out;
+}
+function pgHome() {
+  const me = S.me, t = todayStr(), code = schedCode(me.no, t), x = shifts()[code], lv = leaveOn(me.no, t), h = new Date().getHours();
+  const myP = S.docs.punches.filter(p => p.staff === me.no && p.ts >= today0()).sort((a, b) => a.ts - b.ts), last = myP[myP.length - 1];
+  const tasks = homeTasks(), nts = notices().filter(ntLive).slice(0, 4), b = badges(), mon = mondayOf(t), wk = [...Array(7)].map((_, i) => addDays(mon, i));
+  const greet = h < 11 ? '早安' : h < 18 ? '午安' : '晚安', k3 = (lb, v, s, tone) => `<div class="card kpi3"><div class="lb">${lb}</div><div class="v num"${tone ? ` style="color:var(--${tone})"` : ''}>${v}</div><div class="s">${s}</div></div>`;
+  let kpis;
+  if (isOwner()) {
+    const sched = activeStaff().filter(s => shifts()[schedCode(s.no, t)] && !leaveOn(s.no, t)), onDuty = activeStaff().filter(s => { const ps = S.docs.punches.filter(p => p.staff === s.no && p.ts >= today0()).sort((a, c) => a.ts - c.ts); return ps.length && ps[ps.length - 1].kind === 'in'; });
+    const bad = tasks.filter(x2 => x2.lv === 'danger').length;
+    kpis = k3('今日出勤', `${String(onDuty.length).padStart(2, '0')} / ${String(sched.length).padStart(2, '0')}`, '上班中 / 今日排班', '') + k3('待處理簽核', String(b.appr).padStart(2, '0'), '請假・補卡・加班・表單', b.appr ? 'warning' : '') + k3('營運異常', String(bad).padStart(2, '0'), bad ? '未打卡、交班差額未說明' : '目前沒有異常', bad ? 'danger' : 'success');
+  } else {
+    kpis = k3('今日班別', lv ? '請假' : x ? esc(x.n) : code === 'O' ? '休假' : '未排班', lv ? esc(lv.leave.kind) : x ? `<span class="num">${x.s}–${x.e}</span>` : '看排班表', '') + k3('打卡狀態', last ? (last.kind === 'in' ? '上班中' : '已下班') : '尚未打卡', last ? `<span class="num">${hhmm(last.ts)}</span> ${last.kind === 'in' ? '上班' : '下班'}打卡` : '請在店內開台系統打卡', last && last.kind === 'in' ? 'success' : '') + k3('我的待辦', String(tasks.length).padStart(2, '0'), '缺卡・申請進度・公告', tasks.some(x2 => x2.lv === 'danger') ? 'danger' : '');
+  }
+  const tl = (ic, lb, sub, attr, ext) => tile(ic, lb, sub, attr, ext);
+  return `<div class="ph"><div><h1>${greet}，${esc(me.name)}</h1><p>${new Date().toLocaleDateString('zh-TW', { month: 'long', day: 'numeric', weekday: 'long' })}・${isOwner() ? '店長' : '員工'} <span class="num">${esc(me.no)}</span>${S.viaSso ? '・<span style="color:var(--success)">已沿用其他頁面的登入</span>' : ''}</p></div><div class="act">${isOwner() ? `<button class="btn" data-a="nt-new">${ico('notice', 18)}發布公告</button>` : ''}<button class="btn grad" data-a="ho-new">${ico('cash', 18)}交班點收</button></div></div>
+  <div class="kpi-row">${kpis}</div>
+  <div class="grid2"><div class="card"><h3 class="sec">今日待辦 <span class="num" style="color:var(--text-muted);font-weight:500">${tasks.length}</span>${isOwner() ? '<button class="btn sm" data-go="approvals" style="margin-left:auto">簽核中心</button>' : '<button class="btn sm" data-go="requests" style="margin-left:auto">我的申請</button>'}</h3>
+      ${tasks.slice(0, 8).map(k => `<div class="task t-${k.lv}" ${k.attr} role="button" tabindex="0"><span class="ti">${ico(k.ic, 18)}</span><span class="tt"><b>${esc(k.title)}</b><small class="num">${esc(k.sub)}</small></span><span class="chev">›</span></div>`).join('') || '<div class="empty"><b>今天沒有待辦</b>辛苦了！有新的申請、異常或公告會出現在這裡</div>'}
+      ${tasks.length > 8 ? `<p style="margin:12px 0 0;color:var(--text-muted);font-size:12px">還有 ${tasks.length - 8} 項，請到簽核中心或出勤考勤查看</p>` : ''}</div>
+    <div class="card"><h3 class="sec">我的本週班表<button class="btn sm" data-go="schedule" style="margin-left:auto">完整班表</button></h3>
+      <div class="week">${wk.map(d => { const c = schedCode(me.no, d), y = shifts()[c], l = leaveOn(me.no, d); return `<div class="${d === t ? 'today' : ''}" style="${y && !l ? `background:${y.bg};border-color:${y.bg}` : ''}">${mdw(d).replace(/（.）/, '')}<br>${'日一二三四五六'[pd(d).getDay()]}<b style="${y && !l ? 'color:' + y.fg : ''}">${l ? '假' : y ? esc(y.n) : c === 'O' ? '休' : '—'}</b>${y && !l ? `<span class="num" style="font-size:10px;color:${y.fg}">${y.s}</span>` : ''}</div>`; }).join('')}</div>
+      <h3 class="sec" style="margin-top:20px">公告欄${unread().length ? ` <span class="pill p-danger">${unread().length} 則未讀</span>` : ''}<button class="btn sm" data-go="notices" style="margin-left:auto">全部公告</button></h3>
+      ${nts.map(ntItem).join('') || '<div class="empty" style="padding:20px"><b>目前沒有公告</b></div>'}</div></div>
+  <h3 class="sec" style="margin:24px 0 12px">功能入口</h3>
+  <div class="tiles">
+    ${tl('edit', '請假申請', '送店長簽核', 'data-a="rq-new" data-t="leave"')}${tl('punch', '補打卡', '忘記打卡在這裡補', 'data-a="rq-new" data-t="fix"')}${tl('ot', '加班申請', '先申請、核准才算', 'data-a="rq-new" data-t="ot"')}${tl('form', '填寫表單', '報修・巡檢・報廢', 'data-go="forms"')}${tl('calendar', '排班表', '本週與下週班表', 'data-go="schedule"')}${tl('clock', '出勤考勤', '遲到・缺卡・工時', 'data-go="attendance"')}
+    ${isOwner() ? tl('approve', '簽核中心', `${b.appr} 件待處理`, 'data-go="approvals"') + tl('dash', '營運儀表板', '營收・上機・待辦', 'data-go="dash"') : ''}
+    ${tl('pos', '開台系統 A', '同一組登入直接進入', 'href="client-a.html" target="mz-pos-a"', true)}${tl('pos', '開台系統 B', '第二台櫃台', 'href="client-b.html" target="mz-pos-b"', true)}
+  </div>`;
+}
 
 function viewLogin() {
   return `<div class="login card"><div class="logo" style="margin:0 auto 12px;width:56px;height:56px">LOGO</div><h1 style="font-size:24px;margin:0">慢著 MANZHE 員工入口</h1><p style="color:var(--text-secondary);margin:4px 0 16px">一次登入：工作台・開台系統・簽核・排班・表單全部通用</p>
@@ -866,30 +1065,33 @@ function render() {
   if (!S.token) { $('root').innerHTML = viewLogin(); return; }
   if (OWNER_PAGES.includes(S.page) && !isOwner()) S.page = 'home';
   const [g, t] = TITLE[S.page] || TITLE.home, bd = S.loaded ? badges() : {};
-  const body = !S.loaded ? `<div class="card">${[...Array(6)].map(() => '<div class="skel" style="margin:14px 0"></div>').join('')}</div>` : ({ home: pgHome, notices: pgNotices, requests: pgRequests, forms: pgForms, schedule: pgSchedule, attendance: pgAttendance, approvals: pgApprovals, dash: pgDash, staff: pgStaff, members: pgMembers, punches: pgPunches, items: pgItems, report: pgReport }[S.page] || pgHome)();
+  const body = !S.loaded ? `<div class="card">${[...Array(6)].map(() => '<div class="skel" style="margin:14px 0"></div>').join('')}</div>` : ({ home: pgHome, handover: pgHandover, notices: pgNotices, requests: pgRequests, forms: pgForms, schedule: pgSchedule, attendance: pgAttendance, approvals: pgApprovals, dash: pgDash, staff: pgStaff, members: pgMembers, punches: pgPunches, items: pgItems, report: pgReport }[S.page] || pgHome)();
   const fa = document.activeElement, focus = fa && fa.id, pos = focus === 'fq' ? fa.selectionStart : null, scroll = document.querySelector('main') ? document.querySelector('main').scrollTop : 0;
   $('root').innerHTML = `<div class="app"><nav class="side" aria-label="主選單"><div class="logo-slot"><span class="logo">LOGO</span><div><b>慢著 MANZHE</b><small>員工入口・ERP</small></div></div><div class="nav">
-    ${NAV.filter(n => !n[2] || isOwner()).map(([grp, items]) => `<div class="grp">${grp}</div>` + items.map(([k, ic, lb, ph, bk]) => ph ? `<button class="item" disabled title="${lb}（${ph} 階段）"><span class="ic">${ic}</span><span class="lb">${lb}</span><span class="soon">${ph}</span></button>` : `<button class="item ${S.page === k ? 'on' : ''}" data-go="${k}" title="${lb}"><span class="ic">${ic}</span><span class="lb">${lb}</span>${bk && bd[bk] ? `<span class="badge" aria-label="${bd[bk]} 筆">${bd[bk]}</span>` : ''}</button>`).join('')).join('')}
+    ${NAV.filter(n => !n[2] || isOwner()).map(([grp, items]) => `<div class="grp">${grp}</div>` + items.map(([k, ic, lb, ph, bk]) => ph ? `<button class="item" disabled title="${lb}（${ph} 階段）"><span class="ic">${ico(ic)}</span><span class="lb">${lb}</span><span class="soon">${ph}</span></button>` : `<button class="item ${S.page === k ? 'on' : ''}" data-go="${k}" title="${lb}"><span class="ic">${ico(ic)}</span><span class="lb">${lb}</span>${bk && bd[bk] ? `<span class="badge" aria-label="${bd[bk]} 筆">${bd[bk]}</span>` : ''}</button>`).join('')).join('')}
   </div></nav>
-  <header class="top"><button class="btn sm menu-btn" data-a="menu" aria-label="開啟選單">☰</button><div class="crumb">首頁 / ${g} / <b>${t}</b></div><div class="search-wrap"><label class="search"><span>⌕</span><input id="gq" placeholder="搜尋功能、表單、員工${isOwner() ? '、會員' : ''}⋯" aria-label="全域搜尋" autocomplete="off"><kbd>Ctrl K</kbd></label><div class="pal" id="pal" role="listbox"></div></div>
+  <header class="top"><button class="btn sm menu-btn" data-a="menu" aria-label="開啟選單">${ico('menu', 18)}</button><div class="crumb">首頁 / ${g} / <b>${t}</b></div><div class="search-wrap"><label class="search"><span>⌕</span><input id="gq" placeholder="搜尋功能、表單、員工${isOwner() ? '、會員' : ''}⋯" aria-label="全域搜尋" autocomplete="off"><kbd>Ctrl K</kbd></label><div class="pal" id="pal" role="listbox"></div></div>
     <div class="user"><button class="btn sm" data-a="apps" title="切換到開台系統">⊞ 系統</button><span class="avatar">${esc((S.me.name || '?').slice(0, 1))}</span><span class="uname">${esc(S.me.name)}<small class="num" style="display:block;color:var(--text-muted);font-size:11px;line-height:1">${esc(S.me.no)}・${isOwner() ? '店長' : '員工'}</small></span><button class="btn sm" data-a="refresh" title="重新讀取" aria-label="重新讀取">↻</button><button class="btn sm" data-a="logout">登出</button></div></header>
-  <main><div class="wrap">${body}</div></main></div>`;
+  <main><div class="wrap">${body}</div></main>
+  <nav class="bnav" aria-label="常用功能">${[['home', 'home', '首頁'], ['schedule', 'calendar', '排班'], isOwner() ? ['approvals', 'approve', '簽核', 'appr'] : ['requests', 'edit', '申請', 'myrq'], ['handover', 'cash', '交班', 'ho']].map(([k, ic, lb, bk]) => `<button class="${S.page === k ? 'on' : ''}" data-go="${k}">${ico(ic, 22)}${lb}${bk && bd[bk] ? `<span class="badge">${bd[bk]}</span>` : ''}</button>`).join('')}<button data-a="menu">${ico('menu', 22)}更多</button></nav></div>`;
   document.querySelector('main').scrollTop = scroll;
   if (focus === 'fq' && $('fq')) { $('fq').focus(); $('fq').setSelectionRange(pos, pos); }
   if (S.drawer) openDrawer(S.drawer);
 }
-function openDrawer(d) { const fn = { staff: staffDrawer, order: orderDrawer, member: memberDrawer, rq: rqDrawer, fe: feDrawer, nt: ntDrawer }[d.type]; const h = fn ? fn(d.id) : ''; if (!h) { if (S.drawer && S.drawer.id === d.id) closeDrawer(); return; } const keep = {}; ['dStatus', 'dEmp', 'dReason', 'cmt'].forEach(i => { if ($(i)) keep[i] = $(i).value; }); S.drawer = d; $('drawer').innerHTML = h; if (S.drawer.id === (d.id)) Object.entries(keep).forEach(([i, v]) => { if ($(i)) $(i).value = v; }); $('drawer').classList.add('on'); $('scrim').classList.add('on'); }
-function closeDrawer() { S.drawer = null; $('drawer').classList.remove('on'); $('scrim').classList.remove('on'); }
+const markSel = (id) => document.querySelectorAll('tbody tr').forEach(tr => tr.classList.toggle('is-sel', !!id && [tr.dataset.rq, tr.dataset.fe, tr.dataset.staff, tr.dataset.member, tr.dataset.order].includes(id)));
+function openDrawer(d) { setTimeout(() => markSel(d.id), 0); const fn = { staff: staffDrawer, order: orderDrawer, member: memberDrawer, rq: rqDrawer, fe: feDrawer, nt: ntDrawer }[d.type]; const h = fn ? fn(d.id) : ''; if (!h) { if (S.drawer && S.drawer.id === d.id) closeDrawer(); return; } const keep = {}; ['dStatus', 'dEmp', 'dReason', 'cmt'].forEach(i => { if ($(i)) keep[i] = $(i).value; }); S.drawer = d; $('drawer').innerHTML = h; if (S.drawer.id === (d.id)) Object.entries(keep).forEach(([i, v]) => { if ($(i)) $(i).value = v; }); $('drawer').classList.add('on'); $('scrim').classList.add('on'); }
+function closeDrawer() { S.drawer = null; $('drawer').classList.remove('on'); $('scrim').classList.remove('on'); markSel(null); }
 function openModal(html, wide, noFocus) { $('modalIn').innerHTML = html; $('modalIn').classList.toggle('wide', !!wide); $('modal').classList.add('on'); const f = $('modalIn').querySelector('input:not([disabled]),select,textarea'); if (f && !noFocus) f.focus(); }
 function closeModal() { $('modal').classList.remove('on'); S.fd = null; }
 const go = (p) => { S.page = p; S.f = { q: '', st: 'all', days: 1 }; S.fv = 'fill'; S.ff = ''; closeDrawer(); const sd = document.querySelector('.side'); if (sd && sd.classList.contains('open')) { sd.classList.remove('open'); $('scrim').classList.remove('on'); } render(); };
 
-document.addEventListener('input', (e) => { if (e.target.id === 'fq') { S.f.q = e.target.value; render(); } if (e.target.id === 'gq') { S.pq = e.target.value; S.pi = 0; renderPal(); } });
+document.addEventListener('input', (e) => { if (/^dn\d+$/.test(e.target.id) && $('hoTot')) $('hoTot').textContent = money(hoCount().tot); if (e.target.id === 'fq') { S.f.q = e.target.value; render(); } if (e.target.id === 'gq') { S.pq = e.target.value; S.pi = 0; renderPal(); } });
 document.addEventListener('change', (e) => {
   const id = e.target.id;
   if (id === 'rDate') { S.rf.date = e.target.value; render(); }
   if (id === 'attWho') { S.att.who = e.target.value; render(); }
   if (id === 'ffSel') { S.ff = e.target.value; render(); }
+  if (['otD', 'otF', 'otT'].includes(id) && $('otH')) $('otH').value = otHours($('otD').value, $('otF').value, $('otT').value);
   if (['lvFd', 'lvFt', 'lvTd', 'lvTt'].includes(id) && $('lvH')) $('lvH').value = lvHours($('lvFd').value, $('lvFt').value, $('lvTd').value, $('lvTt').value);
   if (e.target.dataset && e.target.dataset.fdk === 'type') { fdSync(); fdModal(); }
 });
@@ -943,8 +1145,27 @@ document.addEventListener('click', async (e) => {
         finally { S.busy = false; render(); } break; }
       case 'logout': logout(); toast('已登出（開台系統也一併登出）', 'ok'); break;
       case 'apps': appsModal(); break;
+      // ---- 交班盲點收 ----
+      case 'ho-new': hoModal(); break;
+      case 'ho-why': hoReasonModal(d.id); break;
+      case 'ho-float': hoFloatModal(); break;
+      case 'ho-float-save': { const v = $('hoF').value.trim(); if (!/^\d{1,6}$/.test(v)) return toast('請輸入整數金額', 'err'); const cur = cfg1('ho_cfg'); a.disabled = true; await hubPut('config', 'ho_cfg', { float: +v, by: S.me.no, at: Date.now() }, cur ? cur._v : 0); await loadAll(); closeModal(); toast('備用金已設為 ' + money(+v), 'ok'); render(); break; }
+      case 'ho-save': {
+        const { counts, tot, bad } = hoCount(); if (bad) return toast('數量只能填整數', 'err'); if (!tot) return toast('請輸入點收到的現金數量', 'err');
+        if (!armed(a)) return; a.disabled = true;
+        const at = Date.now(), from = +d.from, fl = hoFloat(), pays = isOwner() ? S.docs.pays : await fetchCol('pays');
+        const cash = pays.filter(x => x.method === '現金' && +x.ts > from && +x.ts <= at).reduce((t, x) => t + (+x.amount || 0), 0), expected = fl + cash, diff = tot - expected;
+        const id = await addCfg('ho_', { no: S.me.no, at, from, float: fl, counts, actual: tot, expected, diff, status: diff === 0 ? 'ok' : 'need' });
+        if (diff === 0) { closeModal(); toast('點收無誤，交班完成', 'ok'); } else hoReasonModal(id);
+        render(); break; }
+      case 'ho-reason': {
+        const why = $('hoWhy').value.trim(); if (!why) return toast('請寫下可能的原因', 'err'); const h = cfg1(d.id); if (!h) return toast('找不到這筆交班紀錄', 'err'); if (h.status !== 'need') { closeModal(); return toast('這筆已經送出過了', 'ok'); }
+        a.disabled = true; const now2 = Date.now(), hd = ymd(new Date(h.at)), x = shifts()[schedCode(h.no, hd)], f = forms().find(z => z._id === 'fm_cash');
+        const feId = await addCfg('fe_', { form: 'fm_cash', fname: f.name, flow: 'approve', fields: f.fields.map(z => ({ k: z.k, label: z.label, type: z.type })), no: h.no, at: now2, values: { date: hd, shift: x ? x.n : '交班', expect: h.expected, actual: h.actual, memo: why }, status: 'pending', ho: d.id, log: [{ at: now2, by: S.me.no, act: 'submit', text: '交班點收自動開單' }] });
+        await updCfg(d.id, z => { if (z.status !== 'need') throw new Error('這筆已經送出過了'); z.status = 'pending'; z.fe = feId; z.reason = why; return z; });
+        closeModal(); toast('已送店長確認', 'ok'); render(); break; }
       // ---- 申請 ----
-      case 'rq-new': rqModal(d.t, { date: d.date, kind: d.kind, time: d.time }); break;
+      case 'rq-new': rqModal(d.t, { date: d.date, kind: d.kind, time: d.time, from: d.from, to: d.to }); break;
       case 'rq-save': {
         const note = ($('rqNote').value || '').trim(), now2 = Date.now(), base = { no: S.me.no, status: 'pending', at: now2, note, log: [{ at: now2, by: S.me.no, act: 'submit' }] };
         if (d.t === 'leave') {
@@ -955,6 +1176,14 @@ document.addEventListener('click', async (e) => {
           const from = fd + 'T' + ft, to = td + 'T' + tt;
           if (reqs().some(r => r.type === 'leave' && r.no === S.me.no && (r.status === 'pending' || r.status === 'approved') && r.leave.from < to && r.leave.to > from)) return toast('這段時間已經有請假申請', 'err');
           a.disabled = true; await addCfg('rq_', { ...base, type: 'leave', leave: { kind: $('lvK').value, from, to, hours } });
+        } else if (d.t === 'ot') {
+          const date = $('otD').value, from = $('otF').value, to = $('otT').value, hours = Number($('otH').value);
+          if (!date || !from || !to) return toast('請填日期與起訖時間', 'err');
+          if (!(hours > 0) || Math.round(hours * 2) !== hours * 2) return toast('加班時數要是 0.5 的倍數', 'err');
+          if (atTs(date, from) > Date.now() + 31 * 864e5) return toast('只能申請 31 天內的加班', 'err');
+          if (otOn(S.me.no, date).some(r => r.ot.from < to && r.ot.to > from)) return toast('這段時間已經有加班申請', 'err');
+          const why = otRule(S.me.no, date, hours); if (why) return toast(why, 'err');
+          a.disabled = true; await addCfg('rq_', { ...base, type: 'ot', ot: { date, from, to, hours, comp: $('otC').value, reason: $('otR').value } });
         } else {
           const date = $('fxD').value, time = $('fxT').value, kind = $('fxK').value;
           if (!date || !time) return toast('請填日期和時間', 'err');
@@ -967,10 +1196,12 @@ document.addEventListener('click', async (e) => {
       case 'rq-ok': case 'rq-no': {
         const ok = d.a === 'rq-ok', cmt = d.quick ? '' : ($('cmt') ? $('cmt').value.trim() : '');
         if (!ok && !cmt) return toast('退回請填寫簽核意見', 'err');
+        const cur = cfg1(d.id); if (ok && cur && cur.type === 'ot') { const why = otRule(cur.no, cur.ot.date, +cur.ot.hours, d.id); if (why) return toast('不能核准：' + why, 'err'); }
+        if (!armed(a)) return;
         a.disabled = true;
         const r = await updCfg(d.id, x => { if (x.status !== 'pending') throw new Error('這張單已經被處理過'); x.status = ok ? 'approved' : 'rejected'; x.decidedBy = S.me.no; x.decidedAt = Date.now(); x.log = (x.log || []).concat([{ at: Date.now(), by: S.me.no, act: ok ? 'approve' : 'reject', text: cmt }]); return x; });
         if (ok && r && r.type === 'fix') { try { await writeFix(d.id); } catch (er) { toast('已核准，但打卡紀錄沒寫進去：' + er.message + '（在單據裡按「重新寫入」）', 'err'); render(); break; } }
-        toast(ok ? (r && r.type === 'fix' ? '已核准，補登打卡已寫入' : '已核准，班表已標示請假') : '已退回', 'ok'); render(); break; }
+        toast(ok ? (r && r.type === 'fix' ? '已核准，補登打卡已寫入' : r && r.type === 'ot' ? '已核准加班，考勤會列入加班時數' : '已核准，班表已標示請假') : '已退回', 'ok'); render(); break; }
       case 'fx-retry': a.disabled = true; await writeFix(d.id); toast('打卡紀錄已寫入', 'ok'); render(); break;
       // ---- 公告 ----
       case 'nt-new': ntModal(null); break;
@@ -997,7 +1228,7 @@ document.addEventListener('click', async (e) => {
         await addCfg('fe_', { form: f._id, fname: f.name, flow: f.flow || 'none', fields: f.fields.map(x => ({ k: x.k, label: x.label, type: x.type })), no: S.me.no, at: now2, values, status: (f.flow || 'none') === 'none' ? 'filed' : 'pending', log: [{ at: now2, by: S.me.no, act: 'submit' }] });
         closeModal(); toast((f.flow || 'none') === 'none' ? '已送出並歸檔' : '已送出，店長會在簽核中心處理', 'ok'); render(); break; }
       case 'fe-step': {
-        const cmt = $('cmt') ? $('cmt').value.trim() : ''; if (d.s === 'reject' && !cmt) return toast('退回請填寫原因', 'err');
+        const cmt = $('cmt') ? $('cmt').value.trim() : ''; if (d.s === 'reject' && !cmt) return toast('退回請填寫原因', 'err'); if (!armed(a)) return;
         const next = { start: 'processing', done: 'done', approve: 'approved', reject: 'rejected' }[d.s], from = { start: ['pending'], done: ['pending', 'processing'], approve: ['pending'], reject: ['pending'] }[d.s];
         a.disabled = true; await updCfg(d.id, x => { if (!from.includes(x.status)) throw new Error('這張單已經被處理過'); x.status = next; x.log = (x.log || []).concat([{ at: Date.now(), by: S.me.no, act: d.s, text: cmt }]); return x; });
         toast('已更新為「' + FE_ST[next][0] + '」', 'ok'); render(); break; }
@@ -1019,6 +1250,7 @@ document.addEventListener('click', async (e) => {
       case 'sh-brush': S.sh.brush = d.v; render(); break;
       case 'sh-copy': { const prev = cfg1(weekId(addDays(S.sh.editMon, -7))); if (!prev || !prev.cells) return toast('上週沒有班表可以複製', 'err'); const c = {}; Object.entries(prev.cells).forEach(([no, m]) => { c[no] = {}; Object.entries(m).forEach(([dt, v]) => { c[no][addDays(dt, 7)] = v; }); }); S.sh.edit = c; render(); toast('已複製上週，確認後按「儲存班表」', 'ok'); break; }
       case 'sh-save': {
+        const lc = laborCheck(S.sh.editMon); if (lc.block.length) return toast('有 ' + lc.block.length + ' 項違反勞基法（' + lc.block[0] + '），請先調整', 'err');
         const mon = S.sh.editMon, cur = cfg1(weekId(mon)), cells = {};
         Object.entries(S.sh.edit).forEach(([no, m]) => { const o = {}; Object.entries(m).forEach(([dt, v]) => { if (v && mondayOf(dt) === mon) o[dt] = v; }); if (Object.keys(o).length) cells[no] = o; });
         a.disabled = true; try { await hubPut('config', weekId(mon), { week: mon, cells, by: S.me.no, at: Date.now() }, cur ? cur._v : 0); } catch (er) { await loadAll(); throw er; }
@@ -1026,7 +1258,7 @@ document.addEventListener('click', async (e) => {
       case 'sh-types': shTypesModal(); break;
       case 'sh-types-save': {
         const types = {}, hm = /^([01]\d|2[0-3]):[0-5]\d$/;
-        for (const k of Object.keys(SHIFT_DEF)) { const n = $('stn' + k).value.trim(), st = $('sts' + k).value, en = $('ste' + k).value; if (!n) return toast('班別名稱不能空白', 'err'); if (!hm.test(st) || !hm.test(en) || st === en) return toast(n + ' 的時間不正確', 'err'); types[k] = { n, s: st, e: en }; }
+        for (const k of Object.keys(SHIFT_DEF)) { const n = $('stn' + k).value.trim(), st = $('sts' + k).value, en = $('ste' + k).value; if (!n) return toast('班別名稱不能空白', 'err'); if (!hm.test(st) || !hm.test(en) || st === en) return toast(n + ' 的時間不正確', 'err'); let len = (atTs('2026-01-01', en) - atTs('2026-01-01', st)) / 36e5; if (len <= 0) len += 24; if (len > 12) return toast(n + ' 長 ' + len + ' 小時，超過勞基法單日 12 小時上限', 'err'); types[k] = { n, s: st, e: en }; }
         const cur = cfg1('sh_types'); a.disabled = true; await hubPut('config', 'sh_types', { types, by: S.me.no, at: Date.now() }, cur ? cur._v : 0); await loadAll(); closeModal(); toast('班別時間已更新', 'ok'); render(); break; }
       // ---- 考勤 ----
       case 'att-csv': attCsv(); toast('已匯出 CSV', 'ok'); break;
