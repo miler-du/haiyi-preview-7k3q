@@ -294,11 +294,13 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (n) => 'NT$' + Math.round(Number(n) || 0).toLocaleString('zh-TW');
 const fmtDT = (t) => t ? new Date(t).toLocaleString('zh-TW', { hour12: false }) : '—';
-const ERR = { BAD_PIN: 'PIN 不正確', LOCKED: 'PIN 錯太多次，請 5 分鐘後再試', LOGIN_REQUIRED: '登入已過期，請重新登入', OWNER_ONLY: '只有店長可以使用 ERP', INVALID_NAME: '姓名必填，最多 20 字', INVALID_PIN: 'PIN 要 4～8 位數字', CANNOT_DISABLE_SELF: '不能把自己設為離職或不適任', INVALID_PHONE: '電話格式不正確' };
+const ERR = { BAD_PIN: 'PIN 不正確', LOCKED: 'PIN 錯太多次，請 5 分鐘後再試', LOGIN_REQUIRED: '登入已過期，請重新登入', OWNER_ONLY: '只有店長可以使用 ERP', INVALID_NAME: '姓名必填，最多 20 字', INVALID_PIN: 'PIN 要 4～8 位數字', CANNOT_DISABLE_SELF: '不能把自己設為離職或不適任', CANNOT_DEMOTE_SELF: '不能把自己從店長降級', FORBIDDEN: '沒有權限：這個動作由伺服器限定給店長（或值班幹部）', PUNCH_TIME: '裝置時間不準，請校正後再打卡', USE_HO_SUBMIT: '交班請用「交班點收」', ALREADY_DONE: '這筆已經處理過了', NOT_FOUND: '找不到這筆資料', INVALID_PHONE: '電話格式不正確' };
 const errText = (e) => { const m = String((e && (e.message || e.code)) || ''); const k = Object.keys(ERR).find(x => m.includes(x)); return k ? ERR[k] : (/fetch|network/i.test(m) ? '連不到伺服器，請檢查網路' : m || '未知錯誤'); };
 function toast(m, kind) { const d = document.createElement('div'); d.className = kind || ''; d.textContent = m; $('toast').appendChild(d); setTimeout(() => d.remove(), kind === 'err' ? 6000 : 3000); }
 const STATUS = { active: ['在職', 'p-success'], returned: ['回任', 'p-info'], left: ['離職', 'p-draft'], unfit: ['不適任', 'p-danger'] }, EMP = { full: '正職', part: '兼職' };
-const KIND = { hired: '到職建檔', status: '狀態異動', employment: '正兼職異動', pin_reset: '重設 PIN', rename: '更名' };
+const KIND = { hired: '到職建檔', status: '狀態異動', employment: '正兼職異動', pin_reset: '重設 PIN', rename: '更名', role: '權限異動' };
+const ROLE_LB = { owner: '店長', lead: '值班幹部', staff: '員工' };
+const roleOf = (r) => ['owner', 'lead'].includes(r) ? r : 'staff';
 const sb = (C.url && C.key && window.supabase) ? window.supabase.createClient(C.url, C.key, { auth: { persistSession: false } }) : null;
 const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 const S = { rf: { date: '', st: 'all' }, page: 'home', sh: { off: 0, brush: 'A', edit: null }, att: { r: 'week', who: '' }, fv: 'fill', ff: '', ap: 'todo', nf: 'live', pq: '', pi: 0, pal: [], fd: null, token: null, me: null, pick: null, pin: '', busy: false, loaded: false, publicStaff: [], staff: [], docs: { members: [], punches: [], sessions: [], orders: [], pays: [], config: [] }, f: { q: '', st: 'all', days: 1 }, drawer: null, reveal: {} };
@@ -310,19 +312,20 @@ const SSO = {
 };
 const keepSession = () => { try { sessionStorage.setItem('mz-erp3', JSON.stringify({ token: S.token, me: S.me })); } catch (e) {} };
 try { const t = JSON.parse(sessionStorage.getItem('mz-erp3') || 'null'); if (t && t.me && t.me.role) { S.token = t.token; S.me = t.me; } } catch (e) {}
-if (!S.token) { const o = SSO.read(); if (o) { S.token = o.token; S.me = { no: o.me.no, name: o.me.name, role: o.me.role || 'staff' }; S.viaSso = true; keepSession(); } }
+if (!S.token) { const o = SSO.read(); if (o) { S.token = o.token; S.me = { no: o.me.no, name: o.me.name, role: roleOf(o.me.role) }; S.viaSso = true; keepSession(); } }
 if (ls.get('erp-density') === 'compact') document.documentElement.classList.add('compact');
 
 // 選單依身分顯示：每個人都有「我的」；店長多出簽核、營運、人事
 const NAV = [
   ['MY｜我的', [['home', 'home', '工作台'], ['notices', 'notice', '公告欄', '', 'nt'], ['requests', 'edit', '我的申請', '', 'myrq'], ['forms', 'form', '表單中心'], ['handover', 'cash', '交班點收', '', 'ho'], ['schedule', 'calendar', '排班表'], ['attendance', 'clock', '出勤考勤']]],
-  ['APPROVAL｜簽核', [['approvals', 'approve', '簽核中心', '', 'appr']], 'owner'],
+  ['APPROVAL｜簽核', [['approvals', 'approve', '簽核中心', '', 'appr']], 'lead'],
   ['OPS｜營運', [['dash', 'dash', '營運儀表板'], ['report', 'report', '營運報表'], ['members', 'members', '會員列表'], ['items', 'items', '品項與方案']], 'owner'],
   ['HRM｜人事', [['staff', 'staff', '員工檔案'], ['punches', 'punch', '打卡明細']], 'owner'],
-  ['PLAN｜規劃中', [['x1', 'points', '會員點數帳', 'P3'], ['x3', 'stock', '進貨／盤點', 'P3'], ['x7', 'shield', '使用者權限', 'P2']], 'owner']
+  ['SYSTEM｜系統', [['perm', 'shield', '權限與紀錄']], 'owner'],
+  ['PLAN｜規劃中', [['x1', 'points', '會員點數帳', 'P3'], ['x3', 'stock', '進貨／盤點', 'P3']], 'owner']
 ];
-const OWNER_PAGES = ['approvals', 'dash', 'report', 'members', 'items', 'staff', 'punches'];
-const TITLE = { handover: ['我的', '交班點收'], home: ['我的', '工作台'], notices: ['我的', '公告欄'], requests: ['我的', '我的申請'], forms: ['我的', '表單中心'], schedule: ['人事', '排班表'], attendance: ['人事', '出勤考勤'], approvals: ['簽核', '簽核中心'], dash: ['營運', '營運儀表板'], members: ['營運', '會員列表'], staff: ['人事', '員工檔案'], punches: ['人事', '打卡明細'], items: ['營運', '品項與方案'], report: ['營運', '營運報表｜訂單對帳'] };
+const OWNER_PAGES = ['dash', 'report', 'members', 'items', 'staff', 'punches', 'perm'];
+const TITLE = { perm: ['系統', '權限與紀錄'], handover: ['我的', '交班點收'], home: ['我的', '工作台'], notices: ['我的', '公告欄'], requests: ['我的', '我的申請'], forms: ['我的', '表單中心'], schedule: ['人事', '排班表'], attendance: ['人事', '出勤考勤'], approvals: ['簽核', '簽核中心'], dash: ['營運', '營運儀表板'], members: ['營運', '會員列表'], staff: ['人事', '員工檔案'], punches: ['人事', '打卡明細'], items: ['營運', '品項與方案'], report: ['營運', '營運報表｜訂單對帳'] };
 
 // 伺服器已執行第三份 SQL 就走伺服器驗證，否則用相容模式
 async function rpc(fn, args) {
@@ -337,14 +340,16 @@ async function rpc(fn, args) {
   }
   const { data, error } = await sb.rpc(fn, args); if (error) { if (/LOGIN_REQUIRED/.test(error.message)) logout(); throw new Error(errText(error)); } return data; }
 function logout(quiet) { if (S.me && !quiet) SSO.clear(S.me.no); S.token = null; S.me = null; S.loaded = false; S.page = 'home'; S.sh.edit = null; try { sessionStorage.removeItem('mz-erp3'); } catch (e) {} closeDrawer(); closeModal(); render(); }
-async function loadPublic() { if (MZ.server === null) await MZ.detect(sb, 'erp'); const data = MZ.server ? (await sb.from('staff_public').select('no,name,role,status')).data : await MZ.publicStaff().catch(() => []); S.publicStaff = (data || []).slice().sort((a, b) => a.no < b.no ? -1 : 1); if (!S.pick) { const o = S.publicStaff.find(x => x.role === 'owner'); if (o) S.pick = o.no; } }
+async function loadPublic() { if (MZ.server === null) await MZ.detect(sb, 'erp'); if (MZ.server && S.v4 === undefined) { const { data, error } = await sb.rpc('mz_version'); S.v4 = !error && +data >= 4; } const data = MZ.server ? (await sb.from('staff_public').select('no,name,role,status')).data : await MZ.publicStaff().catch(() => []); S.publicStaff = (data || []).slice().sort((a, b) => a.no < b.no ? -1 : 1); if (!S.pick) { const o = S.publicStaff.find(x => x.role === 'owner'); if (o) S.pick = o.no; } }
 // 沿用別頁的登入時先跟伺服器確認還有效（hub_del 對不存在的資料不做事，只驗證登入）
 async function checkToken() { if (!MZ.server || !S.token || S.token === 'compat') return true; const { error } = await sb.rpc('hub_del', { p_col: 'config', p_id: '_ping', p_client: 'client_a', p_token: S.token }); if (error && /LOGIN_REQUIRED/.test(error.message)) { SSO.clear(S.me && S.me.no); logout(true); toast('登入已過期，請重新登入', 'err'); return false; } return true; }
 async function loadAll() {
   if (!S.token) return;
   if (isOwner()) { try { S.staff = await rpc('erp_staff_list', { p_token: S.token }); } catch (e) { toast(e.message, 'err'); } } else S.staff = S.publicStaff.map(x => ({ ...x, status: x.status || 'active' }));
   const rows = []; for (let f = 0; ; f += 1000) { const { data, error } = await sb.from('hub_docs').select('col,id,data,version').in('col', isOwner() ? ['members', 'punches', 'sessions', 'orders', 'pays', 'config'] : ['punches', 'config']).range(f, f + 999); if (error) { toast(errText(error), 'err'); break; } rows.push(...data); if (data.length < 1000) break; }
-  Object.keys(S.docs).forEach(k => S.docs[k] = []); rows.forEach(r => { if (S.docs[r.col]) S.docs[r.col].push({ _id: r.id, _v: r.version, ...r.data }); });
+  // 第四份 SQL：請假、表單、交班、公告、班表不公開，登入後由伺服器依身分給
+  if (S.v4) { try { (await rpc('erp_docs', { p_token: S.token }) || []).forEach(d => rows.push({ col: 'config', id: d.id, version: d.version, data: d.data })); } catch (e) { toast(e.message, 'err'); } }
+  Object.keys(S.docs).forEach(k => S.docs[k] = []); const seen = new Set(); rows.forEach(r => { const k = r.col + '/' + r.id; if (S.docs[r.col] && !seen.has(k)) { seen.add(k); S.docs[r.col].push({ _id: r.id, _v: r.version, ...r.data }); } });
   S.loaded = true;
 }
 const staffName = (no) => (S.staff.find(s => s.no === no) || S.publicStaff.find(s => s.no === no) || { name: no || '—' }).name;
@@ -388,9 +393,10 @@ function staffDrawer(no) {
   const s = S.staff.find(x => x.no === no); if (!s) return '';
   const lbl = (v) => (STATUS[v] ? STATUS[v][0] : EMP[v] || v);
   return `<div class="dh"><h2>${esc(s.name)}</h2><span class="pill ${STATUS[s.status][1]}">${STATUS[s.status][0]}</span><button class="btn sm x" data-a="close">關閉</button></div><div class="db">
-  <dl class="kv"><dt>員工編號</dt><dd class="num">${esc(s.no)}</dd><dt>身分</dt><dd>${s.role === 'owner' ? '店長' : '員工'}</dd><dt>正兼職</dt><dd>${EMP[s.employment]}</dd><dt>到職</dt><dd class="num">${fmtDT(s.hired_at)}</dd></dl>
+  <dl class="kv"><dt>員工編號</dt><dd class="num">${esc(s.no)}</dd><dt>身分</dt><dd>${ROLE_LB[s.role] || '員工'}</dd><dt>正兼職</dt><dd>${EMP[s.employment]}</dd><dt>到職</dt><dd class="num">${fmtDT(s.hired_at)}</dd></dl>
   <div class="card" style="padding:16px;margin-bottom:20px"><h3 style="font-size:16px">異動</h3>
     <div class="field"><label for="dStatus">狀態</label><select class="inp" id="dStatus">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${s.status === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></div>
+    ${S.v4 ? `<div class="field"><label for="dRole">身分（權限）</label><select class="inp" id="dRole">${Object.entries(ROLE_LB).map(([k, v]) => `<option value="${k}" ${s.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>` : ''}
     <div class="field"><label for="dEmp">正兼職</label><select class="inp" id="dEmp">${Object.entries(EMP).map(([k, v]) => `<option value="${k}" ${s.employment === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
     <div class="field"><label for="dReason">異動原因（會留在紀錄，離職與不適任必填）</label><input class="inp" id="dReason" maxlength="200" placeholder="例：學期結束離職"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="save-staff" data-no="${esc(s.no)}">儲存異動</button><button class="btn" data-a="pin" data-no="${esc(s.no)}">重設 PIN</button></div></div>
@@ -429,7 +435,7 @@ async function hubPut(col, id, data, expect) {
   const args = { p_col: col, p_id: id, p_data: data, p_client: 'client_a', p_expect: expect };
   if (MZ.server) args.p_token = S.token;
   const { error } = await sb.rpc('hub_put', args);
-  if (error) { const m = String(error.message || ''), code = (m.match(/VERSION_CONFLICT|ALREADY_EXISTS|LOGIN_REQUIRED/) || [''])[0]; if (code === 'LOGIN_REQUIRED') logout(); const er = new Error(code === 'LOGIN_REQUIRED' ? '登入已過期，請重新登入' : code ? '另一台裝置剛改過這筆資料，已重新讀取，請再操作一次' : errText(error)); er.code = code; throw er; }
+  if (error) { const m = String(error.message || ''), code = (m.match(/VERSION_CONFLICT|ALREADY_EXISTS|LOGIN_REQUIRED|FORBIDDEN|USE_HO_SUBMIT/) || [''])[0]; if (code === 'LOGIN_REQUIRED') logout(); const er = new Error(code === 'LOGIN_REQUIRED' ? '登入已過期，請重新登入' : code === 'VERSION_CONFLICT' || code === 'ALREADY_EXISTS' ? '另一台裝置剛改過這筆資料，已重新讀取，請再操作一次' : errText(error)); er.code = code; throw er; }
 }
 async function saveMenu(items, text) {
   const d = menuDoc();
@@ -521,6 +527,7 @@ function exportCsv() {
 // 新模組都存在 hub_docs 的 config 類別（不用再改資料庫），用編號前綴區分：
 // nt_ 公告、rq_ 申請單、fm_ 表單樣板、fe_ 表單紀錄、sh_YYYYMMDD 週班表、sh_types 班別設定
 const isOwner = () => !!(S.me && S.me.role === 'owner');
+const isLead = () => !!(S.me && (S.me.role === 'owner' || S.me.role === 'lead'));
 const cfgList = (p) => S.docs.config.filter(x => String(x._id).startsWith(p));
 const cfg1 = (id) => S.docs.config.find(x => x._id === id);
 const newId = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -596,11 +603,12 @@ async function markRead(id) { const n = cfg1(id); if (!n || !S.me || (n.reads ||
 
 // ---------- 簽核收件匣：請假、補卡、需要處理的表單集中在一起 ----------
 const apprItems = (done) => {
-  const a = reqs().filter(r => done ? r.status === 'approved' || r.status === 'rejected' : r.status === 'pending').map(r => ({ type: 'rq', id: r._id, at: done ? (r.decidedAt || r.at) : r.at, no: r.no, title: rqTitle(r), sum: rqSum(r), st: RQ_ST[r.status] }));
-  const b = entries().filter(e => e.flow && e.flow !== 'none' && (done ? !['pending', 'processing'].includes(e.status) : ['pending', 'processing'].includes(e.status))).map(e => ({ type: 'fe', id: e._id, at: done ? ((e.log || []).slice(-1)[0] || e).at : e.at, no: e.no, title: e.fname, sum: feSum(e), st: FE_ST[e.status] || FE_ST.pending }));
+  if (!isLead()) return [];
+  const own = isOwner(), a = !own ? [] : reqs().filter(r => done ? r.status === 'approved' || r.status === 'rejected' : r.status === 'pending').map(r => ({ type: 'rq', id: r._id, at: done ? (r.decidedAt || r.at) : r.at, no: r.no, title: rqTitle(r), sum: rqSum(r), st: RQ_ST[r.status] }));
+  const b = entries().filter(e => e.flow && (own ? e.flow !== 'none' : e.flow === 'handle') && (done ? !['pending', 'processing'].includes(e.status) : ['pending', 'processing'].includes(e.status))).map(e => ({ type: 'fe', id: e._id, at: done ? ((e.log || []).slice(-1)[0] || e).at : e.at, no: e.no, title: e.fname, sum: feSum(e), st: FE_ST[e.status] || FE_ST.pending }));
   return a.concat(b).sort((x, y) => done ? y.at - x.at : x.at - y.at);
 };
-const badges = () => ({ ho: S.me ? hos().filter(h => h.no === S.me.no && h.status === 'need').length : 0, nt: unread().length, myrq: S.me ? reqs().filter(r => r.no === S.me.no && r.status === 'pending').length : 0, appr: isOwner() ? apprItems(false).length : 0 });
+const badges = () => ({ ho: S.me ? hos().filter(h => h.no === S.me.no && h.status === 'need').length : 0, nt: unread().length, myrq: S.me ? reqs().filter(r => r.no === S.me.no && r.status === 'pending').length : 0, appr: apprItems(false).length });
 
 // ---------- 考勤：排班 × 打卡自動比對 ----------
 function attendance(from, to, nos) {
@@ -739,7 +747,7 @@ async function writeFix(id) {
 
 function pgApprovals() {
   const done = S.ap === 'done', todo = apprItems(false), list = done ? apprItems(true).filter(x => x.at >= Date.now() - 30 * 864e5) : todo;
-  return `<div class="ph"><div><h1>簽核中心</h1><p>請假、補打卡、報修、報廢、收銀短溢…所有要店長處理的單據都集中在這個收件匣，不用再開好幾個系統。</p></div></div>
+  return `<div class="ph"><div><h1>簽核中心</h1><p>${isOwner() ? '請假、補打卡、加班、報修、報廢、收銀短溢…所有要店長處理的單據都集中在這個收件匣，不用再開好幾個系統。' : '值班幹部可以處理報修、顧客意見這類「處理型」表單；請假、加班、報廢、短溢由店長核准。'}</p></div></div>
   <div class="filters"><div class="seg"><button class="${done ? '' : 'on'}" data-ap="todo">待處理 <span class="num">${todo.length}</span></button><button class="${done ? 'on' : ''}" data-ap="done">近 30 天已處理</button></div></div>
   <div class="tbl-wrap"><table class="appr"><thead><tr><th>${done ? '處理時間' : '送出時間'}</th><th>單據</th><th>申請人</th><th>內容</th><th>狀態</th>${done ? '' : '<th></th>'}</tr></thead><tbody>
   ${list.map(x => `<tr data-${x.type}="${esc(x.id)}" class="${S.drawer && S.drawer.id === x.id ? 'is-sel' : ''}"><td class="num">${fmtDT(x.at)}</td><td><b>${esc(x.title)}</b></td><td>${esc(staffName(x.no))}</td><td class="num" style="white-space:normal;min-width:240px">${esc(x.sum)}</td><td><span class="pill ${x.st[1]}">${x.st[0]}</span></td>${done ? '' : `<td class="r" style="color:var(--text-muted);font-size:20px">›</td>`}</tr>`).join('') || `<tr><td colspan="6"><div class="empty"><b>${done ? '近 30 天沒有處理紀錄' : '沒有待處理的單據'}</b>${done ? '' : '員工送出的申請和表單會出現在這裡'}</div></td></tr>`}
@@ -825,7 +833,7 @@ function pgForms() {
 }
 function feDrawer(id) {
   const e = cfg1(id); if (!e || !e.values) return ''; const st = FE_ST[e.status] || FE_ST.pending, fs = feFields(e);
-  const acts = !isOwner() ? [] : e.flow === 'approve' && e.status === 'pending' ? [['approve', '核准', 'pri'], ['reject', '退回', '']] : e.flow === 'handle' && e.status === 'pending' ? [['start', '開始處理', 'pri'], ['done', '直接結案', '']] : e.flow === 'handle' && e.status === 'processing' ? [['done', '處理完成', 'pri']] : [];
+  const acts = !isLead() || (!isOwner() && e.flow !== 'handle') ? [] : e.flow === 'approve' && e.status === 'pending' ? [['approve', '核准', 'pri'], ['reject', '退回', '']] : e.flow === 'handle' && e.status === 'pending' ? [['start', '開始處理', 'pri'], ['done', '直接結案', '']] : e.flow === 'handle' && e.status === 'processing' ? [['done', '處理完成', 'pri']] : [];
   const d = e.form === 'fm_cash' && isOwner() ? cashDiff(e) : null;
   return `<div class="dh"><h2 style="font-size:18px">${esc(e.fname)}</h2><span class="pill ${st[1]}">${st[0]}</span><button class="btn sm x" data-a="close">關閉</button></div><div class="db">
   <dl class="kv"><dt>填寫人</dt><dd>${esc(staffName(e.no))}</dd><dt>送出時間</dt><dd class="num">${fmtDT(e.at)}</dd><dt>流程</dt><dd>${FLOW[e.flow] || '—'}</dd>
@@ -867,7 +875,7 @@ function appsModal() {
 // ---------- 全域搜尋：功能、動作、表單、員工、會員（像 Sushi HRIS 的「搜尋功能名稱」，但連動作都能直接做） ----------
 function palItems(q) {
   q = q.trim().toLowerCase(); const out = [], add = (ic, lb, sub, run, kw) => out.push({ ic, lb, sub, run, kw: (lb + ' ' + (kw || '') + ' ' + sub).toLowerCase() });
-  NAV.forEach(([, items, role]) => { if (role === 'owner' && !isOwner()) return; items.forEach(([k, ic, lb, ph]) => { if (!ph) add(ic, lb, '頁面', () => go(k), k); }); });
+  NAV.forEach(([, items, role]) => { if ((role === 'owner' && !isOwner()) || (role === 'lead' && !isLead())) return; items.forEach(([k, ic, lb, ph]) => { if (!ph) add(ic, lb, '頁面', () => go(k), k); }); });
   add('edit', '請假申請', '動作', () => rqModal('leave'), 'leave 休假 特休 病假 事假');
   add('punch', '補打卡申請', '動作', () => rqModal('fix'), 'fix 補卡 忘記打卡');
   add('ot', '加班申請', '動作', () => rqModal('ot'), 'overtime 加班 補休');
@@ -977,7 +985,7 @@ async function fetchCol(col) { const out = []; for (let f = 0; ; f += 1000) { co
 function hoModal() {
   const last = hos()[0], from = last ? last.at : today0(), fl = hoFloat();
   openModal(`<h2 style="margin:0 0 4px;font-size:20px">交班點收</h2><p style="color:var(--text-secondary);margin:0 0 12px">請清點收銀抽屜裡<b>全部現金（含備用金）</b>，輸入各面額張數或枚數。系統不會顯示應收金額，點完直接送出。</p>
-  <div class="note" style="color:var(--info);background:var(--info-bg)">本次期間：<span class="num">${fmtDT(from)}</span> 起（${last ? '上一次交班：' + esc(staffName(last.no)) : '今天第一次交班'}）・備用金 <span class="num">${money(fl)}</span>${fl ? '' : '（店長尚未設定）'}</div>
+  <div class="note" style="color:var(--info);background:var(--info-bg)">${S.v4 ? '本次期間：上一次交班到現在（由伺服器判斷，應收也由伺服器計算）' : `本次期間：<span class="num">${fmtDT(from)}</span> 起（${last ? '上一次交班：' + esc(staffName(last.no)) : '今天第一次交班'}）`}・備用金 <span class="num">${money(fl)}</span>${fl ? '' : '（店長尚未設定）'}</div>
   <div class="denoms">${DENOMS.map(v => `<div class="field"><label for="dn${v}">${v >= 100 ? v + ' 元鈔' : v + ' 元幣'}</label><input class="inp num" id="dn${v}" inputmode="numeric" maxlength="4" placeholder="0" autocomplete="off"></div>`).join('')}</div>
   <div class="ho-total">點收合計 <b id="hoTot" class="num">${money(0)}</b></div>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="mclose">取消</button><button class="btn grad" data-save data-a="ho-save" data-from="${from}">送出點收</button></div>`, true);
@@ -1019,6 +1027,7 @@ function homeTasks() {
     hos().filter(h => h.no === me.no && h.status === 'need').forEach(h => add('danger', 'cash', '交班點收金額不一致，請補填原因', fmtDT(h.at), `data-a="ho-why" data-id="${esc(h._id)}"`));
     reqs().filter(r => r.no === me.no && r.decidedAt && now - r.decidedAt < 3 * 864e5).forEach(r => add(r.status === 'approved' ? 'info' : 'warning', 'approve', `${rqTitle(r)}${RQ_ST[r.status][0]}`, rqSum(r), `data-rq="${esc(r._id)}"`));
     reqs().filter(r => r.no === me.no && r.status === 'pending').forEach(r => add('info', 'edit', `${rqTitle(r)}審核中`, rqSum(r), `data-rq="${esc(r._id)}"`));
+    apprItems(false).forEach(i => add('warning', 'form', `待處理：${i.title}・${staffName(i.no)}`, i.sum, `data-${i.type}="${esc(i.id)}"`));
   }
   unread().slice(0, 3).forEach(n => add('info', 'notice', '未讀公告：' + n.title, fmtDT(n.at), `data-nt="${esc(n._id)}"`));
   return out;
@@ -1037,7 +1046,7 @@ function pgHome() {
     kpis = k3('今日班別', lv ? '請假' : x ? esc(x.n) : code === 'O' ? '休假' : '未排班', lv ? esc(lv.leave.kind) : x ? `<span class="num">${x.s}–${x.e}</span>` : '看排班表', '') + k3('打卡狀態', last ? (last.kind === 'in' ? '上班中' : '已下班') : '尚未打卡', last ? `<span class="num">${hhmm(last.ts)}</span> ${last.kind === 'in' ? '上班' : '下班'}打卡` : '請在店內開台系統打卡', last && last.kind === 'in' ? 'success' : '') + k3('我的待辦', String(tasks.length).padStart(2, '0'), '缺卡・申請進度・公告', tasks.some(x2 => x2.lv === 'danger') ? 'danger' : '');
   }
   const tl = (ic, lb, sub, attr, ext) => tile(ic, lb, sub, attr, ext);
-  return `<div class="ph"><div><h1>${greet}，${esc(me.name)}</h1><p>${new Date().toLocaleDateString('zh-TW', { month: 'long', day: 'numeric', weekday: 'long' })}・${isOwner() ? '店長' : '員工'} <span class="num">${esc(me.no)}</span>${S.viaSso ? '・<span style="color:var(--success)">已沿用其他頁面的登入</span>' : ''}</p></div><div class="act">${isOwner() ? `<button class="btn" data-a="nt-new">${ico('notice', 18)}發布公告</button>` : ''}<button class="btn grad" data-a="ho-new">${ico('cash', 18)}交班點收</button></div></div>
+  return `<div class="ph"><div><h1>${greet}，${esc(me.name)}</h1><p>${new Date().toLocaleDateString('zh-TW', { month: 'long', day: 'numeric', weekday: 'long' })}・${ROLE_LB[me.role] || '員工'} <span class="num">${esc(me.no)}</span>${S.viaSso ? '・<span style="color:var(--success)">已沿用其他頁面的登入</span>' : ''}</p></div><div class="act">${isOwner() ? `<button class="btn" data-a="nt-new">${ico('notice', 18)}發布公告</button>` : ''}<button class="btn grad" data-a="ho-new">${ico('cash', 18)}交班點收</button></div></div>
   <div class="kpi-row">${kpis}</div>
   <div class="grid2"><div class="card"><h3 class="sec">今日待辦 <span class="num" style="color:var(--text-muted);font-weight:500">${tasks.length}</span>${isOwner() ? '<button class="btn sm" data-go="approvals" style="margin-left:auto">簽核中心</button>' : '<button class="btn sm" data-go="requests" style="margin-left:auto">我的申請</button>'}</h3>
       ${tasks.slice(0, 8).map(k => `<div class="task t-${k.lv}" ${k.attr} role="button" tabindex="0"><span class="ti">${ico(k.ic, 18)}</span><span class="tt"><b>${esc(k.title)}</b><small class="num">${esc(k.sub)}</small></span><span class="chev">›</span></div>`).join('') || '<div class="empty"><b>今天沒有待辦</b>辛苦了！有新的申請、異常或公告會出現在這裡</div>'}
@@ -1054,26 +1063,67 @@ function pgHome() {
   </div>`;
 }
 
+// ======================= v3.2：權限分級與操作紀錄（第四份 SQL） =======================
+const PERM = [
+  ['開台、點餐、結帳、店內打卡', '✓', '✓', '✓'],
+  ['請假、補卡、加班：送出、撤回自己的', '✓', '✓', '✓'],
+  ['請假、補卡、加班：核准或退回', '—', '—', '✓'],
+  ['表單：報修、顧客意見的處理與結案', '—', '✓', '✓'],
+  ['表單：報廢、收銀短溢的核准', '—', '—', '✓'],
+  ['交班點收（應收由伺服器計算）', '自己，看不到金額', '自己，看不到金額', '全部，含金額'],
+  ['公告：發布、編輯、封存', '只能標已讀', '只能標已讀', '✓'],
+  ['排班、班別時間、備用金、表單樣板', '只能看班表', '只能看班表', '✓'],
+  ['菜單與價格', '—', '✓', '✓'],
+  ['補登打卡；刪除打卡、收款、訂單、會員', '—', '—', '✓'],
+  ['營運報表、會員、員工檔案、操作紀錄', '—', '—', '✓']
+];
+async function loadAudit() { if (!S.v4 || !isOwner()) return; try { S.audit = await rpc('erp_audit', { p_token: S.token, p_limit: 300 }) || []; } catch (e) { S.audit = []; toast(e.message, 'err'); } if (S.page === 'perm') render(); }
+const stl = (v) => (RQ_ST[v] || FE_ST[v] || [v || '—'])[0];
+const auditWhat = (a) => { if (a.col === 'punches') return String(a.id).startsWith('fx') ? '補登打卡' : '打卡'; if (a.col === 'pays') return '收款'; return { rq_: '請假／補卡／加班', fe_: '表單', ho_: '交班點收', nt_: '公告', sh_: '班表', fm_: '表單樣板' }[String(a.id).slice(0, 3)] || ({ menu: '菜單', menu_log: '菜單紀錄', ho_cfg: '備用金', printers: '印表機設定' }[a.id] || '設定・' + a.id); };
+const auditSum = (a) => {
+  const o = a.old || {}, n = a.new || {};
+  if (a.action === 'insert') { if (a.col === 'punches') return staffName(n.staff) + ' ' + (n.kind === 'in' ? '上班' : '下班') + '・' + fmtDT(n.ts) + (n.fix ? '（補登）' : ''); if (a.col === 'pays') return money(n.amount) + '・' + (n.method || ''); return n.title || n.fname || (n.type && n[n.type] ? rqTitle(n) : '') || n.name || (n.counts ? '點收 ' + money(n.actual) : '新增'); }
+  if (a.action === 'delete') return '刪除：' + (o.title || o.fname || o.name || (a.col === 'punches' ? staffName(o.staff) + ' ' + fmtDT(o.ts) : a.id));
+  if (o.status !== n.status && n.status) return stl(o.status) + ' → ' + stl(n.status);
+  if (a.col === 'config' && String(a.id).startsWith('nt_') && JSON.stringify(o.reads) !== JSON.stringify(n.reads)) return '標為已讀';
+  return '內容修改';
+};
+function pgPerm() {
+  const f = S.af || 'all', list = (S.audit || []).filter(a => f === 'all' || (f === 'hr' ? a.col === 'config' && ['rq_', 'fe_', 'ho_'].includes(String(a.id).slice(0, 3)) : f === 'del' ? a.action === 'delete' : a.col === f));
+  return `<div class="ph"><div><h1>權限與紀錄</h1><p>三級身分由伺服器把關，不只是畫面隱藏；打卡、收款、人事單據的每一次新增、修改、刪除都留下紀錄，不能修改也不能刪除。</p></div><div class="act">${S.v4 ? '<button class="btn" data-a="audit-reload">重新整理紀錄</button>' : ''}</div></div>
+  ${S.v4 ? '<div class="lawbox ok">✓ 伺服器已啟用權限分級與操作紀錄（第四份 SQL）</div>' : '<div class="lawbox block"><b>第四份 SQL 還沒執行</b>目前權限只在畫面上限制。到 Supabase 的 SQL Editor 執行第四份 SQL 後，權限才會由伺服器把關，操作紀錄也會開始記錄。</div>'}
+  <div class="grid2"><div class="card"><h3 class="sec">權限對照</h3><div class="tbl-wrap" style="max-height:none"><table><thead><tr><th>功能</th><th>員工</th><th>值班幹部</th><th>店長</th></tr></thead><tbody>
+    ${PERM.map(r => `<tr style="cursor:default"><td style="white-space:normal">${esc(r[0])}</td>${r.slice(1).map(v => `<td style="white-space:normal;color:${v === '✓' ? 'var(--success)' : v === '—' ? 'var(--text-muted)' : 'var(--text-secondary)'}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><h3 class="sec">人員身分</h3><div class="tbl-wrap" style="max-height:none"><table class="appr"><thead><tr><th>姓名</th><th>編號</th><th>身分</th><th>正兼職</th><th>狀態</th></tr></thead><tbody>
+    ${S.staff.map(s => `<tr data-staff="${esc(s.no)}"><td><b>${esc(s.name)}</b></td><td class="num">${esc(s.no)}</td><td><span class="pill ${s.role === 'owner' ? 'p-danger' : s.role === 'lead' ? 'p-warning' : 'p-info'}">${ROLE_LB[s.role] || '員工'}</span></td><td>${EMP[s.employment] || '—'}</td><td><span class="pill ${(STATUS[s.status] || STATUS.active)[1]}">${(STATUS[s.status] || STATUS.active)[0]}</span></td></tr>`).join('')}</tbody></table></div>
+    <p style="margin:12px 0 0;color:var(--text-muted);font-size:12px">${S.v4 ? '點選員工可以調整身分；調整後對方要重新登入才會套用新權限。' : '執行第四份 SQL 後才能設定「值班幹部」。'}</p></div></div>
+  <h3 class="sec" style="margin-top:24px">操作紀錄${S.audit ? ` <span class="num" style="color:var(--text-muted);font-weight:500">最近 ${S.audit.length} 筆</span>` : ''}</h3>
+  ${S.v4 ? `<div class="filters"><div class="chips">${[['all', '全部'], ['hr', '人事單據'], ['punches', '打卡'], ['pays', '收款'], ['del', '刪除']].map(([v, l]) => `<button class="chip ${f === v ? 'on' : ''}" data-af="${v}">${l}</button>`).join('')}</div></div>
+  <div class="tbl-wrap"><table><thead><tr><th>時間</th><th>操作人</th><th>動作</th><th>資料</th><th>內容</th><th class="r">版本</th></tr></thead><tbody>
+    ${list.map(a => `<tr style="cursor:default"><td class="num">${fmtDT(new Date(a.at).getTime())}</td><td>${a.staff ? esc(staffName(a.staff)) : a.client === 'member_app' ? '會員 App' : '開台系統'}</td><td><span class="pill ${a.action === 'delete' ? 'p-danger' : a.action === 'insert' ? 'p-success' : 'p-info'}">${{ insert: '新增', update: '修改', delete: '刪除' }[a.action] || esc(a.action)}</span></td><td>${esc(auditWhat(a))}</td><td class="num" style="white-space:normal;min-width:220px">${esc(auditSum(a))}</td><td class="r num">${a.from == null ? '' : a.from}${a.from != null && a.to != null ? '→' : ''}${a.to == null ? '' : a.to}</td></tr>`).join('') || '<tr><td colspan="6"><div class="empty"><b>' + (S.audit ? '還沒有紀錄' : '讀取中⋯') + '</b>第四份 SQL 執行之後的操作才會記錄</div></td></tr>'}
+  </tbody></table></div><div class="tfoot-bar"><span>紀錄存在伺服器的獨立資料表，連店長也不能修改或刪除</span><span>勞基法要求出勤紀錄保存 5 年，系統不會自動清除</span></div>` : ''}`;
+}
+
 function viewLogin() {
   return `<div class="login card"><div class="logo" style="margin:0 auto 12px;width:56px;height:56px">LOGO</div><h1 style="font-size:24px;margin:0">慢著 MANZHE 員工入口</h1><p style="color:var(--text-secondary);margin:4px 0 16px">一次登入：工作台・開台系統・簽核・排班・表單全部通用</p>
-  <div class="opts">${S.publicStaff.map(x => `<button class="opt ${S.pick === x.no ? 'on' : ''}" data-a="pick" data-v="${esc(x.no)}">${esc(x.name)}<div class="num" style="font-size:11px;color:var(--text-muted)">${x.role === 'owner' ? '店長' : esc(x.no)}</div></button>`).join('') || (sb ? '<div class="skel" style="width:120px;height:44px"></div>' : '尚未設定伺服器')}</div>
+  <div class="opts">${S.publicStaff.map(x => `<button class="opt ${S.pick === x.no ? 'on' : ''}" data-a="pick" data-v="${esc(x.no)}">${esc(x.name)}<div class="num" style="font-size:11px;color:var(--text-muted)">${x.role === 'owner' || x.role === 'lead' ? ROLE_LB[x.role] : esc(x.no)}</div></button>`).join('') || (sb ? '<div class="skel" style="width:120px;height:44px"></div>' : '尚未設定伺服器')}</div>
   <div class="dots">${'•'.repeat(S.pin.length) || '&nbsp;'}</div>
   <div class="keys">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'].map(k => `<button data-a="key" data-v="${k}" aria-label="${k}">${k}</button>`).join('')}</div>
   <button class="btn grad lg" style="width:100%;justify-content:center" data-a="login" ${S.busy ? 'disabled' : ''}>${S.busy ? '登入中…' : '登入'}</button></div>`;
 }
 function render() {
   if (!S.token) { $('root').innerHTML = viewLogin(); return; }
-  if (OWNER_PAGES.includes(S.page) && !isOwner()) S.page = 'home';
+  if ((OWNER_PAGES.includes(S.page) && !isOwner()) || (S.page === 'approvals' && !isLead())) S.page = 'home';
   const [g, t] = TITLE[S.page] || TITLE.home, bd = S.loaded ? badges() : {};
-  const body = !S.loaded ? `<div class="card">${[...Array(6)].map(() => '<div class="skel" style="margin:14px 0"></div>').join('')}</div>` : ({ home: pgHome, handover: pgHandover, notices: pgNotices, requests: pgRequests, forms: pgForms, schedule: pgSchedule, attendance: pgAttendance, approvals: pgApprovals, dash: pgDash, staff: pgStaff, members: pgMembers, punches: pgPunches, items: pgItems, report: pgReport }[S.page] || pgHome)();
+  const body = !S.loaded ? `<div class="card">${[...Array(6)].map(() => '<div class="skel" style="margin:14px 0"></div>').join('')}</div>` : ({ home: pgHome, perm: pgPerm, handover: pgHandover, notices: pgNotices, requests: pgRequests, forms: pgForms, schedule: pgSchedule, attendance: pgAttendance, approvals: pgApprovals, dash: pgDash, staff: pgStaff, members: pgMembers, punches: pgPunches, items: pgItems, report: pgReport }[S.page] || pgHome)();
   const fa = document.activeElement, focus = fa && fa.id, pos = focus === 'fq' ? fa.selectionStart : null, scroll = document.querySelector('main') ? document.querySelector('main').scrollTop : 0;
   $('root').innerHTML = `<div class="app"><nav class="side" aria-label="主選單"><div class="logo-slot"><span class="logo">LOGO</span><div><b>慢著 MANZHE</b><small>員工入口・ERP</small></div></div><div class="nav">
-    ${NAV.filter(n => !n[2] || isOwner()).map(([grp, items]) => `<div class="grp">${grp}</div>` + items.map(([k, ic, lb, ph, bk]) => ph ? `<button class="item" disabled title="${lb}（${ph} 階段）"><span class="ic">${ico(ic)}</span><span class="lb">${lb}</span><span class="soon">${ph}</span></button>` : `<button class="item ${S.page === k ? 'on' : ''}" data-go="${k}" title="${lb}"><span class="ic">${ico(ic)}</span><span class="lb">${lb}</span>${bk && bd[bk] ? `<span class="badge" aria-label="${bd[bk]} 筆">${bd[bk]}</span>` : ''}</button>`).join('')).join('')}
+    ${NAV.filter(n => !n[2] || (n[2] === 'lead' ? isLead() : isOwner())).map(([grp, items]) => `<div class="grp">${grp}</div>` + items.map(([k, ic, lb, ph, bk]) => ph ? `<button class="item" disabled title="${lb}（${ph} 階段）"><span class="ic">${ico(ic)}</span><span class="lb">${lb}</span><span class="soon">${ph}</span></button>` : `<button class="item ${S.page === k ? 'on' : ''}" data-go="${k}" title="${lb}"><span class="ic">${ico(ic)}</span><span class="lb">${lb}</span>${bk && bd[bk] ? `<span class="badge" aria-label="${bd[bk]} 筆">${bd[bk]}</span>` : ''}</button>`).join('')).join('')}
   </div></nav>
   <header class="top"><button class="btn sm menu-btn" data-a="menu" aria-label="開啟選單">${ico('menu', 18)}</button><div class="crumb">首頁 / ${g} / <b>${t}</b></div><div class="search-wrap"><label class="search"><span>⌕</span><input id="gq" placeholder="搜尋功能、表單、員工${isOwner() ? '、會員' : ''}⋯" aria-label="全域搜尋" autocomplete="off"><kbd>Ctrl K</kbd></label><div class="pal" id="pal" role="listbox"></div></div>
-    <div class="user"><button class="btn sm" data-a="apps" title="切換到開台系統">⊞ 系統</button><span class="avatar">${esc((S.me.name || '?').slice(0, 1))}</span><span class="uname">${esc(S.me.name)}<small class="num" style="display:block;color:var(--text-muted);font-size:11px;line-height:1">${esc(S.me.no)}・${isOwner() ? '店長' : '員工'}</small></span><button class="btn sm" data-a="refresh" title="重新讀取" aria-label="重新讀取">↻</button><button class="btn sm" data-a="logout">登出</button></div></header>
+    <div class="user"><button class="btn sm" data-a="apps" title="切換到開台系統">⊞ 系統</button><span class="avatar">${esc((S.me.name || '?').slice(0, 1))}</span><span class="uname">${esc(S.me.name)}<small class="num" style="display:block;color:var(--text-muted);font-size:11px;line-height:1">${esc(S.me.no)}・${ROLE_LB[S.me.role] || '員工'}</small></span><button class="btn sm" data-a="refresh" title="重新讀取" aria-label="重新讀取">↻</button><button class="btn sm" data-a="logout">登出</button></div></header>
   <main><div class="wrap">${body}</div></main>
-  <nav class="bnav" aria-label="常用功能">${[['home', 'home', '首頁'], ['schedule', 'calendar', '排班'], isOwner() ? ['approvals', 'approve', '簽核', 'appr'] : ['requests', 'edit', '申請', 'myrq'], ['handover', 'cash', '交班', 'ho']].map(([k, ic, lb, bk]) => `<button class="${S.page === k ? 'on' : ''}" data-go="${k}">${ico(ic, 22)}${lb}${bk && bd[bk] ? `<span class="badge">${bd[bk]}</span>` : ''}</button>`).join('')}<button data-a="menu">${ico('menu', 22)}更多</button></nav></div>`;
+  <nav class="bnav" aria-label="常用功能">${[['home', 'home', '首頁'], ['schedule', 'calendar', '排班'], isLead() ? ['approvals', 'approve', '簽核', 'appr'] : ['requests', 'edit', '申請', 'myrq'], ['handover', 'cash', '交班', 'ho']].map(([k, ic, lb, bk]) => `<button class="${S.page === k ? 'on' : ''}" data-go="${k}">${ico(ic, 22)}${lb}${bk && bd[bk] ? `<span class="badge">${bd[bk]}</span>` : ''}</button>`).join('')}<button data-a="menu">${ico('menu', 22)}更多</button></nav></div>`;
   document.querySelector('main').scrollTop = scroll;
   if (focus === 'fq' && $('fq')) { $('fq').focus(); $('fq').setSelectionRange(pos, pos); }
   if (S.drawer) openDrawer(S.drawer);
@@ -1083,7 +1133,7 @@ function openDrawer(d) { setTimeout(() => markSel(d.id), 0); const fn = { staff:
 function closeDrawer() { S.drawer = null; $('drawer').classList.remove('on'); $('scrim').classList.remove('on'); markSel(null); }
 function openModal(html, wide, noFocus) { $('modalIn').innerHTML = html; $('modalIn').classList.toggle('wide', !!wide); $('modal').classList.add('on'); const f = $('modalIn').querySelector('input:not([disabled]),select,textarea'); if (f && !noFocus) f.focus(); }
 function closeModal() { $('modal').classList.remove('on'); S.fd = null; }
-const go = (p) => { S.page = p; S.f = { q: '', st: 'all', days: 1 }; S.fv = 'fill'; S.ff = ''; closeDrawer(); const sd = document.querySelector('.side'); if (sd && sd.classList.contains('open')) { sd.classList.remove('open'); $('scrim').classList.remove('on'); } render(); };
+const go = (p) => { if (p === 'perm') loadAudit(); S.page = p; S.f = { q: '', st: 'all', days: 1 }; S.fv = 'fill'; S.ff = ''; closeDrawer(); const sd = document.querySelector('.side'); if (sd && sd.classList.contains('open')) { sd.classList.remove('open'); $('scrim').classList.remove('on'); } render(); };
 
 document.addEventListener('input', (e) => { if (/^dn\d+$/.test(e.target.id) && $('hoTot')) $('hoTot').textContent = money(hoCount().tot); if (e.target.id === 'fq') { S.f.q = e.target.value; render(); } if (e.target.id === 'gq') { S.pq = e.target.value; S.pi = 0; renderPal(); } });
 document.addEventListener('change', (e) => {
@@ -1121,6 +1171,7 @@ document.addEventListener('click', async (e) => {
   const dy = e.target.closest('[data-days]'); if (dy) { S.f.days = +dy.dataset.days; render(); return; }
   const rs = e.target.closest('[data-rst]'); if (rs) { S.rf.st = rs.dataset.rst; render(); return; }
   const nf = e.target.closest('[data-nf]'); if (nf) { S.nf = nf.dataset.nf; render(); return; }
+  const af = e.target.closest('[data-af]'); if (af) { S.af = af.dataset.af; render(); return; }
   const ap = e.target.closest('[data-ap]'); if (ap) { S.ap = ap.dataset.ap; render(); return; }
   const fv = e.target.closest('[data-fv]'); if (fv) { S.fv = fv.dataset.fv; S.f.st = 'all'; render(); return; }
   const att = e.target.closest('[data-att]'); if (att) { S.att.r = att.dataset.att; render(); return; }
@@ -1141,10 +1192,11 @@ document.addEventListener('click', async (e) => {
         if (!S.pick || S.pin.length < 4) return toast('請選擇店長並輸入 PIN', 'err');
         S.busy = true; const pin = S.pin; S.pin = ''; render();
         try { const r = await rpc('staff_login', { p_no: S.pick, p_pin: pin, p_client: 'erp' });
-          S.token = r.token || 'compat'; S.me = { no: r.no, name: r.name, role: r.role === 'owner' ? 'owner' : 'staff' }; S.viaSso = false; S.page = 'home'; keepSession(); SSO.write(S.token, S.me); render(); await loadAll(); }
+          S.token = r.token || 'compat'; S.me = { no: r.no, name: r.name, role: roleOf(r.role) }; S.viaSso = false; S.page = 'home'; keepSession(); SSO.write(S.token, S.me); render(); await loadAll(); }
         finally { S.busy = false; render(); } break; }
       case 'logout': logout(); toast('已登出（開台系統也一併登出）', 'ok'); break;
       case 'apps': appsModal(); break;
+      case 'audit-reload': a.disabled = true; await loadAudit(); toast('已更新', 'ok'); break;
       // ---- 交班盲點收 ----
       case 'ho-new': hoModal(); break;
       case 'ho-why': hoReasonModal(d.id); break;
@@ -1153,13 +1205,16 @@ document.addEventListener('click', async (e) => {
       case 'ho-save': {
         const { counts, tot, bad } = hoCount(); if (bad) return toast('數量只能填整數', 'err'); if (!tot) return toast('請輸入點收到的現金數量', 'err');
         if (!armed(a)) return; a.disabled = true;
+        if (S.v4) { const r = await rpc('ho_submit', { p_token: S.token, p_counts: counts }); await loadAll(); if (r.ok) { closeModal(); toast('點收無誤，交班完成', 'ok'); } else hoReasonModal(r.id); render(); break; }
         const at = Date.now(), from = +d.from, fl = hoFloat(), pays = isOwner() ? S.docs.pays : await fetchCol('pays');
         const cash = pays.filter(x => x.method === '現金' && +x.ts > from && +x.ts <= at).reduce((t, x) => t + (+x.amount || 0), 0), expected = fl + cash, diff = tot - expected;
         const id = await addCfg('ho_', { no: S.me.no, at, from, float: fl, counts, actual: tot, expected, diff, status: diff === 0 ? 'ok' : 'need' });
         if (diff === 0) { closeModal(); toast('點收無誤，交班完成', 'ok'); } else hoReasonModal(id);
         render(); break; }
       case 'ho-reason': {
-        const why = $('hoWhy').value.trim(); if (!why) return toast('請寫下可能的原因', 'err'); const h = cfg1(d.id); if (!h) return toast('找不到這筆交班紀錄', 'err'); if (h.status !== 'need') { closeModal(); return toast('這筆已經送出過了', 'ok'); }
+        const why = $('hoWhy').value.trim(); if (!why) return toast('請寫下可能的原因', 'err');
+        if (S.v4) { a.disabled = true; const h4 = cfg1(d.id), x4 = h4 ? shifts()[schedCode(h4.no, ymd(new Date(h4.at)))] : null; await rpc('ho_reason', { p_token: S.token, p_id: d.id, p_reason: why, p_shift: x4 ? x4.n : null }); await loadAll(); closeModal(); toast('已送店長確認', 'ok'); render(); break; }
+        const h = cfg1(d.id); if (!h) return toast('找不到這筆交班紀錄', 'err'); if (h.status !== 'need') { closeModal(); return toast('這筆已經送出過了', 'ok'); }
         a.disabled = true; const now2 = Date.now(), hd = ymd(new Date(h.at)), x = shifts()[schedCode(h.no, hd)], f = forms().find(z => z._id === 'fm_cash');
         const feId = await addCfg('fe_', { form: 'fm_cash', fname: f.name, flow: 'approve', fields: f.fields.map(z => ({ k: z.k, label: z.label, type: z.type })), no: h.no, at: now2, values: { date: hd, shift: x ? x.n : '交班', expect: h.expected, actual: h.actual, memo: why }, status: 'pending', ho: d.id, log: [{ at: now2, by: S.me.no, act: 'submit', text: '交班點收自動開單' }] });
         await updCfg(d.id, z => { if (z.status !== 'need') throw new Error('這筆已經送出過了'); z.status = 'pending'; z.fe = feId; z.reason = why; return z; });
@@ -1268,13 +1323,13 @@ document.addEventListener('click', async (e) => {
       case 'reveal': S.reveal[d.id] = true; render(); break;
       case 'save-staff': {
         const s = S.staff.find(x => x.no === d.no), args = { p_token: S.token, p_no: d.no, p_reason: $('dReason').value.trim() || null };
-        if ($('dStatus').value !== s.status) args.p_status = $('dStatus').value; if ($('dEmp').value !== s.employment) args.p_employment = $('dEmp').value;
-        if (!args.p_status && !args.p_employment) return toast('沒有變更');
+        if ($('dStatus').value !== s.status) args.p_status = $('dStatus').value; if ($('dEmp').value !== s.employment) args.p_employment = $('dEmp').value; if ($('dRole') && $('dRole').value !== s.role) args.p_role = $('dRole').value;
+        if (!args.p_status && !args.p_employment && !args.p_role) return toast('沒有變更');
         if ((args.p_status === 'left' || args.p_status === 'unfit') && !args.p_reason) return toast('離職或不適任請填寫原因', 'err');
         a.disabled = true; await rpc('erp_staff_update', args); $('dReason').value = ''; toast('已儲存異動', 'ok'); await loadAll(); render(); break; }
       case 'pin': openModal(`<h2 style="margin:0 0 6px;font-size:20px">重設 PIN</h2><p style="color:var(--text-secondary);margin:0 0 16px">${esc(staffName(d.no))}（${esc(d.no)}）的舊 PIN 會失效，已登入的裝置會被登出。</p><div class="field"><label for="mPin">新 PIN（4～8 位數字）</label><input class="inp" id="mPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="mclose">取消</button><button class="btn pri" data-save data-a="pin-save" data-no="${esc(d.no)}">儲存 <kbd>Alt S</kbd></button></div>`); break;
       case 'pin-save': { const p = $('mPin').value.trim(); if (!/^\d{4,8}$/.test(p)) return toast('PIN 要 4～8 位數字', 'err'); a.disabled = true; await rpc('erp_staff_update', { p_token: S.token, p_no: d.no, p_pin: p }); closeModal(); toast('PIN 已更新', 'ok'); await loadAll(); render(); break; }
-      case 'new-staff': openModal(`<h2 style="margin:0 0 6px;font-size:20px">新增員工</h2><p style="color:var(--text-secondary);margin:0 0 16px">員工編號由伺服器依規則自動產生</p><div class="field"><label for="nName">姓名</label><input class="inp" id="nName" maxlength="20"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label for="nEmp">正兼職</label><select class="inp" id="nEmp"><option value="part">兼職</option><option value="full">正職</option></select></div><div class="field"><label for="nRole">身分</label><select class="inp" id="nRole"><option value="staff">員工</option><option value="owner">店長</option></select></div></div><div class="field"><label for="nPin">PIN（4～8 位數字）</label><input class="inp" id="nPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="mclose">取消</button><button class="btn grad" data-save data-a="add-staff">建立員工</button></div>`); break;
+      case 'new-staff': openModal(`<h2 style="margin:0 0 6px;font-size:20px">新增員工</h2><p style="color:var(--text-secondary);margin:0 0 16px">員工編號由伺服器依規則自動產生</p><div class="field"><label for="nName">姓名</label><input class="inp" id="nName" maxlength="20"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label for="nEmp">正兼職</label><select class="inp" id="nEmp"><option value="part">兼職</option><option value="full">正職</option></select></div><div class="field"><label for="nRole">身分</label><select class="inp" id="nRole"><option value="staff">員工</option>${S.v4 ? '<option value="lead">值班幹部</option>' : ''}<option value="owner">店長</option></select></div></div><div class="field"><label for="nPin">PIN（4～8 位數字）</label><input class="inp" id="nPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="mclose">取消</button><button class="btn grad" data-save data-a="add-staff">建立員工</button></div>`); break;
       case 'add-staff': { const n = $('nName').value.trim(), p = $('nPin').value.trim(); if (!n) return toast('請填姓名', 'err'); if (!/^\d{4,8}$/.test(p)) return toast('PIN 要 4～8 位數字', 'err'); a.disabled = true; const r = await rpc('erp_staff_add', { p_token: S.token, p_name: n, p_employment: $('nEmp').value, p_pin: p, p_role: $('nRole').value }); closeModal(); toast('已建立 ' + n + '，編號 ' + r.no, 'ok'); await loadAll(); render(); break; }
       case 'new-member': openModal(`<h2 style="margin:0 0 6px;font-size:20px">代客註冊會員</h2><p style="color:var(--text-secondary);margin:0 0 16px">會員號由伺服器發號，兩台同時註冊也不會重號</p><div class="field"><label for="rName">姓名</label><input class="inp" id="rName" maxlength="20"></div><div class="field"><label for="rPhone">手機（選填）</label><input class="inp" id="rPhone" inputmode="tel" maxlength="15"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="mclose">取消</button><button class="btn grad" data-save data-a="add-member">註冊</button></div>`); break;
       case 'add-member': { const n = $('rName').value.trim(), p = $('rPhone').value.trim(); if (!n) return toast('請填姓名', 'err'); a.disabled = true; const r = await rpc('member_register', { p_name: n, p_phone: p || null, p_client: 'erp', p_token: S.token }); closeModal(); toast('已註冊，會員號 ' + r.short, 'ok'); await loadAll(); render(); break; }
@@ -1297,7 +1352,7 @@ document.addEventListener('click', async (e) => {
 window.addEventListener('storage', async (e) => {
   if (e.key !== 'mz-sso') return; let old = null; try { old = JSON.parse(e.oldValue || 'null'); } catch (x) {}
   if (!e.newValue && S.me && old && old.me && old.me.no === S.me.no) { logout(true); toast('已在其他視窗登出'); }
-  else if (e.newValue && !S.token) { const o = SSO.read(); if (o) { S.token = o.token; S.me = { no: o.me.no, name: o.me.name, role: o.me.role === 'owner' ? 'owner' : 'staff' }; S.viaSso = true; keepSession(); render(); await loadAll(); render(); } }
+  else if (e.newValue && !S.token) { const o = SSO.read(); if (o) { S.token = o.token; S.me = { no: o.me.no, name: o.me.name, role: roleOf(o.me.role) }; S.viaSso = true; keepSession(); render(); await loadAll(); render(); } }
 });
 (async () => { render(); if (!sb) return; await loadPublic(); render(); if (S.token && await checkToken()) { await loadAll(); render(); } setInterval(async () => { if (S.token && !document.hidden && !$('modal').classList.contains('on')) { await loadAll(); const ae = document.activeElement; if (ae && (ae.id === 'fq' || ae.id === 'gq' || ae.closest('#drawer'))) return; render(); } }, 15000); })();
 }

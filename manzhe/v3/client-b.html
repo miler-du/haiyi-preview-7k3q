@@ -281,7 +281,7 @@ const MZ = (() => {
 })();
 
 // ---- 雲端後端：Supabase hub_docs（取代 Claude 內建資料庫，介面程式不變）----
-const ERRMAP = { SEAT_UNAVAILABLE: '這個座位剛被另一台開台了', VERSION_CONFLICT: '另一台裝置剛改過這筆資料，已重新讀取，請再操作一次', ALREADY_EXISTS: '這筆資料已存在（例如卡號重複）', FORBIDDEN: '這台裝置沒有這個權限', INVALID_DATA: '資料格式不正確', INVALID_ID: '編號格式不正確', INVALID_COLLECTION: '資料類別不正確', INVALID_CLIENT_ID: '裝置代號不被接受', NETWORK: '連不到伺服器，請檢查網路', BAD_PIN: 'PIN 不正確', LOCKED: 'PIN 錯太多次，請 5 分鐘後再試', LOGIN_REQUIRED: '登入已過期，請重新登入', OWNER_ONLY: '只有店長可以操作', INVALID_NAME: '姓名必填，最多 20 字', INVALID_PHONE: '電話格式不正確' };
+const ERRMAP = { SEAT_UNAVAILABLE: '這個座位剛被另一台開台了', VERSION_CONFLICT: '另一台裝置剛改過這筆資料，已重新讀取，請再操作一次', ALREADY_EXISTS: '這筆資料已存在（例如卡號重複）', FORBIDDEN: '這台裝置沒有這個權限', INVALID_DATA: '資料格式不正確', INVALID_ID: '編號格式不正確', INVALID_COLLECTION: '資料類別不正確', INVALID_CLIENT_ID: '裝置代號不被接受', NETWORK: '連不到伺服器，請檢查網路', BAD_PIN: 'PIN 不正確', LOCKED: 'PIN 錯太多次，請 5 分鐘後再試', LOGIN_REQUIRED: '登入已過期，請重新登入', OWNER_ONLY: '只有店長可以操作', PUNCH_TIME: '這台裝置的時間不準（差超過 15 分鐘），請校正時間後再打卡', USE_HO_SUBMIT: '交班請到員工入口的「交班點收」', INVALID_NAME: '姓名必填，最多 20 字', INVALID_PHONE: '電話格式不正確' };
 function backendCfg() {
   const base = window.MANZHE_CFG || {};
   let o = {}; try { o = JSON.parse(localStorage.getItem('manzhe.backend.' + (base.client || 'x')) || '{}'); } catch (e) {}
