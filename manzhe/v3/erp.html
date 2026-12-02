@@ -196,6 +196,74 @@ table.appr th{font-size:12px;font-weight:600}table.appr td{height:56px}table.app
 .interactive,.btn,.item,.task,.tile,.chip{transition:background-color 150ms ease,border-color 150ms ease,color 150ms ease}
 @media (prefers-reduced-motion:reduce){.btn,.item,.task,.tile,.chip{transition:none}}
 @media (max-width:767px){.user{margin-left:auto}.user .btn[data-a="apps"]{padding:0 8px}.app{grid-template-columns:minmax(0,1fr)}.side{position:fixed;left:0;top:0;bottom:0;width:260px;z-index:310;transform:translateX(-100%);transition:transform 180ms ease}.side.open{transform:none}.side.open .grp,.side.open .item .lb,.side.open .item .soon,.side.open .logo-slot div{display:block}.side.open .item{justify-content:flex-start}.btn.menu-btn{display:inline-flex}.search-wrap{display:none}.user .uname{display:none}}
+/* v3.3 餐飲作業（ChatGPT Kitchen Operation Module V1.0）：大按鍵、效期顏色、40×30mm 黑白標籤 */
+:root{--exp-x:#FF5D6C;--exp-x-fg:#FF8995;--exp-x-bg:#401E29;--exp-h:#FF8A3D;--exp-h-bg:#3D2414;--exp-w:#F5B942;--exp-w-bg:#352B18;--exp-ok:#35D39A;--exp-ok-bg:#10332A}
+.k-x{background:var(--exp-x-bg);color:var(--exp-x-fg)}.k-h{background:var(--exp-h-bg);color:var(--exp-h)}.k-w{background:var(--exp-w-bg);color:var(--exp-w)}.k-ok{background:var(--exp-ok-bg);color:var(--exp-ok)}
+.kit .btn{height:44px;padding:0 16px;font-size:15px}.kit .btn.sm{height:36px;padding:0 12px;font-size:14px}.kit .chip{height:40px;padding:0 16px;font-size:14px}
+.kscan{display:block;position:relative}.kscan .ui-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none}.kscan .inp{height:56px;padding-left:48px;font-size:17px}
+.krecv{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+.kfis{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.kfi{min-height:88px;padding:12px 14px;border-radius:var(--radius-card);border:1px solid var(--border-default);background:var(--bg-surface);color:var(--text-primary);text-align:left;display:flex;flex-direction:column;gap:2px}
+.kfi:hover{border-color:var(--border-strong);background:var(--bg-hover)}.kfi.on{border-color:var(--brand-primary);background:var(--bg-selected);box-shadow:inset 0 0 0 1px var(--brand-primary)}
+.kfi b{font-size:16px;font-weight:600;line-height:1.35;margin-bottom:2px}.kfi small{color:var(--text-muted);font-size:12px;line-height:1.45}.kfi small.warn{color:var(--warning)}
+.kpanel{position:sticky;top:0;display:grid;gap:12px;padding:18px}
+.kp-h{display:flex;align-items:flex-start;gap:8px}.kp-h h2{margin:0;font-size:22px;line-height:1.3}.kp-h small{color:var(--text-secondary);font-size:13px}.kp-h .btn{margin-left:auto;flex:none}
+.kseg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--border-strong);border-radius:var(--radius-button);overflow:hidden}
+.kseg button{min-height:44px;padding:4px 8px;border:0;background:var(--bg-surface-2);color:var(--text-secondary);font-size:15px}.kseg button+button{border-left:1px solid var(--border-strong)}
+.kseg button.on{background:var(--primary-soft);color:var(--brand-primary);font-weight:600;box-shadow:inset 0 -3px 0 var(--brand-primary)}
+.kqty{display:flex;align-items:baseline;justify-content:flex-end;gap:10px;padding:4px 16px;min-height:64px;border:1px solid var(--border-strong);border-radius:var(--radius-input);background:var(--bg-surface-2)}
+.kqty b{font:700 42px/1.25 var(--font-number)}.kqty span{font-size:18px;color:var(--text-secondary)}.kqty small{margin-right:auto;color:var(--text-muted);font-size:14px}
+.khint{margin-top:-6px;text-align:right;color:var(--text-muted);font-size:13px}
+.kpad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpad button{height:56px;font:600 26px var(--font-number);border:1px solid var(--border-strong);background:var(--bg-surface-2);border-radius:var(--radius-button);color:var(--text-primary)}
+.kpad .kplus{font-size:19px;color:var(--brand-primary);background:var(--bg-surface-3)}
+.kpad button:active,.kcp button:active,.kstep button:active{background:var(--bg-hover);transform:translateY(1px)}
+.kgo{display:flex;gap:8px}.kgo .kbig{flex:1;width:auto}.btn.kalt{height:64px;flex:none;width:96px;white-space:normal;line-height:1.35;font-size:13px;justify-content:center;text-align:center;padding:0 8px}
+.kia{display:inline-flex;flex-direction:column;gap:6px}
+table.ktbl td{height:auto;padding-top:10px;padding-bottom:10px;vertical-align:top;line-height:1.5}
+@media (max-height:820px){.kph{margin-bottom:12px}.kph p{display:none}}
+@media (max-width:767px){.kit .kpi-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kit .kpi3{padding:12px}.kit .kpi3 .v{font-size:22px}.kit .kpi3 .s{display:none}.klot{padding:12px}.kl-act .btn{flex:1;justify-content:center}}
+.kexpbox{padding:10px 12px 10px 14px;border-radius:var(--radius-input);background:var(--bg-surface-3);display:flex;align-items:center;gap:10px}.kexpbox>div{display:grid;gap:2px;flex:1}.kexpbox .btn{flex:none}.kexpbox small{color:var(--text-secondary);font-size:12px}.kexpbox b{font:700 22px/1.3 var(--font-number);white-space:nowrap}
+.kerr{padding:10px 12px;border-radius:var(--radius-input);background:var(--danger-bg);color:var(--danger-fg);font-size:14px}
+.kwarn{padding:10px 12px;border-radius:var(--radius-input);background:var(--warning-bg);color:var(--warning);font-size:13px;line-height:1.7}
+.kcp{display:flex;align-items:center;gap:10px}.kcp>span{color:var(--text-secondary);margin-right:auto}
+.kcp button,.kstep button{width:52px;height:52px;flex:none;border-radius:50%;border:1px solid var(--border-strong);background:var(--bg-surface-2);font-size:24px;color:var(--text-primary)}
+.kcp b{font:700 24px var(--font-number);min-width:32px;text-align:center}
+.btn.kbig{height:64px!important;font-size:19px!important;font-weight:700;width:100%;justify-content:center;border-radius:12px}
+.btn.kfull{width:100%;justify-content:center}.btn.kmid{height:52px!important;font-size:17px!important;padding:0 22px}
+.kok{display:grid;gap:10px;justify-items:center;text-align:center;padding:8px 0}.kok h2{margin:0;color:var(--success);font-size:24px}.kok p{margin:0}.kok>.ui-icon{color:var(--success)}
+.kban{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--radius-card);margin-bottom:16px;font-size:14px;line-height:1.6}.kban .ui-icon{flex:none;margin-top:1px}
+.kban.x{background:var(--exp-x-bg);color:var(--exp-x-fg);border:1px solid rgba(255,93,108,.35)}.kban.info{background:var(--warning-bg);color:var(--warning);border:1px solid rgba(245,185,66,.3)}.kban b{color:inherit}
+.klots{display:grid;gap:10px}
+.klot{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(180px,.8fr) auto;gap:10px 18px;align-items:center;padding:14px 16px;border:1px solid var(--border-default);border-left:5px solid var(--exp-ok);border-radius:var(--radius-card);background:var(--bg-surface)}
+.klot.s-x{border-left-color:var(--exp-x);background:linear-gradient(90deg,rgba(255,93,108,.10),transparent 45%),var(--bg-surface)}.klot.s-h{border-left-color:var(--exp-h)}.klot.s-w{border-left-color:var(--exp-w)}
+.klot.s-x .kl-exp b{color:var(--exp-x-fg)}.klot.s-h .kl-exp b{color:var(--exp-h)}
+.kl-main b{font-size:17px}.kl-sub{color:var(--text-secondary);font-size:13px;margin-top:4px}
+.kcode{font:600 13px var(--font-number);color:var(--text-muted);margin-left:8px;letter-spacing:.02em}
+.kl-exp{display:grid;gap:2px;justify-items:start}.kl-exp b{font:700 18px var(--font-number)}.kl-exp small{color:var(--text-secondary)}
+.kl-act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.kstep{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.kstep .inp{height:56px;width:140px;text-align:center;font:700 24px var(--font-number)}
+.kform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.kspan2{grid-column:1/-1}
+.kh3{font-size:14px;color:var(--text-secondary);margin:6px 0 10px;padding-top:12px;border-top:1px solid var(--border-default);font-weight:600}
+.krc{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:8px;align-items:center;margin-bottom:8px}
+table.kinv td{vertical-align:top;padding-top:12px;padding-bottom:12px;height:auto}
+@media (max-width:1180px){.krecv{grid-template-columns:minmax(0,1fr) 360px}.klot{grid-template-columns:minmax(0,1fr) auto}.kl-act{grid-column:1/-1;justify-content:flex-start}}
+@media (max-width:860px){.krecv{grid-template-columns:1fr}.krecv.has-sel .kpanel{order:-1}.kpanel{position:static}.kform{grid-template-columns:1fr}}
+/* 40×30mm 標籤：螢幕上是預覽（放大 2 倍），列印時只印標籤 */
+.lbl{width:40mm;height:30mm;padding:1.2mm 1.8mm 1mm;box-sizing:border-box;overflow:hidden;color:#000;background:#fff;display:flex;flex-direction:column;font-family:"Noto Sans TC",sans-serif;text-align:left;line-height:1.15}
+.lbl .l-n{font-size:12pt;font-weight:700;white-space:nowrap;overflow:hidden}.lbl .l-n i{font-style:normal;font-size:7pt;border:.25mm solid #000;padding:0 .6mm;margin-left:1mm;vertical-align:middle}
+.lbl .l-e{font:700 15pt/1.2 "Space Grotesk","Noto Sans TC",sans-serif;white-space:nowrap;overflow:hidden;letter-spacing:-.02em;margin-top:.4mm;display:flex;align-items:center}.lbl .l-e small{font:700 6.5pt/1 "Noto Sans TC",sans-serif;writing-mode:vertical-rl;letter-spacing:0;margin-right:.7mm;flex:none}
+.lbl .l-m{font-size:7pt;line-height:1.3;white-space:nowrap;overflow:hidden;margin-top:.3mm}
+.lbl .l-b{margin-top:auto;display:grid;justify-items:center}.lbl .l-b svg{display:block;width:100%;height:6.6mm}.lbl .l-b span{font:700 7pt/1.1 "Space Grotesk",monospace;letter-spacing:.06em}
+.lblprev{width:80mm;height:60mm;max-width:100%;overflow:hidden;border-radius:6px;box-shadow:0 0 0 1px var(--border-strong);background:#fff}.lblprev .lbl{transform:scale(2);transform-origin:0 0}
+#kprint{display:none}
+@media print{
+  @page{size:40mm 30mm;margin:0}
+  html,body{background:#fff!important}
+  body.kp>*:not(#kprint){display:none!important}
+  body.kp #kprint{display:block}
+  body.kp .lbl{break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -294,7 +362,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (n) => 'NT$' + Math.round(Number(n) || 0).toLocaleString('zh-TW');
 const fmtDT = (t) => t ? new Date(t).toLocaleString('zh-TW', { hour12: false }) : '—';
-const ERR = { BAD_PIN: 'PIN 不正確', LOCKED: 'PIN 錯太多次，請 5 分鐘後再試', LOGIN_REQUIRED: '登入已過期，請重新登入', OWNER_ONLY: '只有店長可以使用 ERP', INVALID_NAME: '姓名必填，最多 20 字', INVALID_PIN: 'PIN 要 4～8 位數字', CANNOT_DISABLE_SELF: '不能把自己設為離職或不適任', CANNOT_DEMOTE_SELF: '不能把自己從店長降級', FORBIDDEN: '沒有權限：這個動作由伺服器限定給店長（或值班幹部）', PUNCH_TIME: '裝置時間不準，請校正後再打卡', USE_HO_SUBMIT: '交班請用「交班點收」', ALREADY_DONE: '這筆已經處理過了', NOT_FOUND: '找不到這筆資料', INVALID_PHONE: '電話格式不正確' };
+const ERR = { KITCHEN_TIME: '平板時間和伺服器差超過 15 分鐘，請校正平板時間後再登錄', KITCHEN_ITEM: '這個品項已停用或主檔設定不符，請重新整理', KITCHEN_EXPIRY: '到期時間超過主檔規則，伺服器不接受（不能延長效期）', INVALID_DATA: '資料格式不正確，請重新整理後再試', BAD_PIN: 'PIN 不正確', LOCKED: 'PIN 錯太多次，請 5 分鐘後再試', LOGIN_REQUIRED: '登入已過期，請重新登入', OWNER_ONLY: '只有店長可以使用 ERP', INVALID_NAME: '姓名必填，最多 20 字', INVALID_PIN: 'PIN 要 4～8 位數字', CANNOT_DISABLE_SELF: '不能把自己設為離職或不適任', CANNOT_DEMOTE_SELF: '不能把自己從店長降級', FORBIDDEN: '沒有權限：這個動作由伺服器限定給店長（或值班幹部）', PUNCH_TIME: '裝置時間不準，請校正後再打卡', USE_HO_SUBMIT: '交班請用「交班點收」', ALREADY_DONE: '這筆已經處理過了', NOT_FOUND: '找不到這筆資料', INVALID_PHONE: '電話格式不正確' };
 const errText = (e) => { const m = String((e && (e.message || e.code)) || ''); const k = Object.keys(ERR).find(x => m.includes(x)); return k ? ERR[k] : (/fetch|network/i.test(m) ? '連不到伺服器，請檢查網路' : m || '未知錯誤'); };
 function toast(m, kind) { const d = document.createElement('div'); d.className = kind || ''; d.textContent = m; $('toast').appendChild(d); setTimeout(() => d.remove(), kind === 'err' ? 6000 : 3000); }
 const STATUS = { active: ['在職', 'p-success'], returned: ['回任', 'p-info'], left: ['離職', 'p-draft'], unfit: ['不適任', 'p-danger'] }, EMP = { full: '正職', part: '兼職' };
@@ -318,14 +386,15 @@ if (ls.get('erp-density') === 'compact') document.documentElement.classList.add(
 // 選單依身分顯示：每個人都有「我的」；店長多出簽核、營運、人事
 const NAV = [
   ['MY｜我的', [['home', 'home', '工作台'], ['notices', 'notice', '公告欄', '', 'nt'], ['requests', 'edit', '我的申請', '', 'myrq'], ['forms', 'form', '表單中心'], ['handover', 'cash', '交班點收', '', 'ho'], ['schedule', 'calendar', '排班表'], ['attendance', 'clock', '出勤考勤']]],
+  ['FOOD｜餐飲作業', [['krecv', 'truck', '進貨登錄'], ['kexp', 'hourglass', '快到期清單', '', 'kexp'], ['kmd', 'tag', '即期優惠', '', 'kmd'], ['kinv', 'shelf', '庫存總覽'], ['kitem', 'recipe', '品項主檔與配方']]],
   ['APPROVAL｜簽核', [['approvals', 'approve', '簽核中心', '', 'appr']], 'lead'],
   ['OPS｜營運', [['dash', 'dash', '營運儀表板'], ['report', 'report', '營運報表'], ['members', 'members', '會員列表'], ['items', 'items', '品項與方案']], 'owner'],
   ['HRM｜人事', [['staff', 'staff', '員工檔案'], ['punches', 'punch', '打卡明細']], 'owner'],
   ['SYSTEM｜系統', [['perm', 'shield', '權限與紀錄']], 'owner'],
-  ['PLAN｜規劃中', [['x1', 'points', '會員點數帳', 'P3'], ['x3', 'stock', '進貨／盤點', 'P3']], 'owner']
+  ['PLAN｜規劃中', [['x1', 'points', '會員點數帳', 'P3']], 'owner']
 ];
-const OWNER_PAGES = ['dash', 'report', 'members', 'items', 'staff', 'punches', 'perm'];
-const TITLE = { perm: ['系統', '權限與紀錄'], handover: ['我的', '交班點收'], home: ['我的', '工作台'], notices: ['我的', '公告欄'], requests: ['我的', '我的申請'], forms: ['我的', '表單中心'], schedule: ['人事', '排班表'], attendance: ['人事', '出勤考勤'], approvals: ['簽核', '簽核中心'], dash: ['營運', '營運儀表板'], members: ['營運', '會員列表'], staff: ['人事', '員工檔案'], punches: ['人事', '打卡明細'], items: ['營運', '品項與方案'], report: ['營運', '營運報表｜訂單對帳'] };
+const OWNER_PAGES = ['dash', 'report', 'members', 'items', 'staff', 'punches', 'perm', 'kitem'];
+const TITLE = { krecv: ['餐飲', '進貨登錄'], kexp: ['餐飲', '快到期清單'], kmd: ['餐飲', '即期優惠清單'], kinv: ['餐飲', '庫存總覽'], kitem: ['餐飲', '品項主檔與配方'], perm: ['系統', '權限與紀錄'], handover: ['我的', '交班點收'], home: ['我的', '工作台'], notices: ['我的', '公告欄'], requests: ['我的', '我的申請'], forms: ['我的', '表單中心'], schedule: ['人事', '排班表'], attendance: ['人事', '出勤考勤'], approvals: ['簽核', '簽核中心'], dash: ['營運', '營運儀表板'], members: ['營運', '會員列表'], staff: ['人事', '員工檔案'], punches: ['人事', '打卡明細'], items: ['營運', '品項與方案'], report: ['營運', '營運報表｜訂單對帳'] };
 
 // 伺服器已執行第三份 SQL 就走伺服器驗證，否則用相容模式
 async function rpc(fn, args) {
@@ -340,15 +409,17 @@ async function rpc(fn, args) {
   }
   const { data, error } = await sb.rpc(fn, args); if (error) { if (/LOGIN_REQUIRED/.test(error.message)) logout(); throw new Error(errText(error)); } return data; }
 function logout(quiet) { if (S.me && !quiet) SSO.clear(S.me.no); S.token = null; S.me = null; S.loaded = false; S.page = 'home'; S.sh.edit = null; try { sessionStorage.removeItem('mz-erp3'); } catch (e) {} closeDrawer(); closeModal(); render(); }
-async function loadPublic() { if (MZ.server === null) await MZ.detect(sb, 'erp'); if (MZ.server && S.v4 === undefined) { const { data, error } = await sb.rpc('mz_version'); S.v4 = !error && +data >= 4; } const data = MZ.server ? (await sb.from('staff_public').select('no,name,role,status')).data : await MZ.publicStaff().catch(() => []); S.publicStaff = (data || []).slice().sort((a, b) => a.no < b.no ? -1 : 1); if (!S.pick) { const o = S.publicStaff.find(x => x.role === 'owner'); if (o) S.pick = o.no; } }
+async function loadPublic() { if (MZ.server === null) await MZ.detect(sb, 'erp'); if (MZ.server && S.v4 === undefined) { const { data, error } = await sb.rpc('mz_version'); S.v4 = !error && +data >= 4; S.ver = error ? 0 : +data || 0; } const data = MZ.server ? (await sb.from('staff_public').select('no,name,role,status')).data : await MZ.publicStaff().catch(() => []); S.publicStaff = (data || []).slice().sort((a, b) => a.no < b.no ? -1 : 1); if (!S.pick) { const o = S.publicStaff.find(x => x.role === 'owner'); if (o) S.pick = o.no; } }
 // 沿用別頁的登入時先跟伺服器確認還有效（hub_del 對不存在的資料不做事，只驗證登入）
 async function checkToken() { if (!MZ.server || !S.token || S.token === 'compat') return true; const { error } = await sb.rpc('hub_del', { p_col: 'config', p_id: '_ping', p_client: 'client_a', p_token: S.token }); if (error && /LOGIN_REQUIRED/.test(error.message)) { SSO.clear(S.me && S.me.no); logout(true); toast('登入已過期，請重新登入', 'err'); return false; } return true; }
 async function loadAll() {
   if (!S.token) return;
+  const my = S.lseq = (S.lseq || 0) + 1;   // 同時有好幾次讀取時，只採用最後開始的那一次，舊的回應晚到也不會蓋掉新資料
   if (isOwner()) { try { S.staff = await rpc('erp_staff_list', { p_token: S.token }); } catch (e) { toast(e.message, 'err'); } } else S.staff = S.publicStaff.map(x => ({ ...x, status: x.status || 'active' }));
-  const rows = []; for (let f = 0; ; f += 1000) { const { data, error } = await sb.from('hub_docs').select('col,id,data,version').in('col', isOwner() ? ['members', 'punches', 'sessions', 'orders', 'pays', 'config'] : ['punches', 'config']).range(f, f + 999); if (error) { toast(errText(error), 'err'); break; } rows.push(...data); if (data.length < 1000) break; }
+  const rows = []; for (let f = 0; ; f += 1000) { const { data, error } = await sb.from('hub_docs').select('col,id,data,version').in('col', isOwner() ? ['members', 'punches', 'sessions', 'orders', 'pays', 'config'] : ['punches', 'orders', 'config']).range(f, f + 999); if (error) { toast(errText(error), 'err'); break; } rows.push(...data); if (data.length < 1000) break; }
   // 第四份 SQL：請假、表單、交班、公告、班表不公開，登入後由伺服器依身分給
   if (S.v4) { try { (await rpc('erp_docs', { p_token: S.token }) || []).forEach(d => rows.push({ col: 'config', id: d.id, version: d.version, data: d.data })); } catch (e) { toast(e.message, 'err'); } }
+  if (my !== S.lseq) return;
   Object.keys(S.docs).forEach(k => S.docs[k] = []); const seen = new Set(); rows.forEach(r => { const k = r.col + '/' + r.id; if (S.docs[r.col] && !seen.has(k)) { seen.add(k); S.docs[r.col].push({ _id: r.id, _v: r.version, ...r.data }); } });
   S.loaded = true;
 }
@@ -608,7 +679,7 @@ const apprItems = (done) => {
   const b = entries().filter(e => e.flow && (own ? e.flow !== 'none' : e.flow === 'handle') && (done ? !['pending', 'processing'].includes(e.status) : ['pending', 'processing'].includes(e.status))).map(e => ({ type: 'fe', id: e._id, at: done ? ((e.log || []).slice(-1)[0] || e).at : e.at, no: e.no, title: e.fname, sum: feSum(e), st: FE_ST[e.status] || FE_ST.pending }));
   return a.concat(b).sort((x, y) => done ? y.at - x.at : x.at - y.at);
 };
-const badges = () => ({ ho: S.me ? hos().filter(h => h.no === S.me.no && h.status === 'need').length : 0, nt: unread().length, myrq: S.me ? reqs().filter(r => r.no === S.me.no && r.status === 'pending').length : 0, appr: apprItems(false).length });
+const badges = () => ({ ho: S.me ? hos().filter(h => h.no === S.me.no && h.status === 'need').length : 0, nt: unread().length, myrq: S.me ? reqs().filter(r => r.no === S.me.no && r.status === 'pending').length : 0, appr: apprItems(false).length, ...kBadge() });
 
 // ---------- 考勤：排班 × 打卡自動比對 ----------
 function attendance(from, to, nos) {
@@ -875,7 +946,7 @@ function appsModal() {
 // ---------- 全域搜尋：功能、動作、表單、員工、會員（像 Sushi HRIS 的「搜尋功能名稱」，但連動作都能直接做） ----------
 function palItems(q) {
   q = q.trim().toLowerCase(); const out = [], add = (ic, lb, sub, run, kw) => out.push({ ic, lb, sub, run, kw: (lb + ' ' + (kw || '') + ' ' + sub).toLowerCase() });
-  NAV.forEach(([, items, role]) => { if ((role === 'owner' && !isOwner()) || (role === 'lead' && !isLead())) return; items.forEach(([k, ic, lb, ph]) => { if (!ph) add(ic, lb, '頁面', () => go(k), k); }); });
+  NAV.forEach(([, items, role]) => { if ((role === 'owner' && !isOwner()) || (role === 'lead' && !isLead())) return; items.forEach(([k, ic, lb, ph]) => { if (!ph && (!OWNER_PAGES.includes(k) || isOwner())) add(ic, lb, '頁面', () => go(k), k + ({ krecv: ' 入庫 效期 標籤', kexp: ' 效期 過期 報廢 丟棄', kmd: ' 折扣 即期 貼標', kinv: ' 盤點 領用 叫貨 DOS 回轉', kitem: ' 配方 BOM 食材' }[k] || '')); }); });
   add('edit', '請假申請', '動作', () => rqModal('leave'), 'leave 休假 特休 病假 事假');
   add('punch', '補打卡申請', '動作', () => rqModal('fix'), 'fix 補卡 忘記打卡');
   add('ot', '加班申請', '動作', () => rqModal('ot'), 'overtime 加班 補休');
@@ -1029,6 +1100,7 @@ function homeTasks() {
     reqs().filter(r => r.no === me.no && r.status === 'pending').forEach(r => add('info', 'edit', `${rqTitle(r)}審核中`, rqSum(r), `data-rq="${esc(r._id)}"`));
     apprItems(false).forEach(i => add('warning', 'form', `待處理：${i.title}・${staffName(i.no)}`, i.sum, `data-${i.type}="${esc(i.id)}"`));
   }
+  kHomeTasks(add);
   unread().slice(0, 3).forEach(n => add('info', 'notice', '未讀公告：' + n.title, fmtDT(n.at), `data-nt="${esc(n._id)}"`));
   return out;
 }
@@ -1104,6 +1176,493 @@ function pgPerm() {
   </tbody></table></div><div class="tfoot-bar"><span>紀錄存在伺服器的獨立資料表，連店長也不能修改或刪除</span><span>勞基法要求出勤紀錄保存 5 年，系統不會自動清除</span></div>` : ''}`;
 }
 
+// ======================= v3.3 餐飲作業：品項主檔・配方・進貨效期・快到期・即期優惠・庫存 =======================
+// 沿用現有架構，不新增資料表；都存在 hub_docs 的 config，用編號前綴區分：
+// fi_ 品項主檔（店長）、rc_<菜單或備料編號> 配方（店長）、lt_ 批號（進貨／開封／備料時建立，建立後不再修改）、
+// mv_ 異動（丟棄、用完、還在、領用、盤點、補印）、mk_ 即期貼標紀錄
+// 庫存數字不另外存：每次由「批號 − 開台系統銷售 × 配方 − 異動」依先到期先出（FEFO）重算；
+// 已過期的批號不再被扣用，只能丟棄。系統不預設任何保存期限與折扣，全部由店長在主檔設定。
+Object.assign(ICONS, {
+  truck: '<path d="M2 6h12v10H2z"/><path d="M14 9h4l3 3.5V16h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  hourglass: '<path d="M6 3h12M6 21h12"/><path d="M7.5 3v2.5c0 2.5 4.5 4 4.5 6.5S7.5 16 7.5 18.5V21M16.5 3v2.5c0 2.5-4.5 4-4.5 6.5s4.5 4 4.5 6.5V21"/>',
+  tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+  shelf: '<path d="M3 21V8l9-5 9 5v13"/><path d="M7 21v-8h10v8M7 17h10"/>',
+  recipe: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',
+  print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9v6M11 9v6M14 9v6M16.5 9v6"/>'
+});
+const KCAT = ['蔬果', '肉品海鮮', '乳品蛋', '乾貨調味', '飲料原料', '冷凍食品', '自製備料', '包材耗材', '其他'];
+const KSTORE = ['冷藏', '冷凍', '常溫'];
+const KRULE = { vendor: ['依廠商標示', '進貨時輸入包裝上的到期日'], receive: ['入庫後固定時效', '從入庫時間開始算'], make: ['自製／備料', '從製作完成時間開始算'] };
+const KABC = { A: ['A 高風險短效', '每包都貼標'], B: ['B 一般', '每批貼一張'], C: ['C 耐放乾貨', '預設不印標'] };
+const KDISC = ['過期', '變質／異味', '掉落污染', '製作失誤', '客訴退回', '其他'];
+const KUSE = ['員工餐', '試做', '招待', '其他用途'];
+const KST = { x: ['已過期', 'k-x'], h: ['2 小時內到期', 'k-h'], w: ['快到期', 'k-w'], ok: ['效期內', 'k-ok'] };
+S.k = { tab: 'fav', cat: '', q: '', sel: null, qty: '', pu: false, vexp: '', early: false, eexp: '', cp: 1, cpSet: false, last: null, ef: 'all', mt: 'fi', dr: '', ur: '', rc: null };
+const r3 = (v) => Math.round((+v || 0) * 1000) / 1000;
+const kq = (v) => (Math.round((+v || 0) * 100) / 100).toLocaleString('zh-TW', { maximumFractionDigits: 2 });
+const kMD = (t) => { const d = new Date(t); return String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0'); };
+const kExpTxt = (t) => kMD(t) + '(' + '日一二三四五六'[new Date(t).getDay()] + ') ' + hhmm(t);
+const kLeft = (ms) => { const a = Math.abs(ms), d = Math.floor(a / 864e5), h = Math.floor(a % 864e5 / 36e5), m = Math.floor(a % 36e5 / 6e4); return d ? d + ' 天' + (h ? ' ' + h + ' 小時' : '') : h ? h + ' 小時' + (m ? ' ' + m + ' 分' : '') : Math.max(1, m) + ' 分'; };
+const kCi = (c) => { const i = KCAT.indexOf(c); return i < 0 ? 99 : i; };
+const kFis = (all) => cfgList('fi_').filter(f => all || f.on !== false).sort((a, b) => kCi(a.cat) - kCi(b.cat) || String(a.name).localeCompare(String(b.name), 'zh-Hant'));
+const kLifeMs = (f) => (+f.life || 0) * (f.lifeU === 'h' ? 36e5 : 864e5);
+const kLifeTxt = (f) => f.rule === 'vendor' ? '依廠商標示' : +f.life > 0 ? (f.rule === 'make' ? '製作後 ' : '入庫後 ') + f.life + (f.lifeU === 'h' ? ' 小時' : ' 天') : '尚未設定時效';
+const kReady = (f) => f.rule === 'vendor' || +f.life > 0;
+const kUnitP = (f) => !!(f && f.pu && +f.pconv > 1);
+const kCodeTxt = (c) => String(c || '').replace(/^(\d{4})(\d{4})$/, '$1-$2');
+const kPct = (p) => (p % 10 ? p : p / 10) + ' 折';
+function kNewCode() { const d = new Date(), md = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'), used = new Set(cfgList('lt_').map(l => l.code)); let c; do { c = md + String(Math.floor(Math.random() * 1e4)).padStart(4, '0'); } while (used.has(c)); return c; }
+function kSt(l, f, now) { const left = l.exp - now; if (left <= 0) return 'x'; if (left <= 2 * 36e5) return 'h'; const eod = new Date(now); eod.setHours(23, 59, 59, 999); return l.exp <= eod.getTime() || (f && +f.warn > 0 && left <= f.warn * 36e5) ? 'w' : 'ok'; }
+
+// ---------- 庫存引擎：依時間重播所有批號、銷售與異動（先到期先出，過期批號不再扣） ----------
+let KM = null;
+function kEng() {
+  const cfg = S.docs.config, ords = S.docs.orders, t0 = today0();
+  if (KM && KM.cfg === cfg && KM.ords === ords && KM.t0 === t0) return KM;
+  const items = {}, rc = {}, lots = {}, byFi = {}, st = {}, ev = [];
+  cfgList('fi_').forEach(f => items[f._id] = f);
+  cfgList('rc_').forEach(r => rc[r._id.slice(3)] = (r.lines || []).filter(x => items[x.fi] && +x.qty > 0));
+  cfgList('lt_').forEach(l => { if (!items[l.fi]) return; const o = { ...l, id: l._id, rem: 0, sold: 0, out: 0, disc: 0, gone: 0, adj: 0, chk: null, chkBy: '' }; lots[o.id] = o; (byFi[o.fi] = byFi[o.fi] || []).push(o); });
+  Object.values(byFi).forEach(a => a.sort((x, y) => x.exp - y.exp || x.at - y.at));
+  const F = (id) => st[id] || (st[id] = { day: {}, short: 0, disc: 0, gone: 0, use: 0, adj: 0, recv: 0, snaps: [], first: Infinity, lot0: Infinity });
+  Object.values(lots).forEach(l => { const s = F(l.fi); s.lot0 = Math.min(s.lot0, +l.at); });
+  const live = (fi, t) => (byFi[fi] || []).filter(l => l.rem > 1e-9 && +l.at <= t && +l.exp > t);
+  const take = (fi, q, t, k) => { let need = q; for (const l of live(fi, t)) { const d = Math.min(l.rem, need); l.rem -= d; l[k] += d; need -= d; if (need <= 1e-9) break; } if (need > 1e-9) F(fi).short += need; };
+  const used = (fi, q, t) => { const s = F(fi), dk = ymd(new Date(t)); s.day[dk] = (s.day[dk] || 0) + q; s.first = Math.min(s.first, t); };
+  Object.values(lots).forEach(l => ev.push([+l.at, 0, 'lot', l]));
+  ords.forEach(o => { if (o.status === 'accepted' || o.status === 'served') ev.push([+o.ts || 0, 1, 'ord', o]); });
+  cfgList('mv_').forEach(m => ev.push([+m.at || 0, 2, 'mv', m]));
+  for (let i = 28; i >= 1; i--) ev.push([t0 - (i - 1) * 864e5 - 1, 3, 'snap', 0]);   // 每天打烊時的庫存，算回轉天數
+  ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  ev.forEach(([t, , k, x]) => {
+    if (k === 'lot') {
+      x.rem = +x.qty || 0; if (x.src !== 'open') F(x.fi).recv += x.rem;
+      (x.from || []).forEach(s => { const p = lots[s.lot]; if (!p) return; const d = Math.min(p.rem, +s.qty || 0); p.rem -= d; p.out += d; if (x.src === 'make') used(p.fi, d, t); });
+    } else if (k === 'ord') {
+      (x.lines || []).forEach(ln => { if (ln.refunded) return; (rc[ln.id] || []).forEach(r => { const q = (+r.qty) * (+ln.q || 1); used(r.fi, q, t); if (t >= F(r.fi).lot0) take(r.fi, q, t, 'sold'); }); });
+    } else if (k === 'mv') {
+      const l = lots[x.lot];
+      if (x.kind === 'discard' && l) { const d = Math.min(l.rem, +x.qty || 0); l.rem -= d; l.disc += d; F(l.fi).disc += d; }
+      else if (x.kind === 'close' && l) { F(l.fi).gone += l.rem; used(l.fi, l.rem, t); l.gone += l.rem; l.rem = 0; }
+      else if (x.kind === 'check' && l) { l.chk = t; l.chkBy = x.no; }
+      else if (x.kind === 'use' && items[x.fi]) { const q = +x.qty || 0; take(x.fi, q, t, 'out'); F(x.fi).use += q; used(x.fi, q, t); }
+      else if (x.kind === 'count' && items[x.fi]) { const ls = live(x.fi, t), sys = ls.reduce((a, b) => a + b.rem, 0), diff = (+x.qty || 0) - sys; F(x.fi).adj += diff; if (diff < 0) take(x.fi, -diff, t, 'adj'); else if (diff > 0 && ls.length) ls[ls.length - 1].rem += diff; }
+    } else if (k === 'snap') Object.keys(items).forEach(fi => { if (t >= F(fi).lot0) F(fi).snaps.push(live(fi, t).reduce((a, b) => a + b.rem, 0)); });
+  });
+  const now = Date.now();
+  Object.keys(items).forEach(fi => {
+    const s = F(fi), f = items[fi], ls = byFi[fi] || [];
+    s.on = ls.filter(l => l.rem > 1e-9 && l.exp > now).reduce((a, l) => a + l.rem, 0);
+    s.exp = ls.filter(l => l.rem > 1e-9 && l.exp <= now).reduce((a, l) => a + l.rem, 0);
+    const start = Math.min(s.first, s.lot0), sd = isFinite(start) ? new Date(start).setHours(0, 0, 0, 0) : t0;
+    s.days = Math.max(0, Math.min(28, Math.round((t0 - sd) / 864e5)));
+    const dayQ = (ts) => s.day[ymd(new Date(ts))] || 0;
+    s.avg = s.days ? [...Array(s.days)].reduce((a, _, i) => a + dayQ(t0 - (i + 1) * 864e5 + 1), 0) / s.days : null;
+    s.dos = s.avg > 0 ? s.on / s.avg : null;
+    const sn = s.snaps.slice(-s.days); s.turn = s.avg > 0 && sn.length >= 3 ? sn.reduce((a, b) => a + b, 0) / sn.length / s.avg : null;   // 至少 3 天資料才算
+    // 建議叫貨：交期＋叫貨間隔內的用量（同星期幾加權）＋安全庫存 − 目前庫存，進位到進貨單位與箱數
+    const H = (+f.lead || 0) + (+f.cycle || 0);
+    if (!(H > 0)) s.sug = { why: '主檔未設定交期／叫貨間隔' };
+    else if (!(s.avg > 0)) s.sug = { why: s.days ? '近期沒有用量' : '用量資料不足' };
+    else {
+      let dem = 0; for (let j = 0; j < H; j++) { const d = t0 + j * 864e5, smp = [1, 2, 3, 4].map(w => d - w * 7 * 864e5).filter(x => x >= sd && x < t0).map(dayQ); dem += smp.length >= 2 ? (smp.reduce((a, b) => a + b, 0) / smp.length + s.avg) / 2 : s.avg; }
+      dem += (+f.safety || 0) * s.avg;
+      const need = dem - s.on, conv = kUnitP(f) ? +f.pconv : 1, cs = Math.max(1, +f.case || 1);
+      const p = need > 1e-9 ? Math.ceil(Math.ceil(need / conv - 1e-9) / cs) * cs : 0;
+      const lifeD = f.rule !== 'vendor' && +f.life > 0 ? kLifeMs(f) / 864e5 : null;
+      s.sug = { p, base: p * conv, unit: conv > 1 ? f.pu : f.unit, over: lifeD && p * conv > s.avg * lifeD + 1e-9 };
+    }
+  });
+  KM = { cfg, ords, t0, items, rc, lots, byFi, st };
+  return KM;
+}
+const kStat = (fi) => (kEng().st[fi] || { on: 0, exp: 0, short: 0 });
+const kLive = () => { const E = kEng(), now = Date.now(); return Object.values(E.lots).filter(l => l.rem > 1e-6).map(l => { const f = E.items[l.fi] || {}; return { l, f, s: kSt(l, f, now) }; }).sort((a, b) => a.l.exp - b.l.exp); };
+function kMdTasks() {
+  const now = Date.now(), mks = cfgList('mk_'), menu = menuItems();
+  return kLive().filter(x => x.s !== 'x' && (x.f.md || []).length).map(({ l, f }) => {
+    const left = l.exp - now, r = (f.md || []).filter(m => +m.h > 0 && +m.pct > 0 && left <= m.h * 36e5).sort((a, b) => a.h - b.h)[0]; if (!r) return null;
+    const mi = f.sell && menu.find(m => m.id === f.sell), price = mi ? +mi.price : null;
+    return { l, f, r, price, dp: price != null ? Math.round(price * r.pct / 100) : null, done: mks.find(m => m.lot === l.id && +m.pct === +r.pct) };
+  }).filter(Boolean);
+}
+const kBadge = () => { if (!cfgList('fi_').length) return { kexp: 0, kmd: 0 }; return { kexp: kLive().filter(x => x.s === 'x' || x.s === 'h').length, kmd: kMdTasks().filter(t => !t.done).length }; };
+function kHomeTasks(add) {
+  if (!cfgList('fi_').length) return;
+  const lv = kLive(), x = lv.filter(v => v.s === 'x'), h = lv.filter(v => v.s === 'h'), md = kMdTasks().filter(t => !t.done);
+  if (x.length) add('danger', 'hourglass', `${x.length} 批食材已過期，不能出餐`, '到快到期清單丟棄並登記原因', 'data-go="kexp"');
+  if (h.length) add('warning', 'hourglass', `${h.length} 批食材 2 小時內到期`, h.slice(0, 3).map(v => v.f.name).join('、'), 'data-go="kexp"');
+  if (md.length) add('warning', 'tag', `${md.length} 批即期品要貼折扣標`, md.slice(0, 3).map(t => t.f.name + ' ' + kPct(t.r.pct)).join('、'), 'data-go="kmd"');
+}
+
+// ---------- 標籤：40×30mm 黑白，Code128 條碼（批號 8 碼數字，用 C 碼組最短） ----------
+const C128 = '212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112'.split(' ');
+function c128(s) {
+  s = String(s);
+  const cs = /^(\d\d)+$/.test(s) ? [105, ...s.match(/\d\d/g).map(Number)] : [104, ...[...s].map(ch => Math.min(95, Math.max(0, ch.charCodeAt(0) - 32)))];
+  cs.push(cs.reduce((a, c, i) => a + c * (i || 1), 0) % 103, 106);
+  let x = 10, r = '';
+  cs.map(c => C128[c]).join('').split('').forEach((w, i) => { if (i % 2 === 0) r += `<rect x="${x}" width="${w}" height="40"/>`; x += +w; });
+  return `<svg viewBox="0 0 ${x + 10} 40" preserveAspectRatio="none" shape-rendering="crispEdges" role="img" aria-label="條碼 ${esc(s)}" data-code="${esc(s)}"><rect width="${x + 10}" height="40" fill="#fff"/><g fill="#000">${r}</g></svg>`;
+}
+function kLbl(l) {
+  const f = cfg1(l.fi) || {}, src = l.src === 'open' ? '開封' : l.src === 'make' ? '製作' : '入庫';
+  return `<div class="lbl"><div class="l-n">${esc(l.name || f.name)}${l.src === 'open' ? '<i>開封</i>' : ''}</div><div class="l-e"><small>到期</small>${kLblExp(l.exp)}</div><div class="l-m">${src} ${kMD(l.at)} ${hhmm(l.at)}・${esc(staffName(l.no))}${f.store ? '・' + esc(f.store) : ''}・${kq(l.qty)}${esc(l.unit || f.unit || '')}</div><div class="l-b">${c128(l.code)}<span>${kCodeTxt(l.code)}</span></div></div>`;
+}
+function kMdLbl(t) {
+  const { l, f, r, price, dp } = t;
+  return `<div class="lbl"><div class="l-n">${esc(f.name)}</div><div class="l-e">即期 ${kPct(r.pct)}${dp != null ? ` NT$${dp}` : ''}</div><div class="l-m">${price != null ? '原價 NT$' + price + '・' : ''}到期 ${kLblExp(l.exp)}</div><div class="l-b">${c128(l.code + String(r.pct).padStart(2, '0'))}<span>${kCodeTxt(l.code)}・${r.pct}</span></div></div>`;
+}
+function kPrint(html) {
+  let box = $('kprint'); if (!box) { box = document.createElement('div'); box.id = 'kprint'; document.body.appendChild(box); }
+  const ms = document.createElement('div'); ms.style.cssText = 'position:fixed;left:-300mm;top:0;visibility:hidden'; ms.innerHTML = html; document.body.appendChild(ms); kFit(ms); html = ms.innerHTML; ms.remove();
+  box.innerHTML = html; document.body.classList.add('kp');
+  const off = () => { document.body.classList.remove('kp'); window.removeEventListener('afterprint', off); }; window.addEventListener('afterprint', off);
+  setTimeout(() => { try { window.print(); } catch (e) { toast('無法開啟列印：' + e.message, 'err'); } }, 60);
+}
+const kLblExp = (t) => kMD(t) + '(' + '日一二三四五六'[new Date(t).getDay()] + ')\u2009' + hhmm(t);
+function kFit(root) { (root || document).querySelectorAll('.lbl .l-e,.lbl .l-n').forEach(el => { let z = el.classList.contains('l-e') ? 15 : 12; el.style.fontSize = z + 'pt'; while (el.scrollWidth > el.clientWidth + 0.5 && z > 11) { z -= 0.5; el.style.fontSize = z + 'pt'; } }); }
+const kRep = (l, n) => kPrint(Array(Math.max(1, n || 1)).fill(kLbl(l)).join(''));
+
+// ---------- 進貨登錄 ----------
+function kDefCp(f, qn, pu) { if (f.abc === 'C') return 0; if (f.abc !== 'A') return 1; const n = Math.ceil(pu || !kUnitP(f) ? qn : qn / f.pconv); return Math.min(20, Math.max(1, n || 1)); }
+function kPlan(target, base, now) {
+  const E = kEng(), from = [], miss = []; let minExp = Infinity;
+  (E.rc[target] || []).forEach(r => {
+    let need = r.qty * base;
+    for (const l of (E.byFi[r.fi] || []).filter(x => x.rem > 1e-9 && x.exp > now)) { const d = Math.min(l.rem, need); if (d > 1e-9) { from.push({ lot: l.id, fi: r.fi, qty: r3(d) }); minExp = Math.min(minExp, l.exp); need -= d; } if (need <= 1e-9) break; }
+    if (need > 1e-9) miss.push([r.fi, need]);
+  });
+  return { from, miss, minExp };
+}
+function kRecvExp(f, now, base) {
+  if (!kReady(f)) return { err: '店長還沒設定這個品項的保存時效，所以不能入庫（系統不預設保存期限）' };
+  let exp, plan = null;
+  if (f.rule === 'vendor') { if (!S.k.vexp) return { err: '請輸入包裝上的到期日' }; exp = atTs(S.k.vexp, '23:59'); }
+  else {
+    exp = now + kLifeMs(f);
+    if (S.k.early && S.k.eexp) { const e = new Date(S.k.eexp).getTime(); if (!(e > 0)) return { err: '請輸入正確的時間' }; if (e > exp) return { err: '只能改成比規則更早的時間，不能延長效期', exp }; exp = e; }
+    if (f.rule === 'make') { plan = kPlan(f._id, base, now); if (plan.minExp < exp) exp = plan.minExp; }
+  }
+  if (exp <= now) return { err: '這批已經過期，不能入庫（請退貨或直接報廢）', exp, plan };
+  return { exp, plan };
+}
+function kRecentToday() {
+  const t0 = today0(), ls = cfgList('lt_').filter(l => +l.at >= t0).sort((a, b) => b.at - a.at);
+  if (!ls.length) return '';
+  return `<div class="card" style="margin-top:20px;padding:16px"><h3 style="font-size:16px">今天登錄的批號 <span class="num" style="color:var(--text-muted);font-weight:400">${ls.length}</span></h3><div class="tbl-wrap"><table><thead><tr><th>時間</th><th>品項</th><th class="r">數量</th><th>批號</th><th>到期</th><th>登錄人</th><th></th></tr></thead><tbody>
+  ${ls.slice(0, 30).map(l => `<tr style="cursor:default"><td class="num">${hhmm(l.at)}</td><td><b>${esc(l.name)}</b>${l.src === 'open' ? ' <span class="pill p-info">開封</span>' : l.src === 'make' ? ' <span class="pill p-info">備料</span>' : ''}</td><td class="r num">${kq(l.qty)} ${esc(l.unit || '')}</td><td class="num">${kCodeTxt(l.code)}</td><td class="num">${kExpTxt(l.exp)}</td><td>${esc(staffName(l.no))}</td><td class="r"><button class="btn sm" data-a="k-rep" data-id="${esc(l._id)}">補印</button></td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function kPanel(now) {
+  const k = S.k, f = k.sel && cfg1(k.sel);
+  if (!f) {
+    const l = k.last && cfg1(k.last);
+    if (l) return `<div class="kok">${ico('approve', 36)}<h2>${l.src === 'make' ? '已登錄備料' : '已入庫'}</h2><p><b style="font-size:18px">${esc(l.name)}</b>　<span class="num">${kq(l.qty)}</span> ${esc(l.unit)}</p><p class="num" style="color:var(--text-secondary)">批號 ${kCodeTxt(l.code)}・到期 ${kExpTxt(l.exp)}</p><div class="lblprev" aria-label="標籤預覽">${kLbl(l)}</div><button class="btn kfull" data-a="k-rep" data-id="${esc(l._id)}">${ico('print', 18)} 補印標籤（不會重複入庫）</button><button class="btn grad kfull kmid" data-a="k-done">繼續登錄下一項</button></div>`;
+    return `<div class="empty" style="padding:48px 12px"><b>先選品項</b>點左邊的品項，或直接用掃描槍掃廠商條碼</div>`;
+  }
+  const pu = k.pu && kUnitP(f), unit = pu ? f.pu : f.unit, qn = +k.qty || 0, base = r3(pu ? qn * f.pconv : qn), make = f.rule === 'make';
+  const ex = kRecvExp(f, now, base), cp = k.cpSet ? k.cp : kDefCp(f, qn, pu), err = !(qn > 0) ? '請輸入數量' : ex.err, abc = KABC[f.abc] || KABC.B;
+  let expBox;
+  if (f.rule === 'vendor') expBox = `<div class="field" style="margin:0"><label for="kVexp">包裝上的到期日（必填）</label><input class="inp" type="date" id="kVexp" min="${todayStr()}" value="${esc(k.vexp)}" style="height:52px;font-size:18px"></div>${ex.exp ? `<div class="kexpbox"><small>當天營業結束前要用完</small><b class="num">到期 ${kExpTxt(ex.exp)}</b></div>` : ''}`;
+  else if (kReady(f)) {
+    const auto = now + kLifeMs(f), dl = new Date(auto - new Date(auto).getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+    expBox = `<div class="kexpbox"><div><small>到期時間・系統自動計算（${esc(kLifeTxt(f))}${ex.plan && ex.plan.minExp < auto ? '，不晚於所用食材最早的到期時間' : ''}）</small><b class="num">${ex.exp ? kExpTxt(ex.exp) : kExpTxt(auto)}</b></div><button class="btn sm" data-a="k-early">${k.early ? '照系統計算' : '包裝比較早？'}</button></div>
+    ${k.early ? `<div class="field" style="margin:0"><label for="kEexp">包裝標示的到期時間（只能比系統計算的更早）</label><input class="inp" type="datetime-local" id="kEexp" max="${dl}" value="${esc(k.eexp)}" style="height:48px"></div>` : ''}`;
+  } else expBox = '';
+  const plan = make && ex.plan && (ex.plan.from.length || ex.plan.miss.length) ? `<div class="kwarn" style="background:var(--bg-surface-3);color:var(--text-secondary)"><b style="color:var(--text-primary)">會扣用的食材（先到期先用）</b><br>${ex.plan.from.map(x => `${esc((cfg1(x.fi) || {}).name)} ${kq(x.qty)} ${esc((cfg1(x.fi) || {}).unit || '')}（${kCodeTxt((cfg1(x.lot) || {}).code)}）`).join('<br>')}${ex.plan.miss.map(([fi, q]) => `<br><span style="color:var(--warning)">${esc((cfg1(fi) || {}).name)} 庫存不足，還差 ${kq(q)} ${esc((cfg1(fi) || {}).unit || '')}</span>`).join('')}</div>` : '';
+  return `<div class="kp-h"><div><h2>${esc(f.name)}</h2><small>${esc(f.store || '')}・${esc(abc[0])}・${esc(kLifeTxt(f))}</small></div><button class="btn sm" data-a="k-pick" data-id="" aria-label="取消選擇">✕</button></div>
+  ${kUnitP(f) ? `<div class="kseg" role="group" aria-label="單位"><button class="${pu ? 'on' : ''}" data-a="k-unit" data-v="p">${esc(f.pu)}（1${esc(f.pu)}＝${kq(f.pconv)}${esc(f.unit)}）</button><button class="${pu ? '' : 'on'}" data-a="k-unit" data-v="b">${esc(f.unit)}</button></div>` : ''}
+  <div class="kqty" aria-live="polite">${pu && qn ? `<small class="num">＝${kq(base)} ${esc(f.unit)}</small>` : ''}<b class="num" id="kQty">${esc(k.qty || '0')}</b><span>${esc(unit)}</span></div>
+  <div class="kpad">${['1', '2', '3', '+1', '4', '5', '6', '+5', '7', '8', '9', '+10', '.', '0', '⌫', '+20'].map(v => v[0] === '+' ? `<button class="kplus" data-a="k-add" data-v="${v.slice(1)}" aria-label="加 ${v.slice(1)}">${v}</button>` : `<button data-a="k-key" data-v="${v}" aria-label="${v === '⌫' ? '刪除一位' : v}">${v}</button>`).join('')}</div>
+  ${expBox}${plan}
+  ${err && qn > 0 ? `<div class="kerr" role="alert">${esc(err)}</div>` : ''}
+  <div class="kcp"><span>標籤 <small style="color:var(--text-muted)">${esc(abc[1])}</small></span><button data-a="k-cp" data-v="-1" aria-label="少印一張">−</button><b class="num">${cp}</b><button data-a="k-cp" data-v="1" aria-label="多印一張">＋</button></div>
+  <div class="kgo"><button class="btn grad kbig" data-a="k-recv" data-p="${cp ? 1 : 0}" ${err ? 'disabled' : ''}>${cp ? ico('print', 22) : ''}${make ? '確認備料' : '確認入庫'}${cp ? '並列印 ' + cp + ' 張' : ''}</button>${cp ? `<button class="btn kalt" data-a="k-recv" data-p="0" ${err ? 'disabled' : ''}>只${make ? '登錄' : '入庫'}<br>不印標籤</button>` : ''}</div>`;
+}
+function pgKRecv() {
+  const k = S.k, fs = kFis(), now = Date.now(), E = kEng();
+  const head = `<div class="ph kph"><div><h1>進貨登錄</h1><p>進貨時登錄一次：系統依主檔算出到期時間並印標籤。之後開台系統賣出就依配方自動扣（先到期先用），不用再手動扣。</p></div><div class="act"><button class="btn" data-a="k-test">${ico('print', 18)} 列印測試標籤</button></div></div>`;
+  if (!fs.length) return head + `<div class="card"><div class="empty"><b>還沒有食材品項</b>${isOwner() ? '先到「品項主檔與配方」建立品項並填寫保存時效。<br><button class="btn grad" data-go="kitem" style="margin-top:12px">前往品項主檔</button>' : '請店長先在「品項主檔與配方」建立品項。'}</div></div>`;
+  const recent = []; cfgList('lt_').filter(l => l.src !== 'open').sort((a, b) => b.at - a.at).forEach(l => { if (!recent.includes(l.fi) && recent.length < 12) recent.push(l.fi); });
+  const q = k.q.trim().toLowerCase(), favs = fs.filter(f => f.fav), tab = k.tab === 'fav' && !favs.length ? 'all' : k.tab;
+  const list = q ? fs.filter(f => String(f.name).toLowerCase().includes(q) || String(f.code || '') === q) : tab === 'fav' ? favs : tab === 'recent' ? recent.map(id => fs.find(f => f._id === id)).filter(Boolean) : fs.filter(f => !k.cat || (f.cat || '其他') === k.cat);
+  const cats = [...new Set(fs.map(f => f.cat || '其他'))];
+  const left = `<div><label class="kscan">${ico('scan')}<input id="kq" class="inp" value="${esc(k.q)}" placeholder="搜尋品名，或用掃描槍掃廠商條碼／批號" autocomplete="off" aria-label="搜尋品名或掃描條碼"></label>
+  <div class="chips" style="margin:12px 0">${[['fav', '常用', favs.length], ['recent', '最近進貨', recent.length], ['all', '全部', fs.length]].map(([v, l, n]) => `<button class="chip ${!q && tab === v ? 'on' : ''}" data-a="k-tab" data-v="${v}">${l} <span class="num">${n}</span></button>`).join('')}</div>
+  ${!q && tab === 'all' && cats.length > 1 ? `<div class="chips" style="margin:-4px 0 12px">${['', ...cats].map(c => `<button class="chip ${k.cat === c ? 'on' : ''}" data-a="k-cat" data-v="${esc(c)}">${c ? esc(c) : '全部分類'}</button>`).join('')}</div>` : ''}
+  ${list.length ? `<div class="kfis">${list.map(f => `<button class="kfi ${k.sel === f._id ? 'on' : ''}" data-a="k-pick" data-id="${esc(f._id)}"><b>${esc(f.name)}</b><small${kReady(f) ? '' : ' class="warn"'}>${esc(f.store || '')}・${esc(kLifeTxt(f))}</small><small>在庫 <span class="num">${kq((E.st[f._id] || {}).on || 0)}</span> ${esc(f.unit)}</small></button>`).join('')}</div>` : `<div class="empty"><b>${q ? '找不到「' + esc(k.q.trim()) + '」' : '這裡還沒有品項'}</b>${tab === 'recent' && !q ? '登錄過的品項會出現在這裡' : ''}</div>`}
+  ${kRecentToday()}</div>`;
+  return head + `<div class="krecv ${k.sel ? 'has-sel' : ''}">${left}<aside class="card kpanel" aria-label="登錄">${kPanel(now)}</aside></div>`;
+}
+function kPick(id) { const f = id && cfg1(id); Object.assign(S.k, { sel: f ? id : null, qty: '', pu: kUnitP(f), vexp: '', early: false, eexp: '', cpSet: false, last: null }); }
+function kScan(v) {
+  v = String(v || '').trim(); if (!v) return;
+  const fs = kFis(), f = fs.find(x => x.code && String(x.code) === v);
+  if (f) { kPick(f._id); S.k.q = ''; render(); return; }
+  const c = v.replace(/\D/g, '').slice(0, 8), l = c.length === 8 && cfgList('lt_').filter(x => x.code === c).sort((a, b) => b.at - a.at)[0];
+  if (l) { S.k.q = ''; render(); kLotModal(l._id); return; }
+  const m = fs.filter(x => String(x.name).includes(v)); if (m.length === 1) { kPick(m[0]._id); S.k.q = ''; render(); return; }
+  toast('找不到「' + v + '」，請確認條碼或到品項主檔補上廠商條碼');
+}
+function kLotModal(id) {
+  const E = kEng(), l = E.lots[id]; if (!l) return toast('找不到這個批號', 'err');
+  const f = E.items[l.fi] || {}, s = kSt(l, f, Date.now());
+  openModal(`<h2 style="margin:0 0 4px;font-size:20px">${esc(l.name)} <span class="kcode">${kCodeTxt(l.code)}</span></h2><p style="margin:0 0 14px"><span class="pill ${KST[s][1]}">${KST[s][0]}</span></p>
+  <dl class="kv"><dt>到期</dt><dd class="num">${kExpTxt(l.exp)}</dd><dt>剩餘</dt><dd class="num">${kq(l.rem)} ${esc(l.unit)}</dd><dt>${l.src === 'open' ? '開封' : l.src === 'make' ? '製作' : '入庫'}</dt><dd class="num">${fmtDT(l.at)}・${esc(staffName(l.no))}</dd></dl>
+  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px"><button class="btn" data-a="mclose">關閉</button><button class="btn" data-a="k-rep" data-id="${esc(id)}">${ico('print', 18)} 補印標籤</button><button class="btn grad" data-a="k-golot" data-id="${esc(id)}">到快到期清單處理</button></div>`);
+}
+
+// ---------- 快到期清單 ----------
+function pgKExp() {
+  const k = S.k, now = Date.now(), all = kLive(), n = (s) => all.filter(x => x.s === s).length;
+  const fl = { all: () => true, x: x => x.s === 'x', soon: x => x.s === 'h' || x.s === 'w' }[k.ef] || (x => (x.f.store || '') === k.ef), rows = all.filter(fl);
+  const k3 = (lb, v, s, c) => `<div class="card kpi3"><div class="lb">${lb}</div><div class="v num" style="color:var(--${c})">${v}</div><div class="s">${s}</div></div>`;
+  return `<div class="ph"><div><h1>快到期清單</h1><p>庫存會依開台系統的銷售×配方自動扣。這裡只處理例外：提早用完、要丟掉，或巡檢時確認還在。</p></div></div>
+  <div class="kpi-row">${k3('已過期', n('x') + ' 批', '不能出餐，請丟棄', n('x') ? 'exp-x' : 'text-primary')}${k3('2 小時內到期', n('h') + ' 批', '優先使用', n('h') ? 'exp-h' : 'text-primary')}${k3('快到期', n('w') + ' 批', '今天內，或主檔設定的提醒時間內', n('w') ? 'exp-w' : 'text-primary')}</div>
+  ${n('x') ? `<div class="kban x" role="alert">${ico('alert', 22)}<span><b>已過期 ${n('x')} 批不能出餐。</b>請按「丟棄」並選原因；「還在」只記錄巡檢，不會延長效期。</span></div>` : ''}
+  <div class="chips" style="margin-bottom:14px">${[['all', '全部在庫', all.length], ['x', '已過期', n('x')], ['soon', '快到期', n('h') + n('w')], ...KSTORE.map(s => [s, s, all.filter(x => x.f.store === s).length])].map(([v, l, c]) => `<button class="chip ${k.ef === v ? 'on' : ''}" data-a="k-ef" data-v="${esc(v)}">${l} <span class="num">${c}</span></button>`).join('')}</div>
+  <div class="klots">${rows.map(({ l, f, s }) => `<div class="klot s-${s}"><div class="kl-main"><b>${esc(f.name || l.name)}</b><span class="kcode">${kCodeTxt(l.code)}</span>${l.src === 'open' ? ' <span class="pill p-info">開封</span>' : l.src === 'make' ? ' <span class="pill p-info">備料</span>' : ''}${f.store ? ` <span class="pill p-draft">${esc(f.store)}</span>` : ''}
+    <div class="kl-sub">剩 <b class="num" style="color:var(--text-primary)">${kq(l.rem)}</b> ${esc(l.unit || f.unit || '')}・${l.src === 'open' ? '開封' : l.src === 'make' ? '製作' : '入庫'} ${kMD(l.at)} ${hhmm(l.at)} ${esc(staffName(l.no))}${l.chk ? `・<span style="color:var(--success)">巡檢確認 ${hhmm(l.chk)} ${esc(staffName(l.chkBy))}</span>` : ''}</div></div>
+    <div class="kl-exp"><span class="pill ${KST[s][1]}">${KST[s][0]}</span><b class="num">${kExpTxt(l.exp)}</b><small>${l.exp > now ? '還有 ' + kLeft(l.exp - now) : '已過期 ' + kLeft(now - l.exp)}</small></div>
+    <div class="kl-act"><button class="btn" data-a="k-close" data-id="${esc(l.id)}">已用完</button><button class="btn rej" data-a="k-disc" data-id="${esc(l.id)}">丟棄</button><button class="btn" data-a="k-chk" data-id="${esc(l.id)}" ${s === 'x' ? 'disabled title="已過期不能確認還在，請丟棄"' : ''}>還在</button>${+f.openLife > 0 && l.src !== 'open' && s !== 'x' ? `<button class="btn" data-a="k-open" data-id="${esc(l.id)}">開封</button>` : ''}<button class="btn" data-a="k-rep" data-id="${esc(l.id)}" aria-label="補印標籤" title="補印標籤">${ico('print', 18)}</button></div></div>`).join('') || `<div class="card"><div class="empty"><b>${all.length ? '這個篩選沒有批號' : '目前沒有在庫的批號'}</b>${all.length ? '' : '進貨登錄後就會出現在這裡'}</div></div>`}</div>`;
+}
+function kDiscModal(id, keep) {
+  const E = kEng(), l = E.lots[id]; if (!l) return toast('找不到這個批號', 'err');
+  const exp = l.exp <= Date.now(); if (!S.k.dr && exp) S.k.dr = '過期';
+  const q = keep != null ? keep : kq(l.rem).replace(/,/g, '');
+  openModal(`<h2 style="margin:0 0 4px;font-size:20px">丟棄 ${esc(l.name)}</h2><p style="margin:0 0 16px;color:var(--text-secondary)">批號 ${kCodeTxt(l.code)}・剩 <span class="num">${kq(l.rem)}</span> ${esc(l.unit)}</p>
+  <div class="field"><label for="kDq">丟棄數量（${esc(l.unit)}）</label><div class="kstep"><button data-a="k-dstep" data-v="-1" aria-label="減少">−</button><input class="inp num" id="kDq" inputmode="decimal" value="${esc(q)}"><button data-a="k-dstep" data-v="1" aria-label="增加">＋</button><button class="btn" data-a="k-dall" data-v="${r3(l.rem)}">全部</button></div></div>
+  <div class="field"><label>原因（必選）</label><div class="chips">${KDISC.map(r => `<button class="chip ${S.k.dr === r ? 'on' : ''}" data-a="k-dr" data-v="${r}" data-id="${esc(id)}">${r}</button>`).join('')}</div></div>
+  <div class="field"><label for="kDn">說明（選填）</label><input class="inp" id="kDn" maxlength="60"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="mclose">取消</button><button class="btn rej kmid" data-save data-a="k-disc-ok" data-id="${esc(id)}">確認丟棄</button></div>`, false, true);
+}
+function kOpenModal(id) {
+  const E = kEng(), l = E.lots[id], f = l && E.items[l.fi]; if (!l || !f) return toast('找不到這個批號', 'err');
+  const now = Date.now(), exp = Math.min(l.exp, now + (+f.openLife) * 36e5);
+  openModal(`<h2 style="margin:0 0 4px;font-size:20px">開封 ${esc(f.name)}</h2><p style="margin:0 0 16px;color:var(--text-secondary)">從批號 ${kCodeTxt(l.code)} 拿出來開封，會另外產生「開封批號」並印標籤。</p>
+  <div class="field"><label for="kOq">開封數量（${esc(f.unit)}，最多 ${kq(l.rem)}）</label><div class="kstep"><button data-a="k-ostep" data-v="-1" aria-label="減少">−</button><input class="inp num" id="kOq" inputmode="decimal" value="1"><button data-a="k-ostep" data-v="1" aria-label="增加">＋</button></div></div>
+  <div class="kexpbox" style="margin-bottom:16px"><small>開封後 ${esc(f.openLife)} 小時，且不晚於原批號到期時間</small><b class="num">到期 ${kExpTxt(exp)}</b></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="mclose">取消</button><button class="btn grad kmid" data-save data-a="k-open-ok" data-id="${esc(id)}">${ico('print', 18)} 開封並印標籤</button></div>`, false, true);
+}
+
+// ---------- 即期優惠清單 ----------
+function pgKMd() {
+  const ts = kMdTasks(), todo = ts.filter(t => !t.done), t0 = today0(), done = cfgList('mk_').filter(m => +m.at >= t0).sort((a, b) => b.at - a.at), anyRule = kFis().some(f => (f.md || []).length);
+  return `<div class="ph"><div><h1>即期優惠清單</h1><p>依店長在品項主檔設定的時間點，列出該貼折扣標的批號。系統不預設任何折扣。</p></div></div>
+  <div class="kban info">${ico('alert', 22)}<span><b>開台系統目前不會自動打折。</b>貼好標後，結帳時請在開台系統手動改價；「確認已貼標」只代表標籤貼好了，不代表 POS 已經折扣。掃條碼自動折扣是下一階段。</span></div>
+  ${!anyRule ? `<div class="card"><div class="empty"><b>還沒有任何即期折扣規則</b>${isOwner() ? '到「品項主檔與配方」的品項裡設定「到期前幾小時打幾折」。<br><button class="btn grad" data-go="kitem" style="margin-top:12px">前往品項主檔</button>' : '請店長在品項主檔設定。'}</div></div>` : `
+  <h3 style="font-size:16px;margin:4px 0 10px">待貼標 <span class="num" style="color:var(--text-muted)">${todo.length}</span></h3>
+  <div class="klots">${todo.map(t => `<div class="klot s-${kSt(t.l, t.f, Date.now())}"><div class="kl-main"><b>${esc(t.f.name)}</b><span class="kcode">${kCodeTxt(t.l.code)}</span><div class="kl-sub">剩 <b class="num" style="color:var(--text-primary)">${kq(t.l.rem)}</b> ${esc(t.l.unit)}・到期 ${kExpTxt(t.l.exp)}（還有 ${kLeft(t.l.exp - Date.now())}）</div></div>
+    <div class="kl-exp"><span class="pill k-w">到期前 ${esc(t.r.h)} 小時・${kPct(t.r.pct)}</span>${t.price != null ? `<b class="num"><s style="color:var(--text-muted);font-weight:400;font-size:14px">NT$${t.price}</s> → NT$${t.dp}</b>` : '<small>未連結售價（主檔可連結菜單品項）</small>'}</div>
+    <div class="kl-act"><button class="btn" data-a="k-mdp" data-id="${esc(t.l.id)}">${ico('print', 18)} 印折扣標 ${Math.max(1, Math.ceil(t.l.rem))} 張</button><button class="btn grad" data-a="k-mdok" data-id="${esc(t.l.id)}">確認已貼標</button></div></div>`).join('') || '<div class="card"><div class="empty"><b>目前沒有要貼標的批號</b>到了設定的時間點會自動出現在這裡</div></div>'}</div>
+  <h3 style="font-size:16px;margin:24px 0 10px">今天已貼標 <span class="num" style="color:var(--text-muted)">${done.length}</span></h3>
+  ${done.length ? `<div class="card" style="padding:0"><div class="tbl-wrap"><table><thead><tr><th>時間</th><th>品項</th><th>批號</th><th>折扣</th><th class="r">售價</th><th>貼標人</th><th>POS</th></tr></thead><tbody>${done.map(m => `<tr style="cursor:default"><td class="num">${hhmm(m.at)}</td><td><b>${esc(m.name)}</b></td><td class="num">${kCodeTxt(m.code)}</td><td>${kPct(m.pct)}</td><td class="r num">${m.dp != null ? 'NT$' + m.dp : '—'}</td><td>${esc(staffName(m.no))}</td><td><span class="pill p-warning">需手動改價</span></td></tr>`).join('')}</tbody></table></div></div>` : '<p style="color:var(--text-muted)">今天還沒有貼標紀錄</p>'}`}`;
+}
+
+// ---------- 庫存總覽 ----------
+function pgKInv() {
+  const E = kEng(), fs = kFis(), q = S.f.q.trim();
+  const list = fs.filter(f => !q || String(f.name).includes(q)), sug = fs.filter(f => ((E.st[f._id] || {}).sug || {}).p > 0), short = fs.filter(f => (E.st[f._id] || {}).short > 1e-6), expd = fs.filter(f => (E.st[f._id] || {}).exp > 1e-6);
+  const k3 = (lb, v, s) => `<div class="card kpi3"><div class="lb">${lb}</div><div class="v num">${v}</div><div class="s">${s}</div></div>`;
+  return `<div class="ph"><div><h1>庫存總覽</h1><p>在庫＝未過期批號的剩餘量。可用天數（DOS）＝在庫 ÷ 日均用量；回轉天數＝近 28 天平均庫存 ÷ 日均用量。建議叫貨僅供參考，系統不會自動下單。</p></div></div>
+  ${fs.length ? `<div class="kpi-row">${k3('建議叫貨', sug.length + ' 項', '交期＋叫貨間隔內不夠用')}${k3('有過期待丟', expd.length + ' 項', expd.length ? '<button class="btn sm" data-go="kexp">到快到期清單處理</button>' : '沒有')}${k3('賣出時扣不到庫存', short.length + ' 項', '可能漏登進貨，或配方用量偏高')}</div>
+  <div class="filters"><input class="inp" id="fq" placeholder="搜尋品項" value="${esc(S.f.q)}" aria-label="搜尋品項"></div>
+  <div class="card" style="padding:0"><div class="tbl-wrap"><table class="kinv ktbl"><thead><tr><th>品項</th><th class="r">在庫</th><th class="r">過期待丟</th><th class="r">日均用量</th><th class="r">可用天數</th><th class="r">回轉天數</th><th>建議叫貨</th><th></th></tr></thead><tbody>
+  ${list.map(f => { const s = E.st[f._id] || { on: 0, exp: 0, short: 0, sug: { why: '用量資料不足' } }, g = s.sug || {}, lead = +f.lead || 0, dosC = s.dos == null ? '' : s.dos < lead ? 'var(--danger-fg)' : s.dos < lead + (+f.safety || 0) + (+f.cycle || 0) ? 'var(--warning)' : '';
+    return `<tr style="cursor:default"><td><b>${esc(f.name)}</b><br><small style="color:var(--text-muted)">${esc(f.cat || '')}・${esc(f.store || '')}</small>${s.short > 1e-6 ? `<br><small style="color:var(--warning)">賣出時扣不到 ${kq(s.short)} ${esc(f.unit)}</small>` : ''}</td>
+    <td class="r num"><b>${kq(s.on)}</b> ${esc(f.unit)}</td><td class="r num" ${s.exp > 1e-6 ? 'style="color:var(--danger-fg)"' : ''}>${s.exp > 1e-6 ? kq(s.exp) + ' ' + esc(f.unit) : '—'}</td>
+    <td class="r num">${s.avg != null ? kq(s.avg) : '<small style="color:var(--text-muted)">資料不足</small>'}</td><td class="r num" ${dosC ? `style="color:${dosC}"` : ''}>${s.dos != null ? kq(s.dos) + ' 天' : '—'}</td><td class="r num">${s.turn != null ? kq(s.turn) + ' 天' : '—'}</td>
+    <td>${g.p > 0 ? `<b class="num">${g.p} ${esc(g.unit)}</b>${kUnitP(f) ? `<br><small class="num" style="color:var(--text-muted)">＝${kq(g.base)} ${esc(f.unit)}</small>` : ''}${g.over ? '<br><small style="color:var(--warning)">超過效期內用得完的量</small>' : ''}` : g.p === 0 ? '<span style="color:var(--success)">夠用</span>' : `<small style="color:var(--text-muted)">${esc(g.why || '')}</small>`}</td>
+    <td class="r"><div class="kia"><button class="btn sm" data-a="k-use" data-id="${esc(f._id)}">領用</button><button class="btn sm" data-a="k-cnt" data-id="${esc(f._id)}">盤點</button></div></td></tr>`; }).join('') || '<tr><td colspan="8"><div class="empty"><b>沒有符合的品項</b></div></td></tr>'}
+  </tbody></table></div></div>` : `<div class="card"><div class="empty"><b>還沒有食材品項</b>${isOwner() ? '<button class="btn grad" data-go="kitem" style="margin-top:12px">前往品項主檔</button>' : '請店長先建立品項主檔'}</div></div>`}`;
+}
+function kUseModal(fi) {
+  const f = cfg1(fi); if (!f) return;
+  openModal(`<h2 style="margin:0 0 4px;font-size:20px">領用 ${esc(f.name)}</h2><p style="margin:0 0 16px;color:var(--text-secondary)">不是賣給客人的用量（員工餐、試做、招待）。會依先到期先用扣批號。在庫 <span class="num">${kq(kStat(fi).on)}</span> ${esc(f.unit)}</p>
+  <div class="field"><label for="kUq">數量（${esc(f.unit)}）</label><div class="kstep"><button data-a="k-ustep" data-v="-1" aria-label="減少">−</button><input class="inp num" id="kUq" inputmode="decimal" value="1"><button data-a="k-ustep" data-v="1" aria-label="增加">＋</button></div></div>
+  <div class="field"><label>用途（必選）</label><div class="chips">${KUSE.map(r => `<button class="chip ${S.k.ur === r ? 'on' : ''}" data-a="k-ur" data-v="${r}" data-id="${esc(fi)}">${r}</button>`).join('')}</div></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="mclose">取消</button><button class="btn grad kmid" data-save data-a="k-use-ok" data-id="${esc(fi)}">確認領用</button></div>`, false, true);
+}
+function kCntModal(fi) {
+  const f = cfg1(fi); if (!f) return; const s = kStat(fi);
+  openModal(`<h2 style="margin:0 0 4px;font-size:20px">盤點 ${esc(f.name)}</h2><p style="margin:0 0 16px;color:var(--text-secondary)">系統帳上（未過期）<b class="num" style="color:var(--text-primary)">${kq(s.on)}</b> ${esc(f.unit)}${s.exp > 1e-6 ? `；另有已過期 ${kq(s.exp)} ${esc(f.unit)} 不算在內，請到快到期清單丟棄` : ''}。</p>
+  <div class="field"><label for="kCq">實際數量（${esc(f.unit)}）</label><input class="inp num" id="kCq" inputmode="decimal" style="height:56px;font-size:24px;text-align:center"></div>
+  <p style="color:var(--text-muted);font-size:13px;margin:0 0 16px">少於帳上：差額從最早到期的批號扣掉；多於帳上：加到最晚到期的批號（不會延長任何效期）。</p>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="mclose">取消</button><button class="btn grad kmid" data-save data-a="k-cnt-ok" data-id="${esc(fi)}">送出盤點</button></div>`);
+}
+
+// ---------- 品項主檔與配方（店長） ----------
+const kRcTxt = (lines) => (lines || []).map(x => { const f = cfg1(x.fi); return f ? `${f.name} ${kq(x.qty)}${f.unit}` : ''; }).filter(Boolean).join('・');
+function pgKItem() {
+  const k = S.k, fs = kFis(true), q = S.f.q.trim(), E = kEng();
+  const tabs = `<div class="seg" style="margin-bottom:16px">${[['fi', '食材品項'], ['rc', '菜單配方']].map(([v, l]) => `<button class="${k.mt === v ? 'on' : ''}" data-a="k-mt" data-v="${v}">${l}</button>`).join('')}</div>`;
+  if (k.mt === 'rc') {
+    const menu = menuItems().filter(m => m.on !== false && (!q || String(m.name).includes(q))), preps = fs.filter(f => f.rule === 'make' && f.on !== false);
+    return `<div class="ph"><div><h1>品項主檔與配方</h1><p>配方用量＝每賣出 1 份要扣多少「庫存單位」。開台系統接單後就依先到期先用自動扣批號；退回或退款的品項不扣。</p></div></div>${tabs}
+    <div class="filters"><input class="inp" id="fq" placeholder="搜尋菜單品項" value="${esc(S.f.q)}" aria-label="搜尋菜單品項"></div>
+    ${preps.length ? `<h3 style="font-size:15px;margin:0 0 8px">自製備料（製作時扣原料）</h3><div class="card" style="padding:0;margin-bottom:20px"><div class="tbl-wrap"><table><thead><tr><th>備料</th><th>每 1 單位用料</th><th></th></tr></thead><tbody>${preps.map(f => `<tr style="cursor:default"><td><b>${esc(f.name)}</b> <small style="color:var(--text-muted)">／${esc(f.unit)}</small></td><td>${esc(kRcTxt(E.rc[f._id])) || '<span style="color:var(--text-muted)">未設定（製作時不扣原料）</span>'}</td><td class="r"><button class="btn sm" data-a="k-rc" data-id="${esc(f._id)}">設定用料</button></td></tr>`).join('')}</tbody></table></div></div>` : ''}
+    <h3 style="font-size:15px;margin:0 0 8px">菜單品項（開台系統賣出時扣）</h3><div class="card" style="padding:0"><div class="tbl-wrap"><table><thead><tr><th>菜單品項</th><th>分類</th><th class="r">售價</th><th>每份用料</th><th></th></tr></thead><tbody>
+    ${menu.map(m => `<tr style="cursor:default"><td><b>${esc(m.name)}</b></td><td>${esc(m.cat)}</td><td class="r num">${money(m.price)}</td><td>${esc(kRcTxt(E.rc[m.id])) || '<span style="color:var(--text-muted)">未設定（賣出不扣庫存）</span>'}</td><td class="r"><button class="btn sm" data-a="k-rc" data-id="${esc(m.id)}">設定配方</button></td></tr>`).join('') || '<tr><td colspan="5"><div class="empty"><b>沒有符合的菜單品項</b></div></td></tr>'}</tbody></table></div></div>`;
+  }
+  const list = fs.filter(f => !q || String(f.name).includes(q) || String(f.code || '') === q);
+  return `<div class="ph"><div><h1>品項主檔與配方</h1><p>保存時效、提醒時間與即期折扣都由店長設定，系統不預設。改時效只影響之後入庫的批號，已入庫的到期時間不會變。</p></div><div class="act"><button class="btn grad" data-a="k-item" data-id="">＋ 新增品項</button></div></div>
+  ${S.ver >= 5 ? '<div class="lawbox ok" style="margin-bottom:16px">✓ 伺服器已把關（第五份 SQL）：只有店長能改主檔與配方；員工登錄的批號不能修改、到期時間不能超過主檔規則</div>' : '<div class="lawbox warn" style="margin-bottom:16px">第五份 SQL 尚未執行：目前由畫面限制員工不能改主檔、不能延長效期；執行後改由伺服器把關。</div>'}${tabs}
+  <div class="filters"><input class="inp" id="fq" placeholder="搜尋品名或條碼" value="${esc(S.f.q)}" aria-label="搜尋品項"></div>
+  <div class="card" style="padding:0"><div class="tbl-wrap"><table class="ktbl"><thead><tr><th>品項</th><th>分類／存放</th><th>單位</th><th>效期規則</th><th>開封後</th><th>即期折扣</th><th>叫貨</th><th>狀態</th></tr></thead><tbody>
+  ${list.map(f => `<tr data-a="k-item" data-id="${esc(f._id)}"><td><b>${esc(f.name)}</b>${f.fav ? ' <span class="pill p-info">常用</span>' : ''}<br><small style="color:var(--text-muted)">${esc((KABC[f.abc] || KABC.B)[0])}${f.code ? '・條碼 ' + esc(f.code) : ''}</small></td><td>${esc(f.cat || '')}<br><small style="color:var(--text-muted)">${esc(f.store || '')}</small></td><td>${esc(f.unit)}${kUnitP(f) ? `<br><small style="color:var(--text-muted)">1${esc(f.pu)}＝${kq(f.pconv)}${esc(f.unit)}</small>` : ''}</td><td${kReady(f) ? '' : ' style="color:var(--warning)"'}>${esc(KRULE[f.rule] ? KRULE[f.rule][0] : '')}<br><small style="color:${kReady(f) ? 'var(--text-muted)' : 'var(--warning)'}">${esc(kLifeTxt(f))}</small></td><td>${+f.openLife > 0 ? esc(f.openLife) + ' 小時' : '—'}</td><td>${(f.md || []).map(m => `到期前 ${esc(m.h)}h ${kPct(m.pct)}`).join('<br>') || '—'}</td><td><small>${+f.lead || +f.cycle ? `交期 ${+f.lead || 0} 天・每 ${+f.cycle || 0} 天叫` : '未設定'}</small></td><td>${f.on === false ? '<span class="pill p-void">停用</span>' : '<span class="pill p-success">使用中</span>'}</td></tr>`).join('') || `<tr><td colspan="8"><div class="empty"><b>${fs.length ? '沒有符合的品項' : '還沒有品項'}</b>${fs.length ? '' : '按右上角「新增品項」開始；先建常用的十幾項就夠用'}</div></td></tr>`}
+  </tbody></table></div></div>`;
+}
+function kItemModal(id) {
+  const f = (id && cfg1(id)) || { rule: 'receive', lifeU: 'd', store: '冷藏', abc: 'B', cat: '蔬果', md: [] }, md = [...(f.md || []), {}, {}, {}].slice(0, 3);
+  const sel = (fid, opts, v) => `<select class="inp" id="${fid}">${opts.map(([k, l]) => `<option value="${esc(k)}" ${String(k) === String(v == null ? '' : v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  const num = (fid, v, ph, step) => `<input class="inp num" id="${fid}" type="number" inputmode="decimal" min="0" step="${step || 'any'}" value="${v == null ? '' : esc(v)}" placeholder="${ph || ''}">`;
+  openModal(`<h2 style="margin:0 0 16px;font-size:20px">${id ? '編輯品項' : '新增品項'}</h2>
+  <div class="kform">
+    <div class="field kspan2"><label for="kfName">品名（必填）</label><input class="inp" id="kfName" maxlength="30" value="${esc(f.name || '')}"></div>
+    <div class="field"><label for="kfCat">分類</label>${sel('kfCat', KCAT.map(c => [c, c]), f.cat)}</div>
+    <div class="field"><label for="kfStore">存放</label>${sel('kfStore', KSTORE.map(c => [c, c]), f.store)}</div>
+    <div class="field"><label for="kfUnit">庫存單位（必填，例：顆、包、g、份）</label><input class="inp" id="kfUnit" maxlength="6" value="${esc(f.unit || '')}"></div>
+    <div class="field"><label for="kfAbc">分級（決定預設印幾張標）</label>${sel('kfAbc', Object.entries(KABC).map(([k, v]) => [k, v[0] + '｜' + v[1]]), f.abc)}</div>
+    <div class="field"><label for="kfPu">進貨單位（選填，例：箱）</label><input class="inp" id="kfPu" maxlength="6" value="${esc(f.pu || '')}"></div>
+    <div class="field"><label for="kfPconv">1 進貨單位＝幾個庫存單位</label>${num('kfPconv', f.pconv, '例：12')}</div>
+    <div class="field kspan2"><label for="kfCode">廠商條碼（選填，掃描槍入庫用）</label><input class="inp num" id="kfCode" maxlength="20" value="${esc(f.code || '')}"></div>
+  </div>
+  <h3 class="kh3">效期（系統不預設，請依廠商標示與食安規範填寫）</h3>
+  <div class="kform">
+    <div class="field kspan2"><label for="kfRule">效期規則</label>${sel('kfRule', Object.entries(KRULE).map(([k, v]) => [k, v[0] + '｜' + v[1]]), f.rule)}</div>
+    <div class="field"><label for="kfLife">保存時效（「依廠商標示」不用填）</label>${num('kfLife', f.life, '例：3')}</div>
+    <div class="field"><label for="kfLifeU">時效單位</label>${sel('kfLifeU', [['d', '天'], ['h', '小時']], f.lifeU)}</div>
+    <div class="field"><label for="kfOpen">開封後時效（小時，選填）</label>${num('kfOpen', f.openLife, '不填＝不需開封登錄')}</div>
+    <div class="field"><label for="kfWarn">快到期提醒（到期前幾小時，選填）</label>${num('kfWarn', f.warn, '不填＝只在當天提醒')}</div>
+  </div>
+  <h3 class="kh3">即期折扣（選填；到期前幾小時打幾折）</h3>
+  <div class="kform">${md.map((m, i) => `<div class="field"><label for="kfMdH${i}">到期前（小時）</label>${num('kfMdH' + i, m.h, '')}</div><div class="field"><label for="kfMdP${i}">打幾折（例：80＝8 折）</label>${num('kfMdP' + i, m.pct, '', 1)}</div>`).join('')}
+    <div class="field kspan2"><label for="kfSell">折扣標上的原價（連結菜單品項）</label>${sel('kfSell', [['', '不連結'], ...menuItems().map(m => [m.id, m.name + '　NT$' + m.price])], f.sell)}</div></div>
+  <h3 class="kh3">叫貨建議（選填）</h3>
+  <div class="kform"><div class="field"><label for="kfLead">交期（下單到到貨幾天）</label>${num('kfLead', f.lead, '')}</div><div class="field"><label for="kfCycle">叫貨間隔（幾天叫一次）</label>${num('kfCycle', f.cycle, '')}</div><div class="field"><label for="kfSafety">安全庫存（天）</label>${num('kfSafety', f.safety, '')}</div><div class="field"><label for="kfCase">叫貨倍數（進貨單位）</label>${num('kfCase', f.case, '例：一次最少 2 箱', 1)}</div></div>
+  <div style="display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 16px"><label class="cbx"><input type="checkbox" id="kfFav" ${f.fav ? 'checked' : ''}>放在進貨登錄的「常用」</label><label class="cbx"><input type="checkbox" id="kfOff" ${f.on === false ? 'checked' : ''}>停用（不再進貨，舊批號照常處理）</label></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="mclose">取消</button><button class="btn grad" data-save data-a="k-item-save" data-id="${esc(id || '')}">儲存 <kbd style="color:#fff;border-color:#fff8">Alt S</kbd></button></div>`, true);
+}
+function kRcModal() {
+  const r = S.k.rc, fs = kFis();
+  openModal(`<h2 style="margin:0 0 4px;font-size:20px">${r.prep ? '備料用料' : '配方'}：${esc(r.name)}</h2><p style="margin:0 0 16px;color:var(--text-secondary)">${r.prep ? '每做 1 ' + esc(r.unit) + ' 要用多少原料' : '每賣出 1 份要扣多少'}（填庫存單位）</p>
+  ${r.lines.map((x, i) => `<div class="krc"><select class="inp" id="kRcF${i}" aria-label="食材"><option value="">選食材</option>${fs.filter(f => f._id !== r.t).map(f => `<option value="${esc(f._id)}" ${f._id === x.fi ? 'selected' : ''}>${esc(f.name)}（${esc(f.unit)}）</option>`).join('')}</select><input class="inp num" id="kRcQ${i}" type="number" inputmode="decimal" min="0" step="any" value="${x.qty == null ? '' : esc(x.qty)}" placeholder="用量" aria-label="用量"><button class="btn sm" data-a="k-rc-del" data-v="${i}" aria-label="刪除這列">✕</button></div>`).join('') || '<p style="color:var(--text-muted)">還沒有用料</p>'}
+  <button class="btn sm" data-a="k-rc-add" style="margin:4px 0 16px">＋ 加一項食材</button>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="mclose">取消</button><button class="btn grad" data-save data-a="k-rc-save">儲存</button></div>`, false, true);
+}
+const kRcSync = () => { S.k.rc.lines = S.k.rc.lines.map((x, i) => ({ fi: $('kRcF' + i) ? $('kRcF' + i).value : x.fi, qty: $('kRcQ' + i) ? $('kRcQ' + i).value : x.qty })); };
+const kNum = (id) => { const v = $(id) ? String($(id).value).trim() : ''; return v === '' ? null : Number(v); };
+
+// ---------- 動作 ----------
+async function kAct(d, a) {
+  const k = S.k, now = Date.now(), me = S.me.no;
+  const mv = async (data) => addCfg('mv_', { ...data, no: me, at: Date.now() });
+  const stepIn = (id, dv, max) => { const el = $(id); if (!el) return; let v = r3((+el.value || 0) + dv); if (v < 0) v = 0; if (max != null && v > max) v = r3(max); el.value = v; };
+  switch (d.a) {
+    case 'k-tab': k.tab = d.v; k.cat = ''; k.q = ''; render(); break;
+    case 'k-cat': k.cat = d.v; render(); break;
+    case 'k-pick': { kPick(d.id); render(); const p = document.querySelector('.kpanel'), m = document.querySelector('main'); if (d.id && p && m) { const r = p.getBoundingClientRect(), mr = m.getBoundingClientRect(); if (r.top < mr.top || r.bottom > mr.bottom) m.scrollTop += r.top - mr.top - 8; } break; }
+    case 'k-unit': k.pu = d.v === 'p'; render(); break;
+    case 'k-key': { let s = k.qty; if (d.v === '⌫') s = s.slice(0, -1); else if (d.v === '.') { if (!s.includes('.')) s = (s || '0') + '.'; } else s = s === '0' ? d.v : s + d.v; if (/^\d{0,5}(\.\d{0,2})?$/.test(s)) k.qty = s; render(); break; }
+    case 'k-add': { const v = r3((+k.qty || 0) + +d.v); if (v < 1e5) k.qty = String(v); render(); break; }
+    case 'k-early': k.early = !k.early; k.eexp = ''; render(); break;
+    case 'k-cp': { const f = cfg1(k.sel); const cur = k.cpSet ? k.cp : kDefCp(f, +k.qty || 0, k.pu); k.cp = Math.max(0, Math.min(50, cur + +d.v)); k.cpSet = true; render(); break; }
+    case 'k-done': k.last = null; render(); break;
+    case 'k-recv': {
+      const f = cfg1(k.sel); if (!f) return toast('請先選品項', 'err');
+      const pu = k.pu && kUnitP(f), qn = +k.qty || 0, base = r3(pu ? qn * f.pconv : qn); if (!(qn > 0)) return toast('請輸入數量', 'err');
+      const t = Date.now(), ex = kRecvExp(f, t, base); if (ex.err) return toast(ex.err, 'err');
+      const cp = k.cpSet ? k.cp : kDefCp(f, qn, pu), make = f.rule === 'make';
+      const data = { fi: f._id, name: f.name, unit: f.unit, qty: base, keyed: qn + (pu ? f.pu : f.unit), at: t, exp: ex.exp, src: make ? 'make' : 'recv', code: kNewCode(), no: me, rule: f.rule };
+      if (f.rule !== 'vendor') { data.life = +f.life; data.lifeU = f.lifeU || 'd'; }
+      if (k.early && k.eexp) data.early = true;
+      if (make && ex.plan && ex.plan.from.length) data.from = ex.plan.from.map(x => ({ lot: x.lot, qty: x.qty }));
+      a.disabled = true;
+      const id = await addCfg('lt_', data);
+      Object.assign(k, { sel: null, qty: '', vexp: '', early: false, eexp: '', cpSet: false, last: id }); render();
+      toast((make ? '已登錄備料' : '已入庫') + '・批號 ' + kCodeTxt(data.code), 'ok');
+      if (d.p === '1' && cp > 0) kRep(cfg1(id), cp);
+      break;
+    }
+    case 'k-rep': { const l = cfg1(d.id); if (!l) return toast('找不到這個批號', 'err'); kRep(l, 1); mv({ kind: 'print', lot: l._id, fi: l.fi, name: l.name, code: l.code, qty: 1 }).catch(() => {}); break; }
+    case 'k-test': kPrint(`<div class="lbl"><div class="l-n">測試標籤　高麗菜</div><div class="l-e"><small>到期</small>${kLblExp(Date.now() + 3 * 864e5)}</div><div class="l-m">只測試印表機，不會入庫・${esc(S.me.name)}</div><div class="l-b">${c128('00000000')}<span>0000-0000</span></div></div>`); break;
+    case 'k-golot': closeModal(); k.ef = 'all'; go('kexp'); break;
+    case 'k-ef': k.ef = d.v; render(); break;
+    case 'k-close': { const l = kEng().lots[d.id]; if (!l) return; if (!armed(a)) return; a.disabled = true; await mv({ kind: 'close', lot: l.id, fi: l.fi, name: l.name, code: l.code, qty: r3(l.rem) }); render(); toast(`${l.name} 已記錄用完`, 'ok'); break; }
+    case 'k-chk': { const l = kEng().lots[d.id]; if (!l) return; if (l.exp <= now) return toast('已過期不能按「還在」，請丟棄並登記原因', 'err'); a.disabled = true; await mv({ kind: 'check', lot: l.id, fi: l.fi, name: l.name, code: l.code }); render(); toast('已記錄巡檢確認（效期不變）', 'ok'); break; }
+    case 'k-disc': k.dr = ''; kDiscModal(d.id); break;
+    case 'k-dr': k.dr = d.v; kDiscModal(d.id, $('kDq') ? $('kDq').value : null); break;
+    case 'k-dstep': { const l = kEng().lots[($('modalIn').querySelector('[data-a="k-disc-ok"]') || {}).dataset.id]; stepIn('kDq', +d.v, l ? l.rem : null); break; }
+    case 'k-dall': if ($('kDq')) $('kDq').value = d.v; break;
+    case 'k-disc-ok': {
+      const l = kEng().lots[d.id]; if (!l) return toast('找不到這個批號', 'err');
+      const q = kNum('kDq'); if (!(q > 0)) return toast('請輸入丟棄數量', 'err'); if (q > r3(l.rem) + 1e-9) return toast('超過剩餘數量 ' + kq(l.rem), 'err'); if (!k.dr) return toast('請選丟棄原因', 'err');
+      a.disabled = true; await mv({ kind: 'discard', lot: l.id, fi: l.fi, name: l.name, code: l.code, qty: r3(q), reason: k.dr, note: ($('kDn') ? $('kDn').value.trim() : '').slice(0, 60) }); closeModal(); render(); toast(`已登記丟棄 ${l.name} ${kq(q)} ${l.unit}`, 'ok'); break;
+    }
+    case 'k-open': kOpenModal(d.id); break;
+    case 'k-ostep': { const l = kEng().lots[($('modalIn').querySelector('[data-a="k-open-ok"]') || {}).dataset.id]; stepIn('kOq', +d.v, l ? l.rem : null); break; }
+    case 'k-open-ok': {
+      const E = kEng(), l = E.lots[d.id], f = l && E.items[l.fi]; if (!l || !f) return toast('找不到這個批號', 'err');
+      const q = kNum('kOq'); if (!(q > 0)) return toast('請輸入開封數量', 'err'); if (q > r3(l.rem) + 1e-9) return toast('超過剩餘數量 ' + kq(l.rem), 'err');
+      const t = Date.now(); if (l.exp <= t) return toast('已過期不能開封', 'err');
+      a.disabled = true;
+      const id = await addCfg('lt_', { fi: f._id, name: f.name, unit: f.unit, qty: r3(q), at: t, exp: Math.min(l.exp, t + (+f.openLife) * 36e5), src: 'open', parent: l.id, from: [{ lot: l.id, qty: r3(q) }], code: kNewCode(), no: me, openLife: +f.openLife });
+      closeModal(); render(); toast('已開封・新批號 ' + kCodeTxt(cfg1(id).code), 'ok'); kRep(cfg1(id), 1); break;
+    }
+    case 'k-mdp': { const t = kMdTasks().find(x => x.l.id === d.id); if (!t) return toast('這個批號已經不需要貼標', 'err'); kPrint(Array(Math.max(1, Math.ceil(t.l.rem))).fill(kMdLbl(t)).join('')); break; }
+    case 'k-mdok': { const t = kMdTasks().find(x => x.l.id === d.id && !x.done); if (!t) return toast('這個批號已經不需要貼標', 'err'); a.disabled = true; await addCfg('mk_', { lot: t.l.id, fi: t.f._id, name: t.f.name, code: t.l.code, pct: +t.r.pct, h: +t.r.h, qty: r3(t.l.rem), price: t.price, dp: t.dp, no: me, at: Date.now() }); render(); toast('已記錄貼標。結帳時請在開台系統手動改價', 'ok'); break; }
+    case 'k-use': k.ur = ''; kUseModal(d.id); break;
+    case 'k-ur': { const v = $('kUq') ? $('kUq').value : '1'; k.ur = d.v; kUseModal(d.id); if ($('kUq')) $('kUq').value = v; break; }
+    case 'k-ustep': stepIn('kUq', +d.v, null); break;
+    case 'k-use-ok': {
+      const f = cfg1(d.id); if (!f) return; const q = kNum('kUq'); if (!(q > 0)) return toast('請輸入數量', 'err'); if (!k.ur) return toast('請選用途', 'err');
+      if (q > r3(kStat(f._id).on) + 1e-9) return toast(`在庫只有 ${kq(kStat(f._id).on)} ${f.unit}，請先補登進貨`, 'err');
+      a.disabled = true; await mv({ kind: 'use', fi: f._id, name: f.name, qty: r3(q), reason: k.ur }); closeModal(); render(); toast(`已登記領用 ${f.name} ${kq(q)} ${f.unit}`, 'ok'); break;
+    }
+    case 'k-cnt': kCntModal(d.id); break;
+    case 'k-cnt-ok': {
+      const f = cfg1(d.id); if (!f) return; const q = kNum('kCq'); if (q == null || !(q >= 0) || q > 1e6) return toast('請輸入實際數量', 'err');
+      const s = kStat(f._id); if (q > s.on + 1e-9 && !(s.on > 1e-9)) return toast('帳上沒有未過期的批號：多出來的請先用「進貨登錄」補登，系統才知道效期', 'err');
+      a.disabled = true; await mv({ kind: 'count', fi: f._id, name: f.name, qty: r3(q), sys: r3(s.on) }); closeModal(); render(); toast(`已盤點 ${f.name}：帳上 ${kq(s.on)} → 實際 ${kq(q)}`, 'ok'); break;
+    }
+    case 'k-mt': k.mt = d.v; S.f.q = ''; render(); break;
+    case 'k-item': if (!isOwner()) return; kItemModal(d.id); break;
+    case 'k-item-save': {
+      if (!isOwner()) return toast('只有店長可以修改品項主檔', 'err');
+      const name = $('kfName').value.trim(), unit = $('kfUnit').value.trim(), rule = $('kfRule').value, life = kNum('kfLife'), pu = $('kfPu').value.trim(), pconv = kNum('kfPconv');
+      if (!name) return toast('請填品名', 'err'); if (cfgList('fi_').some(x => x._id !== d.id && x.name === name)) return toast('已有同名品項', 'err');
+      if (!unit) return toast('請填庫存單位', 'err');
+      if (rule !== 'vendor' && !(life > 0)) return toast('請填保存時效（系統不預設保存期限）', 'err');
+      if (pu && !(pconv > 1)) return toast('有填進貨單位時，請填 1 進貨單位＝幾個庫存單位（要大於 1）', 'err');
+      const md = [0, 1, 2].map(i => ({ h: kNum('kfMdH' + i), pct: kNum('kfMdP' + i) })).filter(m => m.h != null || m.pct != null);
+      if (md.some(m => !(m.h > 0) || !(m.pct >= 10 && m.pct <= 95 && Number.isInteger(m.pct)))) return toast('即期折扣：小時要大於 0，折數填 10～95 的整數（80＝8 折）', 'err');
+      const code = $('kfCode').value.trim(); if (code && cfgList('fi_').some(x => x._id !== d.id && String(x.code || '') === code)) return toast('這個條碼已經用在別的品項', 'err');
+      const pos = (id) => { const v = kNum(id); return v > 0 ? v : null; };
+      const data = { name, cat: $('kfCat').value, store: $('kfStore').value, unit, abc: $('kfAbc').value, pu: pu || null, pconv: pu ? pconv : null, code: code || null, rule, life: rule === 'vendor' ? null : life, lifeU: $('kfLifeU').value, openLife: pos('kfOpen'), warn: pos('kfWarn'), md: md.sort((x, y) => y.h - x.h), sell: $('kfSell').value || null, lead: pos('kfLead'), cycle: pos('kfCycle'), safety: pos('kfSafety'), case: pos('kfCase'), fav: $('kfFav').checked, on: !$('kfOff').checked, by: me, at: Date.now() };
+      a.disabled = true;
+      if (d.id) await updCfg(d.id, () => data); else await addCfg('fi_', data);
+      closeModal(); render(); toast('已儲存品項主檔', 'ok'); break;
+    }
+    case 'k-rc': {
+      if (!isOwner()) return; const f = cfg1(d.id), m = !f && menuItems().find(x => x.id === d.id); if (!f && !m) return toast('找不到這個品項', 'err');
+      const cur = cfg1('rc_' + d.id); k.rc = { t: d.id, name: f ? f.name : m.name, prep: !!f, unit: f ? f.unit : '份', lines: cur && cur.lines && cur.lines.length ? cur.lines.map(x => ({ ...x })) : [{ fi: '', qty: '' }] }; kRcModal(); break;
+    }
+    case 'k-rc-add': kRcSync(); k.rc.lines.push({ fi: '', qty: '' }); kRcModal(); break;
+    case 'k-rc-del': kRcSync(); k.rc.lines.splice(+d.v, 1); kRcModal(); break;
+    case 'k-rc-save': {
+      if (!isOwner()) return toast('只有店長可以修改配方', 'err');
+      kRcSync(); const lines = k.rc.lines.filter(x => x.fi || String(x.qty).trim()); if (lines.some(x => !x.fi || !(+x.qty > 0))) return toast('每一列都要選食材並填大於 0 的用量', 'err');
+      if (new Set(lines.map(x => x.fi)).size !== lines.length) return toast('同一種食材請合併成一列', 'err');
+      if (!/^[A-Za-z0-9_\-]{1,61}$/.test(k.rc.t)) return toast('這個品項編號不能設定配方', 'err');
+      const id = 'rc_' + k.rc.t, cur = cfg1(id); a.disabled = true;
+      await hubPut('config', id, { target: k.rc.t, name: k.rc.name, lines: lines.map(x => ({ fi: x.fi, qty: r3(x.qty) })), by: me, at: Date.now() }, cur ? cur._v : 0); await loadAll();
+      closeModal(); render(); toast('已儲存' + (k.rc.prep ? '備料用料' : '配方'), 'ok'); break;
+    }
+    default: break;
+  }
+}
+
 function viewLogin() {
   return `<div class="login card"><div class="logo" style="margin:0 auto 12px;width:56px;height:56px">LOGO</div><h1 style="font-size:24px;margin:0">慢著 MANZHE 員工入口</h1><p style="color:var(--text-secondary);margin:4px 0 16px">一次登入：工作台・開台系統・簽核・排班・表單全部通用</p>
   <div class="opts">${S.publicStaff.map(x => `<button class="opt ${S.pick === x.no ? 'on' : ''}" data-a="pick" data-v="${esc(x.no)}">${esc(x.name)}<div class="num" style="font-size:11px;color:var(--text-muted)">${x.role === 'owner' || x.role === 'lead' ? ROLE_LB[x.role] : esc(x.no)}</div></button>`).join('') || (sb ? '<div class="skel" style="width:120px;height:44px"></div>' : '尚未設定伺服器')}</div>
@@ -1115,18 +1674,19 @@ function render() {
   if (!S.token) { $('root').innerHTML = viewLogin(); return; }
   if ((OWNER_PAGES.includes(S.page) && !isOwner()) || (S.page === 'approvals' && !isLead())) S.page = 'home';
   const [g, t] = TITLE[S.page] || TITLE.home, bd = S.loaded ? badges() : {};
-  const body = !S.loaded ? `<div class="card">${[...Array(6)].map(() => '<div class="skel" style="margin:14px 0"></div>').join('')}</div>` : ({ home: pgHome, perm: pgPerm, handover: pgHandover, notices: pgNotices, requests: pgRequests, forms: pgForms, schedule: pgSchedule, attendance: pgAttendance, approvals: pgApprovals, dash: pgDash, staff: pgStaff, members: pgMembers, punches: pgPunches, items: pgItems, report: pgReport }[S.page] || pgHome)();
-  const fa = document.activeElement, focus = fa && fa.id, pos = focus === 'fq' ? fa.selectionStart : null, scroll = document.querySelector('main') ? document.querySelector('main').scrollTop : 0;
+  const body = !S.loaded ? `<div class="card">${[...Array(6)].map(() => '<div class="skel" style="margin:14px 0"></div>').join('')}</div>` : ({ krecv: pgKRecv, kexp: pgKExp, kmd: pgKMd, kinv: pgKInv, kitem: pgKItem, home: pgHome, perm: pgPerm, handover: pgHandover, notices: pgNotices, requests: pgRequests, forms: pgForms, schedule: pgSchedule, attendance: pgAttendance, approvals: pgApprovals, dash: pgDash, staff: pgStaff, members: pgMembers, punches: pgPunches, items: pgItems, report: pgReport }[S.page] || pgHome)();
+  const fa = document.activeElement, focus = fa && fa.id, pos = ['fq', 'kq'].includes(focus) ? fa.selectionStart : null, scroll = document.querySelector('main') ? document.querySelector('main').scrollTop : 0;
   $('root').innerHTML = `<div class="app"><nav class="side" aria-label="主選單"><div class="logo-slot"><span class="logo">LOGO</span><div><b>慢著 MANZHE</b><small>員工入口・ERP</small></div></div><div class="nav">
-    ${NAV.filter(n => !n[2] || (n[2] === 'lead' ? isLead() : isOwner())).map(([grp, items]) => `<div class="grp">${grp}</div>` + items.map(([k, ic, lb, ph, bk]) => ph ? `<button class="item" disabled title="${lb}（${ph} 階段）"><span class="ic">${ico(ic)}</span><span class="lb">${lb}</span><span class="soon">${ph}</span></button>` : `<button class="item ${S.page === k ? 'on' : ''}" data-go="${k}" title="${lb}"><span class="ic">${ico(ic)}</span><span class="lb">${lb}</span>${bk && bd[bk] ? `<span class="badge" aria-label="${bd[bk]} 筆">${bd[bk]}</span>` : ''}</button>`).join('')).join('')}
+    ${NAV.filter(n => !n[2] || (n[2] === 'lead' ? isLead() : isOwner())).map(([grp, items]) => `<div class="grp">${grp}</div>` + items.filter(([k]) => !OWNER_PAGES.includes(k) || isOwner()).map(([k, ic, lb, ph, bk]) => ph ? `<button class="item" disabled title="${lb}（${ph} 階段）"><span class="ic">${ico(ic)}</span><span class="lb">${lb}</span><span class="soon">${ph}</span></button>` : `<button class="item ${S.page === k ? 'on' : ''}" data-go="${k}" title="${lb}"><span class="ic">${ico(ic)}</span><span class="lb">${lb}</span>${bk && bd[bk] ? `<span class="badge" aria-label="${bd[bk]} 筆">${bd[bk]}</span>` : ''}</button>`).join('')).join('')}
   </div></nav>
   <header class="top"><button class="btn sm menu-btn" data-a="menu" aria-label="開啟選單">${ico('menu', 18)}</button><div class="crumb">首頁 / ${g} / <b>${t}</b></div><div class="search-wrap"><label class="search"><span>⌕</span><input id="gq" placeholder="搜尋功能、表單、員工${isOwner() ? '、會員' : ''}⋯" aria-label="全域搜尋" autocomplete="off"><kbd>Ctrl K</kbd></label><div class="pal" id="pal" role="listbox"></div></div>
     <div class="user"><button class="btn sm" data-a="apps" title="切換到開台系統">⊞ 系統</button><span class="avatar">${esc((S.me.name || '?').slice(0, 1))}</span><span class="uname">${esc(S.me.name)}<small class="num" style="display:block;color:var(--text-muted);font-size:11px;line-height:1">${esc(S.me.no)}・${ROLE_LB[S.me.role] || '員工'}</small></span><button class="btn sm" data-a="refresh" title="重新讀取" aria-label="重新讀取">↻</button><button class="btn sm" data-a="logout">登出</button></div></header>
-  <main><div class="wrap">${body}</div></main>
+  <main><div class="wrap${S.page[0] === 'k' ? ' kit' : ''}">${body}</div></main>
   <nav class="bnav" aria-label="常用功能">${[['home', 'home', '首頁'], ['schedule', 'calendar', '排班'], isLead() ? ['approvals', 'approve', '簽核', 'appr'] : ['requests', 'edit', '申請', 'myrq'], ['handover', 'cash', '交班', 'ho']].map(([k, ic, lb, bk]) => `<button class="${S.page === k ? 'on' : ''}" data-go="${k}">${ico(ic, 22)}${lb}${bk && bd[bk] ? `<span class="badge">${bd[bk]}</span>` : ''}</button>`).join('')}<button data-a="menu">${ico('menu', 22)}更多</button></nav></div>`;
   document.querySelector('main').scrollTop = scroll;
-  if (focus === 'fq' && $('fq')) { $('fq').focus(); $('fq').setSelectionRange(pos, pos); }
+  if (['fq', 'kq'].includes(focus) && $(focus)) { $(focus).focus(); $(focus).setSelectionRange(pos, pos); }
   if (S.drawer) openDrawer(S.drawer);
+  if (document.querySelector('.lblprev')) kFit(document.querySelector('main'));
 }
 const markSel = (id) => document.querySelectorAll('tbody tr').forEach(tr => tr.classList.toggle('is-sel', !!id && [tr.dataset.rq, tr.dataset.fe, tr.dataset.staff, tr.dataset.member, tr.dataset.order].includes(id)));
 function openDrawer(d) { setTimeout(() => markSel(d.id), 0); const fn = { staff: staffDrawer, order: orderDrawer, member: memberDrawer, rq: rqDrawer, fe: feDrawer, nt: ntDrawer }[d.type]; const h = fn ? fn(d.id) : ''; if (!h) { if (S.drawer && S.drawer.id === d.id) closeDrawer(); return; } const keep = {}; ['dStatus', 'dEmp', 'dReason', 'cmt'].forEach(i => { if ($(i)) keep[i] = $(i).value; }); S.drawer = d; $('drawer').innerHTML = h; if (S.drawer.id === (d.id)) Object.entries(keep).forEach(([i, v]) => { if ($(i)) $(i).value = v; }); $('drawer').classList.add('on'); $('scrim').classList.add('on'); }
@@ -1135,10 +1695,12 @@ function openModal(html, wide, noFocus) { $('modalIn').innerHTML = html; $('moda
 function closeModal() { $('modal').classList.remove('on'); S.fd = null; }
 const go = (p) => { if (p === 'perm') loadAudit(); S.page = p; S.f = { q: '', st: 'all', days: 1 }; S.fv = 'fill'; S.ff = ''; closeDrawer(); const sd = document.querySelector('.side'); if (sd && sd.classList.contains('open')) { sd.classList.remove('open'); $('scrim').classList.remove('on'); } render(); };
 
-document.addEventListener('input', (e) => { if (/^dn\d+$/.test(e.target.id) && $('hoTot')) $('hoTot').textContent = money(hoCount().tot); if (e.target.id === 'fq') { S.f.q = e.target.value; render(); } if (e.target.id === 'gq') { S.pq = e.target.value; S.pi = 0; renderPal(); } });
+document.addEventListener('input', (e) => { if (/^dn\d+$/.test(e.target.id) && $('hoTot')) $('hoTot').textContent = money(hoCount().tot); if (e.target.id === 'fq') { S.f.q = e.target.value; render(); } if (e.target.id === 'kq') { S.k.q = e.target.value; render(); } if (e.target.id === 'gq') { S.pq = e.target.value; S.pi = 0; renderPal(); } });
 document.addEventListener('change', (e) => {
   const id = e.target.id;
   if (id === 'rDate') { S.rf.date = e.target.value; render(); }
+  if (id === 'kVexp') { S.k.vexp = e.target.value; render(); }
+  if (id === 'kEexp') { S.k.eexp = e.target.value; render(); }
   if (id === 'attWho') { S.att.who = e.target.value; render(); }
   if (id === 'ffSel') { S.ff = e.target.value; render(); }
   if (['otD', 'otF', 'otT'].includes(id) && $('otH')) $('otH').value = otHours($('otD').value, $('otF').value, $('otT').value);
@@ -1151,6 +1713,7 @@ document.addEventListener('pointerdown', (e) => { const b = e.target.closest('[d
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if ($('modal').classList.contains('on')) closeModal(); else closeDrawer(); }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && $('gq')) { e.preventDefault(); $('gq').focus(); }
+  if (e.target.id === 'kq' && e.key === 'Enter') { e.preventDefault(); kScan(e.target.value); return; }
   if (e.target.id === 'gq') {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); S.pi = (S.pi + (e.key === 'ArrowDown' ? 1 : -1) + Math.max(1, S.pal.length)) % Math.max(1, S.pal.length); renderPal(); return; }
     if (e.key === 'Enter') { e.preventDefault(); if (S.pal.length) runPal(S.pi); else toast('找不到「' + e.target.value.trim() + '」'); return; }
@@ -1185,6 +1748,7 @@ document.addEventListener('click', async (e) => {
   }
   const d = a.dataset;
   try {
+    if (d.a.slice(0, 2) === 'k-') { await kAct(d, a); return; }
     switch (d.a) {
       case 'pick': S.pick = d.v; S.pin = ''; render(); break;
       case 'key': S.pin = d.v === 'C' ? '' : d.v === '⌫' ? S.pin.slice(0, -1) : (S.pin + d.v).slice(0, 8); render(); break;
@@ -1354,7 +1918,7 @@ window.addEventListener('storage', async (e) => {
   if (!e.newValue && S.me && old && old.me && old.me.no === S.me.no) { logout(true); toast('已在其他視窗登出'); }
   else if (e.newValue && !S.token) { const o = SSO.read(); if (o) { S.token = o.token; S.me = { no: o.me.no, name: o.me.name, role: roleOf(o.me.role) }; S.viaSso = true; keepSession(); render(); await loadAll(); render(); } }
 });
-(async () => { render(); if (!sb) return; await loadPublic(); render(); if (S.token && await checkToken()) { await loadAll(); render(); } setInterval(async () => { if (S.token && !document.hidden && !$('modal').classList.contains('on')) { await loadAll(); const ae = document.activeElement; if (ae && (ae.id === 'fq' || ae.id === 'gq' || ae.closest('#drawer'))) return; render(); } }, 15000); })();
+(async () => { render(); if (!sb) return; await loadPublic(); render(); if (S.token && await checkToken()) { await loadAll(); render(); } setInterval(async () => { if (S.token && !document.hidden && !$('modal').classList.contains('on')) { await loadAll(); const ae = document.activeElement; if (ae && (['fq', 'gq', 'kq', 'kVexp', 'kEexp'].includes(ae.id) || ae.closest('#drawer'))) return; render(); } }, 15000); })();
 }
 </script>
 </body>
