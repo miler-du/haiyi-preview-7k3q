@@ -371,7 +371,8 @@ const ROLE_LB = { owner: '店長', lead: '值班幹部', staff: '員工' };
 const roleOf = (r) => ['owner', 'lead'].includes(r) ? r : 'staff';
 const sb = (C.url && C.key && window.supabase) ? window.supabase.createClient(C.url, C.key, { auth: { persistSession: false } }) : null;
 const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
-const S = { rf: { date: '', st: 'all' }, page: 'home', sh: { off: 0, brush: 'A', edit: null }, att: { r: 'week', who: '' }, fv: 'fill', ff: '', ap: 'todo', nf: 'live', pq: '', pi: 0, pal: [], fd: null, token: null, me: null, pick: null, pin: '', busy: false, loaded: false, publicStaff: [], staff: [], docs: { members: [], punches: [], sessions: [], orders: [], pays: [], config: [] }, f: { q: '', st: 'all', days: 1 }, drawer: null, reveal: {} };
+const DEEP = (() => { try { const g = new URLSearchParams(location.search).get('go'); return ['krecv', 'kexp', 'kmd', 'kinv', 'kitem'].includes(g) ? g : null; } catch (e) { return null; } })();   // 從廚房工作台直接開到對應頁
+const S = { rf: { date: '', st: 'all' }, page: DEEP || 'home', sh: { off: 0, brush: 'A', edit: null }, att: { r: 'week', who: '' }, fv: 'fill', ff: '', ap: 'todo', nf: 'live', pq: '', pi: 0, pal: [], fd: null, token: null, me: null, pick: null, pin: '', busy: false, loaded: false, publicStaff: [], staff: [], docs: { members: [], punches: [], sessions: [], orders: [], pays: [], config: [] }, f: { q: '', st: 'all', days: 1 }, drawer: null, reveal: {} };
 // 單一登入：本分頁先用自己的登入；沒有就沿用同網域其他頁（開台系統或另一個工作台分頁）的登入
 const SSO = {
   read: () => { try { const o = JSON.parse(localStorage.getItem('mz-sso') || 'null'); return o && o.token && o.me && o.me.no && o.exp > Date.now() ? o : null; } catch (e) { return null; } },
@@ -1213,68 +1214,85 @@ const kUnitP = (f) => !!(f && f.pu && +f.pconv > 1);
 const kCodeTxt = (c) => String(c || '').replace(/^(\d{4})(\d{4})$/, '$1-$2');
 const kPct = (p) => (p % 10 ? p : p / 10) + ' 折';
 function kNewCode() { const d = new Date(), md = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'), used = new Set(cfgList('lt_').map(l => l.code)); let c; do { c = md + String(Math.floor(Math.random() * 1e4)).padStart(4, '0'); } while (used.has(c)); return c; }
-function kSt(l, f, now) { const left = l.exp - now; if (left <= 0) return 'x'; if (left <= 2 * 36e5) return 'h'; const eod = new Date(now); eod.setHours(23, 59, 59, 999); return l.exp <= eod.getTime() || (f && +f.warn > 0 && left <= f.warn * 36e5) ? 'w' : 'ok'; }
+const kSt = (l, f, now) => KCORE.status(l, f, now);
 
 // ---------- 庫存引擎：依時間重播所有批號、銷售與異動（先到期先出，過期批號不再扣） ----------
+// ===== 共用庫存引擎：工作台（ERP）與開台系統 B 廚房台用同一份，build.py 會把這段放進兩邊 =====
+// 依時間重播批號、開台系統銷售×配方與異動，先到期先扣，已過期的批號不再扣用
+const KCORE = (() => {
+  const d2 = (n) => String(n).padStart(2, '0');
+  const ymd = (t) => { const d = new Date(t); return d.getFullYear() + '-' + d2(d.getMonth() + 1) + '-' + d2(d.getDate()); };
+  const lifeMs = (f) => (+f.life || 0) * (f.lifeU === 'h' ? 36e5 : 864e5);
+  const unitP = (f) => !!(f && f.pu && +f.pconv > 1);
+  const MADE = ['accepted', 'ready', 'served'];   // 已接單（含待送餐、已送達）才扣庫存；等待接單、退回不扣
+  function status(l, f, now) { const left = l.exp - now; if (left <= 0) return 'x'; if (left <= 2 * 36e5) return 'h'; const eod = new Date(now); eod.setHours(23, 59, 59, 999); return l.exp <= eod.getTime() || (f && +f.warn > 0 && left <= f.warn * 36e5) ? 'w' : 'ok'; }
+  function eng(cfg, ords, t0) {
+    const pick = (pre) => cfg.filter(d => String(d._id).slice(0, pre.length) === pre);
+    const items = {}, rc = {}, lots = {}, byFi = {}, st = {}, ev = [];
+    pick('fi_').forEach(f => items[f._id] = f);
+    pick('rc_').forEach(r => rc[r._id.slice(3)] = (r.lines || []).filter(x => items[x.fi] && +x.qty > 0));
+    pick('lt_').forEach(l => { if (!items[l.fi]) return; const o = { ...l, id: l._id, rem: 0, sold: 0, out: 0, disc: 0, gone: 0, adj: 0, chk: null, chkBy: '' }; lots[o.id] = o; (byFi[o.fi] = byFi[o.fi] || []).push(o); });
+    Object.values(byFi).forEach(a => a.sort((x, y) => x.exp - y.exp || x.at - y.at));
+    const F = (id) => st[id] || (st[id] = { day: {}, short: 0, disc: 0, gone: 0, use: 0, adj: 0, recv: 0, snaps: [], first: Infinity, lot0: Infinity });
+    Object.values(lots).forEach(l => { const s = F(l.fi); s.lot0 = Math.min(s.lot0, +l.at); });
+    const live = (fi, t) => (byFi[fi] || []).filter(l => l.rem > 1e-9 && +l.at <= t && +l.exp > t);
+    const take = (fi, q, t, k) => { let need = q; for (const l of live(fi, t)) { const d = Math.min(l.rem, need); l.rem -= d; l[k] += d; need -= d; if (need <= 1e-9) break; } if (need > 1e-9) F(fi).short += need; };
+    const used = (fi, q, t) => { const s = F(fi), dk = ymd(t); s.day[dk] = (s.day[dk] || 0) + q; s.first = Math.min(s.first, t); };
+    Object.values(lots).forEach(l => ev.push([+l.at, 0, 'lot', l]));
+    ords.forEach(o => { if (MADE.includes(o.status)) ev.push([+o.ts || 0, 1, 'ord', o]); });
+    pick('mv_').forEach(m => ev.push([+m.at || 0, 2, 'mv', m]));
+    for (let i = 28; i >= 1; i--) ev.push([t0 - (i - 1) * 864e5 - 1, 3, 'snap', 0]);   // 每天打烊時的庫存，算回轉天數
+    ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    ev.forEach(([t, , k, x]) => {
+      if (k === 'lot') {
+        x.rem = +x.qty || 0; if (x.src !== 'open') F(x.fi).recv += x.rem;
+        (x.from || []).forEach(s => { const p = lots[s.lot]; if (!p) return; const d = Math.min(p.rem, +s.qty || 0); p.rem -= d; p.out += d; if (x.src === 'make') used(p.fi, d, t); });
+      } else if (k === 'ord') {
+        (x.lines || []).forEach(ln => { if (ln.refunded) return; (rc[ln.id] || []).forEach(r => { const q = (+r.qty) * (+ln.q || 1); used(r.fi, q, t); if (t >= F(r.fi).lot0) take(r.fi, q, t, 'sold'); }); });
+      } else if (k === 'mv') {
+        const l = lots[x.lot];
+        if (x.kind === 'discard' && l) { const d = Math.min(l.rem, +x.qty || 0); l.rem -= d; l.disc += d; F(l.fi).disc += d; }
+        else if (x.kind === 'close' && l) { F(l.fi).gone += l.rem; used(l.fi, l.rem, t); l.gone += l.rem; l.rem = 0; }
+        else if (x.kind === 'check' && l) { l.chk = t; l.chkBy = x.no; }
+        else if (x.kind === 'use' && items[x.fi]) { const q = +x.qty || 0; take(x.fi, q, t, 'out'); F(x.fi).use += q; used(x.fi, q, t); }
+        else if (x.kind === 'count' && items[x.fi]) { const ls = live(x.fi, t), sys = ls.reduce((a, b) => a + b.rem, 0), diff = (+x.qty || 0) - sys; F(x.fi).adj += diff; if (diff < 0) take(x.fi, -diff, t, 'adj'); else if (diff > 0 && ls.length) ls[ls.length - 1].rem += diff; }
+      } else if (k === 'snap') Object.keys(items).forEach(fi => { if (t >= F(fi).lot0) F(fi).snaps.push(live(fi, t).reduce((a, b) => a + b.rem, 0)); });
+    });
+    const now = Date.now();
+    Object.keys(items).forEach(fi => {
+      const s = F(fi), f = items[fi], ls = byFi[fi] || [];
+      s.on = ls.filter(l => l.rem > 1e-9 && l.exp > now).reduce((a, l) => a + l.rem, 0);
+      s.exp = ls.filter(l => l.rem > 1e-9 && l.exp <= now).reduce((a, l) => a + l.rem, 0);
+      const start = Math.min(s.first, s.lot0), sd = isFinite(start) ? new Date(start).setHours(0, 0, 0, 0) : t0;
+      s.days = Math.max(0, Math.min(28, Math.round((t0 - sd) / 864e5)));
+      const dayQ = (ts) => s.day[ymd(ts)] || 0;
+      s.avg = s.days ? [...Array(s.days)].reduce((a, _, i) => a + dayQ(t0 - (i + 1) * 864e5 + 1), 0) / s.days : null;
+      s.dos = s.avg > 0 ? s.on / s.avg : null;
+      const sn = s.snaps.slice(-s.days); s.turn = s.avg > 0 && sn.length >= 3 ? sn.reduce((a, b) => a + b, 0) / sn.length / s.avg : null;   // 至少 3 天資料才算
+      // 建議叫貨：交期＋叫貨間隔內的用量（同星期幾加權）＋安全庫存 − 目前庫存，進位到進貨單位與箱數
+      const H = (+f.lead || 0) + (+f.cycle || 0);
+      if (!(H > 0)) s.sug = { why: '主檔未設定交期／叫貨間隔' };
+      else if (!(s.avg > 0)) s.sug = { why: s.days ? '近期沒有用量' : '用量資料不足' };
+      else {
+        let dem = 0; for (let j = 0; j < H; j++) { const d = t0 + j * 864e5, smp = [1, 2, 3, 4].map(w => d - w * 7 * 864e5).filter(x => x >= sd && x < t0).map(dayQ); dem += smp.length >= 2 ? (smp.reduce((a, b) => a + b, 0) / smp.length + s.avg) / 2 : s.avg; }
+        dem += (+f.safety || 0) * s.avg;
+        const need = dem - s.on, conv = unitP(f) ? +f.pconv : 1, cs = Math.max(1, +f.case || 1);
+        const p = need > 1e-9 ? Math.ceil(Math.ceil(need / conv - 1e-9) / cs) * cs : 0;
+        const lifeD = f.rule !== 'vendor' && +f.life > 0 ? lifeMs(f) / 864e5 : null;
+        s.sug = { p, base: p * conv, unit: conv > 1 ? f.pu : f.unit, over: lifeD && p * conv > s.avg * lifeD + 1e-9 };
+      }
+    });
+      return { items, rc, lots, byFi, st };
+    }
+  function liveLots(E, now) { return Object.values(E.lots).filter(l => l.rem > 1e-6).map(l => { const f = E.items[l.fi] || {}; return { l, f, s: status(l, f, now) }; }).sort((a, b) => a.l.exp - b.l.exp); }
+  return { eng, status, liveLots, lifeMs, unitP };
+})();
+
 let KM = null;
 function kEng() {
   const cfg = S.docs.config, ords = S.docs.orders, t0 = today0();
   if (KM && KM.cfg === cfg && KM.ords === ords && KM.t0 === t0) return KM;
-  const items = {}, rc = {}, lots = {}, byFi = {}, st = {}, ev = [];
-  cfgList('fi_').forEach(f => items[f._id] = f);
-  cfgList('rc_').forEach(r => rc[r._id.slice(3)] = (r.lines || []).filter(x => items[x.fi] && +x.qty > 0));
-  cfgList('lt_').forEach(l => { if (!items[l.fi]) return; const o = { ...l, id: l._id, rem: 0, sold: 0, out: 0, disc: 0, gone: 0, adj: 0, chk: null, chkBy: '' }; lots[o.id] = o; (byFi[o.fi] = byFi[o.fi] || []).push(o); });
-  Object.values(byFi).forEach(a => a.sort((x, y) => x.exp - y.exp || x.at - y.at));
-  const F = (id) => st[id] || (st[id] = { day: {}, short: 0, disc: 0, gone: 0, use: 0, adj: 0, recv: 0, snaps: [], first: Infinity, lot0: Infinity });
-  Object.values(lots).forEach(l => { const s = F(l.fi); s.lot0 = Math.min(s.lot0, +l.at); });
-  const live = (fi, t) => (byFi[fi] || []).filter(l => l.rem > 1e-9 && +l.at <= t && +l.exp > t);
-  const take = (fi, q, t, k) => { let need = q; for (const l of live(fi, t)) { const d = Math.min(l.rem, need); l.rem -= d; l[k] += d; need -= d; if (need <= 1e-9) break; } if (need > 1e-9) F(fi).short += need; };
-  const used = (fi, q, t) => { const s = F(fi), dk = ymd(new Date(t)); s.day[dk] = (s.day[dk] || 0) + q; s.first = Math.min(s.first, t); };
-  Object.values(lots).forEach(l => ev.push([+l.at, 0, 'lot', l]));
-  ords.forEach(o => { if (o.status === 'accepted' || o.status === 'served') ev.push([+o.ts || 0, 1, 'ord', o]); });
-  cfgList('mv_').forEach(m => ev.push([+m.at || 0, 2, 'mv', m]));
-  for (let i = 28; i >= 1; i--) ev.push([t0 - (i - 1) * 864e5 - 1, 3, 'snap', 0]);   // 每天打烊時的庫存，算回轉天數
-  ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  ev.forEach(([t, , k, x]) => {
-    if (k === 'lot') {
-      x.rem = +x.qty || 0; if (x.src !== 'open') F(x.fi).recv += x.rem;
-      (x.from || []).forEach(s => { const p = lots[s.lot]; if (!p) return; const d = Math.min(p.rem, +s.qty || 0); p.rem -= d; p.out += d; if (x.src === 'make') used(p.fi, d, t); });
-    } else if (k === 'ord') {
-      (x.lines || []).forEach(ln => { if (ln.refunded) return; (rc[ln.id] || []).forEach(r => { const q = (+r.qty) * (+ln.q || 1); used(r.fi, q, t); if (t >= F(r.fi).lot0) take(r.fi, q, t, 'sold'); }); });
-    } else if (k === 'mv') {
-      const l = lots[x.lot];
-      if (x.kind === 'discard' && l) { const d = Math.min(l.rem, +x.qty || 0); l.rem -= d; l.disc += d; F(l.fi).disc += d; }
-      else if (x.kind === 'close' && l) { F(l.fi).gone += l.rem; used(l.fi, l.rem, t); l.gone += l.rem; l.rem = 0; }
-      else if (x.kind === 'check' && l) { l.chk = t; l.chkBy = x.no; }
-      else if (x.kind === 'use' && items[x.fi]) { const q = +x.qty || 0; take(x.fi, q, t, 'out'); F(x.fi).use += q; used(x.fi, q, t); }
-      else if (x.kind === 'count' && items[x.fi]) { const ls = live(x.fi, t), sys = ls.reduce((a, b) => a + b.rem, 0), diff = (+x.qty || 0) - sys; F(x.fi).adj += diff; if (diff < 0) take(x.fi, -diff, t, 'adj'); else if (diff > 0 && ls.length) ls[ls.length - 1].rem += diff; }
-    } else if (k === 'snap') Object.keys(items).forEach(fi => { if (t >= F(fi).lot0) F(fi).snaps.push(live(fi, t).reduce((a, b) => a + b.rem, 0)); });
-  });
-  const now = Date.now();
-  Object.keys(items).forEach(fi => {
-    const s = F(fi), f = items[fi], ls = byFi[fi] || [];
-    s.on = ls.filter(l => l.rem > 1e-9 && l.exp > now).reduce((a, l) => a + l.rem, 0);
-    s.exp = ls.filter(l => l.rem > 1e-9 && l.exp <= now).reduce((a, l) => a + l.rem, 0);
-    const start = Math.min(s.first, s.lot0), sd = isFinite(start) ? new Date(start).setHours(0, 0, 0, 0) : t0;
-    s.days = Math.max(0, Math.min(28, Math.round((t0 - sd) / 864e5)));
-    const dayQ = (ts) => s.day[ymd(new Date(ts))] || 0;
-    s.avg = s.days ? [...Array(s.days)].reduce((a, _, i) => a + dayQ(t0 - (i + 1) * 864e5 + 1), 0) / s.days : null;
-    s.dos = s.avg > 0 ? s.on / s.avg : null;
-    const sn = s.snaps.slice(-s.days); s.turn = s.avg > 0 && sn.length >= 3 ? sn.reduce((a, b) => a + b, 0) / sn.length / s.avg : null;   // 至少 3 天資料才算
-    // 建議叫貨：交期＋叫貨間隔內的用量（同星期幾加權）＋安全庫存 − 目前庫存，進位到進貨單位與箱數
-    const H = (+f.lead || 0) + (+f.cycle || 0);
-    if (!(H > 0)) s.sug = { why: '主檔未設定交期／叫貨間隔' };
-    else if (!(s.avg > 0)) s.sug = { why: s.days ? '近期沒有用量' : '用量資料不足' };
-    else {
-      let dem = 0; for (let j = 0; j < H; j++) { const d = t0 + j * 864e5, smp = [1, 2, 3, 4].map(w => d - w * 7 * 864e5).filter(x => x >= sd && x < t0).map(dayQ); dem += smp.length >= 2 ? (smp.reduce((a, b) => a + b, 0) / smp.length + s.avg) / 2 : s.avg; }
-      dem += (+f.safety || 0) * s.avg;
-      const need = dem - s.on, conv = kUnitP(f) ? +f.pconv : 1, cs = Math.max(1, +f.case || 1);
-      const p = need > 1e-9 ? Math.ceil(Math.ceil(need / conv - 1e-9) / cs) * cs : 0;
-      const lifeD = f.rule !== 'vendor' && +f.life > 0 ? kLifeMs(f) / 864e5 : null;
-      s.sug = { p, base: p * conv, unit: conv > 1 ? f.pu : f.unit, over: lifeD && p * conv > s.avg * lifeD + 1e-9 };
-    }
-  });
-  KM = { cfg, ords, t0, items, rc, lots, byFi, st };
+  KM = { cfg, ords, t0, ...KCORE.eng(cfg, ords, t0) };
   return KM;
 }
 const kStat = (fi) => (kEng().st[fi] || { on: 0, exp: 0, short: 0 });
@@ -1756,7 +1774,7 @@ document.addEventListener('click', async (e) => {
         if (!S.pick || S.pin.length < 4) return toast('請選擇店長並輸入 PIN', 'err');
         S.busy = true; const pin = S.pin; S.pin = ''; render();
         try { const r = await rpc('staff_login', { p_no: S.pick, p_pin: pin, p_client: 'erp' });
-          S.token = r.token || 'compat'; S.me = { no: r.no, name: r.name, role: roleOf(r.role) }; S.viaSso = false; S.page = 'home'; keepSession(); SSO.write(S.token, S.me); render(); await loadAll(); }
+          S.token = r.token || 'compat'; S.me = { no: r.no, name: r.name, role: roleOf(r.role) }; S.viaSso = false; S.page = DEEP || 'home'; keepSession(); SSO.write(S.token, S.me); render(); await loadAll(); }
         finally { S.busy = false; render(); } break; }
       case 'logout': logout(); toast('已登出（開台系統也一併登出）', 'ok'); break;
       case 'apps': appsModal(); break;
