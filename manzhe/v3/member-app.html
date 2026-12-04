@@ -430,8 +430,9 @@ function makeSB(cfg) {
     .subscribe((s) => { if (s === 'SUBSCRIBED') { status('live'); loadAll().catch(() => {}); } else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') status('poll'); });
   // 廚房平板在線（Presence）：B 台登入後回報，A 台據此判斷廚房是否離線；不寫資料庫、不進操作紀錄
   let pres = null;
-  const kdsTrack = () => { if (pres && IS_KDS && U.auth) pres.track({ role: 'kds', no: U.auth, at: Date.now() }).catch(() => {}); };
-  try {
+  // 只有自己也 track 才收得到別人的在線狀態，所以 A 台以 pos、B 台未登入以 kds-lock 回報；只有登入中的 B 台算「廚房在線」
+  const kdsTrack = () => { if (pres) pres.track({ role: IS_KDS ? (U.auth ? 'kds' : 'kds-lock') : 'pos', no: U.auth || '', at: Date.now() }).catch(() => {}); };
+  if (cfg.view === 'pos' || cfg.view === 'kds') try {
     pres = sb.channel('mz-presence', { config: { presence: { key: cfg.client + '-' + Math.random().toString(36).slice(2, 8) } } });
     pres.on('presence', { event: 'sync' }, () => { const all = Object.values(pres.presenceState() || {}).flat(), n = all.filter(x => x && x.role === 'kds').length; KP.n = n; if (n) { KP.state = 'online'; KP.off = 0; } else if (KP.state !== 'offline') { KP.state = 'offline'; KP.off = Date.now(); } schedule(); })
       .subscribe((s) => { if (s === 'SUBSCRIBED') kdsTrack(); else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') { KP.state = 'unknown'; schedule(); } });
@@ -442,7 +443,7 @@ function makeSB(cfg) {
   window.addEventListener('online', () => loadAll().catch(() => {}));
   return {
     ready: loadAll, onStatus: (f) => stSubs.push(f),
-    kds: (on) => { if (!pres) return; if (on) kdsTrack(); else pres.untrack().catch(() => {}); },
+    kds: () => kdsTrack(),
     detect: () => MZ.detect(sb, cfg.client),
     login: async (no, pin) => { const r = MZ.server ? await call('staff_login', { p_no: no, p_pin: pin, p_client: cfg.client }) : await MZ.login(no, pin).catch(e => { throw errOf(e); }); try { sessionStorage.setItem('mz-token', r.token || 'compat'); } catch (e) {} return r; },
     verify: (no, pin) => MZ.server ? call('staff_verify', { p_no: no, p_pin: pin }) : MZ.verify(no, pin).catch(e => { throw errOf(e); }),
@@ -848,7 +849,7 @@ const ACT = {
     db.login(s.id, pin).then(r => { U.auth = r.no; try { sessionStorage.setItem('haiyi-hub-staff', r.no); SSO.write(sessionStorage.getItem('mz-token'), { no: r.no, name: r.name, role: r.role || (s.role || 'staff') }); } catch (e) {} toast(r.name + ' 已登入'); if (db && db.kds) db.kds(true); schedule(); })
       .catch(e => { toast(e.text || 'PIN 不正確'); schedule(); });
   },
-  'logout': () => { if (db && db.kds) db.kds(false); SSO.clear(U.auth); U.auth = null; try { sessionStorage.removeItem('haiyi-hub-staff'); sessionStorage.removeItem('mz-token'); } catch (e) {} },
+  'logout': () => { SSO.clear(U.auth); U.auth = null; if (db && db.kds) db.kds(); try { sessionStorage.removeItem('haiyi-hub-staff'); sessionStorage.removeItem('mz-token'); } catch (e) {} },
   'tab': (v) => { U.tab = v; }, 'dev': () => { U.dev = true; }, 'dev-close': () => { U.dev = false; },
   'seat': (l) => {
     if (U.zoneMode && U.zd) { const i = U.zd.seats.indexOf(l); if (i >= 0) U.zd.seats.splice(i, 1); else U.zd.seats.push(l); return; }
@@ -1293,12 +1294,12 @@ render();
   db = makeSB(cfg); mode = 'db'; setConn(false, '連線伺服器中…');
   COLS.forEach(col => db.collection(col).onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { if (d.exists) o[d.id] = d.data(); }); D[col] = o; schedule(); }));
   db.onStatus((s, loaded) => { if (loaded) HUB.loaded = true; }); db.onStatus((s, loaded) => setConn(loaded && s !== 'down', !loaded ? '連線伺服器中…' : s === 'live' ? '伺服器已連線・多裝置即時同步' : s === 'down' ? '伺服器連線中斷，重試中…' : '伺服器已連線・每 4 秒同步'));
-  window.__mzExpired = () => { SSO.clear(U.auth); U.auth = null; try { sessionStorage.removeItem('haiyi-hub-staff'); sessionStorage.removeItem('mz-token'); } catch (e) {} schedule(); };
+  window.__mzExpired = () => { SSO.clear(U.auth); U.auth = null; if (db && db.kds) db.kds(); try { sessionStorage.removeItem('haiyi-hub-staff'); sessionStorage.removeItem('mz-token'); } catch (e) {} schedule(); };
   if (U.auth && !(() => { try { return sessionStorage.getItem('mz-token'); } catch (e) { return null; } })()) window.__mzExpired();
   if (POS_VIEW) window.addEventListener('storage', (e) => {
     if (e.key !== 'mz-sso') return; let old = null; try { old = JSON.parse(e.oldValue || 'null'); } catch (x) {}
-    if (!e.newValue && U.auth && old && old.me && old.me.no === U.auth) { U.auth = null; try { sessionStorage.removeItem('haiyi-hub-staff'); sessionStorage.removeItem('mz-token'); } catch (x) {} toast('已在其他視窗登出'); schedule(); }
-    else if (e.newValue && !U.auth && SSO.adopt()) { toast(staffName(U.auth) + ' 已從工作台登入'); schedule(); }
+    if (!e.newValue && U.auth && old && old.me && old.me.no === U.auth) { U.auth = null; try { sessionStorage.removeItem('haiyi-hub-staff'); sessionStorage.removeItem('mz-token'); } catch (x) {} toast('已在其他視窗登出'); if (db && db.kds) db.kds(); schedule(); }
+    else if (e.newValue && !U.auth && SSO.adopt()) { toast(staffName(U.auth) + ' 已從工作台登入'); if (db && db.kds) db.kds(); schedule(); }
   });
   try { await db.detect(); } catch (e) {}
   const loadStaff = () => db.staff().then(list => { if (list && list.length) { STAFF = list.map(x => ({ id: x.no, no: x.no, name: x.name, role: x.role })); schedule(); } if (U.auth) db.stillActive(U.auth).then(ok => { if (!ok) { window.__mzExpired(); toast('帳號已停用，請洽店長'); } }); }).catch(() => {});
