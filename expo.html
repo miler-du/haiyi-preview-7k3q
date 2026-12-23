@@ -6,10 +6,10 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#060913">
 <title>HAIYI FX｜在用真錢之前，先練習風險</title>
-<meta name="description" content="HAIYI FX：以真實行情、100% 虛擬資金打造的外匯與黃金風險紀律練習平台。">
+<meta name="description" content="HAIYI FX：以示範行情與 100% 虛擬資金打造的外匯與黃金風險紀律練習平台。">
 <meta property="og:title" content="HAIYI FX｜在用真錢之前，先練習風險">
 <meta property="og:description" content="外匯與黃金模擬平台・100% 虛擬資金・風險紀律訓練">
-<meta property="og:image" content="assets/poster_new.jpg">
+<meta property="og:image" content="assets/v9_poster.jpg">
 <link rel="icon" href="assets/logo.png">
 <style>
 :root{--bg:#060913;--card:#0d1428;--line:rgba(120,150,210,.22);--cy:#00C7E6;--cy2:#3FD6F2;--pu:#A23BFF;--tx:#E6EDF7;--mu:#8FA0BD;--ok:#3fb950;--er:#ff6b81}
@@ -29,6 +29,26 @@ h1 em{font-style:normal;color:var(--cy2)}
 .lead{color:#C9D4E6;margin-top:12px;font-size:16px}
 .vid{margin:22px auto 0;width:min(78%,300px);border-radius:26px;overflow:hidden;border:6px solid #0d1426;box-shadow:0 0 0 1.5px rgba(140,170,230,.45),0 24px 60px rgba(0,0,0,.6);background:#000}
 .vid video{display:block;width:100%;height:auto}
+.vid.wide{width:100%;border-radius:14px;border:4px solid #0d1426;aspect-ratio:8/5}
+.vid.wide video{height:100%;object-fit:cover}
+.cap{font-size:12px;color:var(--mu);text-align:center;margin-top:8px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;vertical-align:2px;margin-left:6px;white-space:nowrap}
+.tag.dev{color:#E9D5FF;background:rgba(162,59,255,.18);border:1px solid rgba(162,59,255,.5)}
+.tag.live{color:#B6F4FF;background:rgba(0,199,230,.14);border:1px solid rgba(0,199,230,.5)}
+.tag.plan{color:#C9D4E6;background:rgba(143,160,189,.12);border:1px solid var(--line)}
+.shots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:14px -20px 0;padding-left:20px;padding-right:20px;-webkit-overflow-scrolling:touch}
+.shots figure{flex:0 0 46%;max-width:200px;scroll-snap-align:start}
+.shots img{width:100%;height:auto;aspect-ratio:390/844;object-fit:cover;object-position:top;border-radius:16px;border:1px solid var(--line);display:block;background:#0b1120}
+.shots figcaption{font-size:12px;color:#C9D4E6;margin-top:6px;text-align:center}
+.wideshot{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block;margin-top:14px}
+.log{list-style:none;margin-top:16px;border-left:2px solid rgba(0,199,230,.4);padding-left:16px}
+.log li{position:relative;padding:0 0 14px}
+.log li:before{content:"";position:absolute;left:-22px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--cy)}
+.log li.now:before{background:var(--cy)}
+.log b{display:block;font-size:15px}
+.log span.d{font-size:12px;color:var(--cy2);font-weight:700;letter-spacing:.04em}
+.log p{font-size:14px;color:var(--mu)}
+.note{font-size:12px;color:var(--mu);margin-top:6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;justify-content:center}
 .chip{font-size:12px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);color:#C9D4E6;background:rgba(13,20,40,.7)}
 .chip b{color:var(--cy2)}
@@ -66,25 +86,47 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:16px 20px 28px;f
 </style>
 </head>
 <body>
-<header><img src="assets/logo.png" alt="HAIYI"><b>HAIYI FX</b><span>海奕智研科技籌備處</span></header>
+<header><img src="assets/logo.png" alt="HAIYI"><b>HAIYI FX</b><span>海奕智研科技團隊</span></header>
 <main class="wrap">
  <div class="hero">
   <div class="k">FOREX & GOLD SIMULATOR</div>
   <h1>在用真錢之前，<br><em>先練習風險。</em></h1>
-  <p class="lead">以真實行情、100% 虛擬資金打造的外匯與黃金練習平台。用段位、積分與賽事，把「風險紀律」練成習慣。</p>
-  <div class="vid"><video src="assets/demo_new.mp4" poster="assets/poster_new.jpg" autoplay muted loop playsinline preload="metadata"></video></div>
+  <p class="lead">內建示範行情與 100% 虛擬資金的外匯與黃金練習平台。用段位、積分與賽事，把「風險紀律」練成習慣。</p>
+  <div class="vid wide"><video src="assets/v9_960.mp4" poster="assets/v9_poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="HAIYI FX 電腦專業版操作畫面"></video></div>
+  <p class="cap">電腦專業版・開發中預覽（2026-12-24）・畫面為示範行情與虛擬資金</p>
   <div class="chips">
    <span class="chip"><b>100%</b> 虛擬資金</span>
    <span class="chip">繁中・EN・日本語・한국어</span>
    <span class="chip">嘖嘖提案 <b>#26189</b> 已過審</span>
-   <span class="chip">2027 Q1 首屆風險紀律模擬賽</span>
+   <span class="chip">2027 Q1 首屆風險紀律模擬賽（規劃中）</span>
   </div>
  </div>
+
+ <section id="progress">
+  <h2>持續更新中</h2>
+  <p class="note">我們每天都在改版。以下是最近一週的進度，標示「開發中」的功能還在內部測試，尚未開放。</p>
+  <img class="wideshot" loading="lazy" src="assets/v9_overview.webp" width="1200" height="750" alt="電腦專業版總覽：淨值、浮動損益、可用保證金、連續有設停損四張卡片，以及風控儀表與報價瀑布">
+  <p class="cap">總覽畫面：帳戶數字、風控儀表、報價瀑布一次看完（虛擬資金）</p>
+  <div class="shots" aria-label="手機版畫面，可左右滑動">
+   <figure><img loading="lazy" src="assets/v9_m1.webp" width="390" height="844" alt="手機風控面板：四個風控儀表"><figcaption>風控儀表</figcaption></figure>
+   <figure><img loading="lazy" src="assets/v9_m2.webp" width="390" height="844" alt="手機報價瀑布與四大市場交易時段"><figcaption>報價瀑布與交易時段</figcaption></figure>
+   <figure><img loading="lazy" src="assets/v9_m3.webp" width="390" height="844" alt="手機技術指標選單，每項有小圖與一句說明"><figcaption>技術指標</figcaption></figure>
+   <figure><img loading="lazy" src="assets/v9_m4.webp" width="390" height="844" alt="手機型態畫線工具選單"><figcaption>畫線工具</figcaption></figure>
+  </div>
+  <p class="cap">手機版・左右滑動看更多</p>
+  <ol class="log">
+   <li class="now"><span class="d">12/24</span><b>左側選單與總覽<span class="tag dev">開發中</span></b><p>交易台、總覽、看圖一鍵切換；商品變得比平常活躍時，提醒先看點差。</p></li>
+   <li><span class="d">12/24</span><b>情境題<span class="tag dev">開發中</span></b><p>數據公布前的準備、歷史事件回顧。不猜漲跌、不計分，只練事前準備。</p></li>
+   <li><span class="d">12/23</span><b>報價瀑布、交易時段地球、四個風控儀表<span class="tag dev">開發中</span></b><p>保證金比例、持倉風險、目前回撤、有設停損的比例，隨時看得見。</p></li>
+   <li><span class="d">12/23</span><b>15 種畫線工具、6 種 K 線配色<span class="tag dev">開發中</span></b><p>新增安德魯音叉、平行通道、風險報酬框等；快捷鍵可以自己設定。</p></li>
+   <li><span class="d">12/23</span><b>完整版 1.0 預覽<span class="tag live">已上線</span></b><p>Google 登入＋專屬邀請碼，開始邀請第一批數據用戶。</p></li>
+  </ol>
+ </section>
 
  <section>
   <h2>三個亮點</h2>
   <div class="feat"><img loading="lazy" src="assets/n_rank.jpg" alt="段位挑戰畫面"><div><h3>段位挑戰與證書</h3><p>依風險控制與紀律評分，而不是只看賺多少。證書可以分享，天生適合賽事與社群活動。</p></div></div>
-  <div class="feat"><img loading="lazy" src="assets/n_m_order.jpg" alt="下單前風險試算畫面"><div><h3>下單前風險試算</h3><p>送出前就看見保證金、點差與最多會虧多少。新手第一次就懂風險在哪裡。</p></div></div>
+  <div class="feat"><img loading="lazy" class="wide" style="object-position:center 42%" src="assets/v9_order.webp" alt="下單前風險試算畫面：所需保證金與停損提醒"><div><h3>下單前風險試算</h3><p>送出前就看見保證金、點差與最多會虧多少。新手第一次就懂風險在哪裡。</p></div></div>
   <div class="feat"><img loading="lazy" class="wide" src="assets/learn.jpg" alt="HAIYI 學院篩選畫面"><div><h3>HAIYI 學院</h3><p>像找房子一樣篩選教學：商品 × 主題 × 程度 × 形式。學完一鍵回到模擬器練習。</p></div></div>
  </section>
 
@@ -123,11 +165,11 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:16px 20px 28px;f
 
  <div class="contact">
   <b>翁于彬 Ethen｜創辦人</b>
-  <p>海奕智研科技籌備處（HAIYI TECH）</p>
+  <p>海奕智研科技團隊</p>
   <p><a href="mailto:ethen@haiyi-tech.com">ethen@haiyi-tech.com</a></p>
  </div>
 </main>
-<footer>HAIYI FX 為教育用途之模擬交易工具，所有交易皆使用虛擬資金，不提供真實交易、代客操作或投資建議；模擬結果不代表實際交易績效。外匯與黃金保證金交易具高度風險。</footer>
+<footer>HAIYI FX 為教育用途之模擬交易工具，所有交易皆使用虛擬資金，範例行情為示範資料或過去行情，不提供真實交易、代客操作或投資建議；模擬結果不代表實際交易績效。外匯與黃金保證金交易具高度風險。<br><br>© 2026 海奕智研科技團隊</footer>
 
 <script>
 (function(){
