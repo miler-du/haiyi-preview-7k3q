@@ -35,7 +35,7 @@ h2{font-size:15px;margin:26px 0 8px}
 <h1>現場專屬 QR</h1>
 <p class="s">遇到廠商時，輸入對方代碼，當場產生專屬 QR。對方掃描後的瀏覽與候補登記，都會在 GA 和候補名單中標記這個代碼。不需要網路。</p>
 <label>連到哪個頁面</label>
-<div id="seg"><button type="button" data-d="expo" class="on">展會頁</button><button type="button" data-d="home">官方主頁</button></div>
+<div id="seg"><button type="button" data-d="expo" class="on">展會頁</button><button type="button" data-d="home">招募頁</button></div>
 <p class="s" id="dh" style="margin-top:6px">展會頁：給廠商窗口，10 秒看完，有候補登記（可算轉換）。</p>
 <label for="nm">公司名稱（顯示在 QR 下方，只存在這台手機）</label>
 <input id="nm" placeholder="例如：遊戲橘子">
@@ -2349,7 +2349,7 @@ var qrcode = function() {
 </script>
 <script>
 (function(){
-  var DEST={expo:['https://miler-du.github.io/haiyi-preview-7k3q/expo.html','展會頁','展會頁：給廠商窗口，10 秒看完，有候補登記（可算轉換）。'],home:['https://miler-du.github.io/haiyi-preview-7k3q/','官方主頁','官方主頁：完整的產品介紹，適合想深入了解的人；只有 GA 流量數據，沒有候補登記。']},KEY='haiyi_qr_list',dest='expo';
+  var DEST={expo:['https://miler-du.github.io/haiyi-preview-7k3q/expo.html','展會頁','展會頁：給廠商窗口，10 秒看完，有候補登記（可算轉換）。'],home:['https://miler-du.github.io/haiyi-preview-7k3q/support.html','招募頁','招募頁：給支持者看的完整介紹。嘖嘖二審通過、正式發布後才使用，展場請選展會頁。']},KEY='haiyi_qr_list',dest='expo';
   document.getElementById('seg').onclick=function(e){var b=e.target.closest('button');if(!b)return;dest=b.dataset.d;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});document.getElementById('dh').textContent=DEST[dest][2]};
   var nm=document.getElementById('nm'),cd=document.getElementById('cd'),err=document.getElementById('err');
   function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
