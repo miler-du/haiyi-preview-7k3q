@@ -9,7 +9,7 @@
 <meta name="description" content="HAIYI FX：以示範行情與 100% 虛擬資金打造的外匯與黃金風險紀律練習平台。">
 <meta property="og:title" content="HAIYI FX｜在用真錢之前，先練習風險">
 <meta property="og:description" content="外匯與黃金模擬平台・100% 虛擬資金・風險紀律訓練">
-<meta property="og:image" content="assets/v9_poster.jpg">
+<meta property="og:image" content="https://miler-du.github.io/haiyi-preview-7k3q/assets/v9_poster.jpg">
 <link rel="icon" href="assets/logo.png">
 <style>
 :root{--bg:#060913;--card:#0d1428;--line:rgba(120,150,210,.22);--cy:#00C7E6;--cy2:#3FD6F2;--pu:#A23BFF;--tx:#E6EDF7;--mu:#8FA0BD;--ok:#3fb950;--er:#ff6b81}
@@ -48,7 +48,7 @@ h1 em{font-style:normal;color:var(--cy2)}
 .log b{display:block;font-size:15px}
 .log span.d{font-size:12px;color:var(--cy2);font-weight:700;letter-spacing:.04em}
 .log p{font-size:14px;color:var(--mu)}
-.note{font-size:12px;color:var(--mu);margin-top:6px}
+.note{font-size:13px;color:var(--mu);margin:6px 0 14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;justify-content:center}
 .chip{font-size:12px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);color:#C9D4E6;background:rgba(13,20,40,.7)}
 .chip b{color:var(--cy2)}
@@ -83,6 +83,29 @@ button[disabled]{opacity:.6}
 .contact b{display:block;font-size:16px}
 .contact p{font-size:14px;color:var(--mu)}
 footer{border-top:1px solid var(--line);margin-top:24px;padding:16px 20px 28px;font-size:11px;color:#6E7C97;max-width:560px;margin-left:auto;margin-right:auto}
+.btn.pri{background:linear-gradient(90deg,#0089A3,#8A2BE2);border-color:transparent;color:#fff}
+#partner .btn{margin-top:16px}
+a.card{display:block;text-decoration:none;color:inherit}
+a.card:hover{border-color:var(--cy)}
+.contact a,.ck a,footer a{display:inline-block;padding:6px 0}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--cy2);outline-offset:3px}
+section[id]{scroll-margin-top:16px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media(min-width:960px){
+ .wrap,header,footer{max-width:1080px}
+ .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:44px;padding-top:44px;align-content:center;grid-template-rows:auto auto auto auto auto 1fr}
+ .hero>*{grid-column:1}
+ .hero h1{font-size:46px}
+ .hero .vid.wide{grid-column:2;grid-row:1/6;width:100%;margin:0;align-self:center}
+ .hero .cap{grid-column:2;grid-row:6}
+ .hero .chips{justify-content:flex-start}
+ .shots{justify-content:center}
+ .log{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
+ .grid{grid-template-columns:1fr 1fr;gap:16px}.grid.three{grid-template-columns:repeat(3,1fr)}
+ .card{padding:20px 22px}
+ #partner .btn{max-width:320px}
+ #join form{max-width:560px}
+}
 </style>
 </head>
 <body>
@@ -93,7 +116,11 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:16px 20px 28px;f
   <h1>在用真錢之前，<br><em>先練習風險。</em></h1>
   <p class="lead">內建示範行情與 100% 虛擬資金的外匯與黃金練習平台。用段位與積分，把「風險紀律」練成習慣。</p>
   <div class="vid wide"><video src="assets/v9_960.mp4" poster="assets/v9_poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="HAIYI FX 電腦專業版操作畫面"></video></div>
-  <p class="cap">電腦專業版・開發中預覽（2026-12-24）・畫面為示範行情與虛擬資金</p>
+  <p class="cap">電腦專業版實際操作畫面・示範行情與虛擬資金</p>
+  <div class="cta">
+   <a class="btn pri" id="try" href="https://miler-du.github.io/haiyi-fx-beginner/">先試玩新手版（免註冊）</a>
+   <a class="btn" href="#partner">看合作方式</a>
+  </div>
   <div class="chips">
    <span class="chip"><b>100%</b> 虛擬資金</span>
    <span class="chip">繁中・EN・日本語・한국어</span>
@@ -103,7 +130,7 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:16px 20px 28px;f
 
  <section id="progress">
   <h2>持續更新中</h2>
-  <p class="note">我們每天都在改版。以下是最近一週的進度，標示「開發中」的功能還在內部測試，尚未開放。</p>
+  <p class="note">以下功能都已在 HAIYI FX 完整版上線，目前採邀請制試用。</p>
   <img class="wideshot" loading="lazy" src="assets/v9_overview.webp" width="1200" height="750" alt="電腦專業版總覽：淨值、浮動損益、可用保證金、連續有設停損四張卡片，以及風控儀表與報價瀑布">
   <p class="cap">總覽畫面：帳戶數字、風控儀表、報價瀑布一次看完（虛擬資金）</p>
   <div class="shots" aria-label="手機版畫面，可左右滑動">
@@ -114,28 +141,33 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:16px 20px 28px;f
   </div>
   <p class="cap">手機版・左右滑動看更多</p>
   <ol class="log">
-   <li class="now"><span class="d">12/24</span><b>左側選單與總覽<span class="tag dev">開發中</span></b><p>交易台、總覽、看圖一鍵切換；商品變得比平常活躍時，提醒先看點差。</p></li>
-   <li><span class="d">12/24</span><b>情境題<span class="tag dev">開發中</span></b><p>數據公布前的準備、歷史事件回顧。不猜漲跌、不計分，只練事前準備。</p></li>
-   <li><span class="d">12/23</span><b>報價瀑布、交易時段地球、四個風控儀表<span class="tag dev">開發中</span></b><p>保證金比例、持倉風險、目前回撤、有設停損的比例，隨時看得見。</p></li>
-   <li><span class="d">12/23</span><b>15 種畫線工具、6 種 K 線配色<span class="tag dev">開發中</span></b><p>新增安德魯音叉、平行通道、風險報酬框等；快捷鍵可以自己設定。</p></li>
+   <li class="now"><span class="d">12/25</span><b>註冊流程與三份條款<span class="tag live">已上線</span></b><p>Google 登入、基本資料、讀完服務條款與個資告知等三份文件，再輸入邀請碼。只開放年滿 18 歲。</p></li>
+   <li><span class="d">12/24</span><b>風控教學關卡<span class="tag live">已上線</span></b><p>外匯、黃金、美股共 6 關。自己填停損與數量，通過或沒通過都會說明原因。</p></li>
+   <li><span class="d">12/24</span><b>左側選單與總覽<span class="tag live">已上線</span></b><p>交易台、總覽、看圖一鍵切換；商品變得比平常活躍時，提醒先看點差。</p></li>
+   <li><span class="d">12/24</span><b>情境題<span class="tag live">已上線</span></b><p>數據公布前的準備、歷史事件回顧。不猜漲跌、不計分，只練事前準備。</p></li>
+   <li><span class="d">12/23</span><b>報價瀑布、交易時段地球、四個風控儀表<span class="tag live">已上線</span></b><p>保證金比例、持倉風險、目前回撤、有設停損的比例，隨時看得見。</p></li>
+   <li><span class="d">12/23</span><b>15 種畫線工具、6 種 K 線配色<span class="tag live">已上線</span></b><p>新增安德魯音叉、平行通道、風險報酬框等；快捷鍵可以自己設定。</p></li>
    <li><span class="d">12/23</span><b>完整版 1.0 預覽<span class="tag live">已上線</span></b><p>Google 登入＋專屬邀請碼，開始邀請第一批數據用戶。</p></li>
   </ol>
  </section>
 
  <section>
   <h2>三個亮點</h2>
-  <div class="feat"><img loading="lazy" src="assets/n_rank.jpg" alt="段位挑戰畫面"><div><h3>段位挑戰與證書</h3><p>依風險控制與紀律評分，而不是只看賺多少。證書可以分享，天生適合賽事與社群活動。</p></div></div>
+  <div class="feat"><img loading="lazy" src="assets/v91_rank.jpg" alt="段位挑戰畫面：任務看紀律達成率，不看獲利"><div><h3>段位挑戰與證書</h3><p>晉級只看紀律：進場前設停損、單筆風險不超過上限、控制回撤，不看賺多少。過關可以拿到模擬練習證書。</p></div></div>
   <div class="feat"><img loading="lazy" class="wide" style="object-position:center 42%" src="assets/v9_order.webp" alt="下單前風險試算畫面：所需保證金與停損提醒"><div><h3>下單前風險試算</h3><p>送出前就看見保證金、點差與最多會虧多少。新手第一次就懂風險在哪裡。</p></div></div>
   <div class="feat"><img loading="lazy" class="wide" src="assets/learn.jpg" alt="HAIYI 學院篩選畫面"><div><h3>HAIYI 學院</h3><p>像找房子一樣篩選教學：商品 × 主題 × 程度 × 形式。學完一鍵回到模擬器練習。</p></div></div>
  </section>
 
- <section>
+ <section id="partner">
   <h2>可以一起做的事</h2>
+  <p class="note">以下是我們開放洽談的方向，可以先從一場小規模試辦開始。</p>
   <div class="grid">
-   <div class="card"><h3>內容與 KOL</h3><p>理財、策略類創作者的教學合作；每位合作夥伴都有專屬連結與成效報表。</p></div>
-   <div class="card"><h3>賽事與活動</h3><p>以紀律分排名的模擬賽、校園聯賽與品牌冠名賽季。</p></div>
-   <div class="card"><h3>裝置與品牌體驗</h3><p>電腦專業版作為門市、展場或電競場館的示範內容。</p></div>
+   <div class="card"><h3>校園與企業教育</h3><p>金融知識與風險管理課程、工作坊。學員打開網頁就能練習，不用安裝，也不用真錢。</p></div>
+   <div class="card"><h3>賽事與活動</h3><p>以紀律分數排名的模擬賽、校園聯賽，不比誰賺得多。<span class="tag dev">規劃中</span></p></div>
+   <div class="card"><h3>內容與創作者</h3><p>理財教育內容的教學合作，可提供專屬連結，了解觀眾從哪裡來。</p></div>
+   <div class="card"><h3>裝置與品牌體驗</h3><p>電腦專業版可作為門市、展場或電競場館的互動示範內容。</p></div>
   </div>
+  <a class="btn pri" id="biz" href="mailto:ethen@haiyi-tech.com?subject=HAIYI%20%E5%90%88%E4%BD%9C%E6%B4%BD%E8%AB%87">寄信洽談合作</a>
  </section>
 
  <section>
@@ -143,10 +175,19 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:16px 20px 28px;f
    <h3>合規承諾</h3>
    <ul>
     <li>100% 虛擬資金，不收受任何真實交易款項</li>
-    <li>沒有出入金、不串接任何券商、不提供開戶連結</li>
+    <li>不經手出入金，不提供券商開戶連結</li>
     <li>不提供買賣訊號或個別投資建議</li>
-    <li>教學內容只使用歷史行情</li>
+    <li>教學使用合成的示範行情或過去行情，並清楚標示</li>
    </ul>
+  </div>
+ </section>
+
+ <section>
+  <h2>實際打開看看</h2>
+  <div class="grid three">
+   <a class="card go" data-utm href="https://miler-du.github.io/haiyi-fx-beginner/"><h3>新手版 ›</h3><p>免註冊，一課約 3 分鐘。</p></a>
+   <a class="card go" data-utm href="https://miler-du.github.io/haiyi-fx-beginner/learn.html"><h3>HAIYI 學院 ›</h3><p>外匯與黃金教學筆記，看完可以直接練習。</p></a>
+   <a class="card go" data-utm href="https://miler-du.github.io/FX/"><h3>HAIYI FX 完整版 ›</h3><p>邀請制，需要 Google 登入與邀請碼。</p></a>
   </div>
  </section>
 
@@ -159,7 +200,6 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:16px 20px 28px;f
    <button id="sb" type="submit">登記候補名單</button>
    <div id="msg" class="msg" role="status" aria-live="polite"></div>
   </form>
-  <a class="btn" id="try" href="https://miler-du.github.io/haiyi-fx-beginner/">先試玩新手版</a>
  </section>
 
  <div class="contact">
@@ -188,14 +228,15 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:16px 20px 28px;f
   if(!t.utm_source){t.utm_source='tgs2027'}
 
   /* 試玩連結帶上來源 */
-  var tr=document.getElementById('try'),u=new URL(tr.href);
-  KEYS.forEach(function(k){if(t[k])u.searchParams.set(k,t[k])});tr.href=u.toString();
+  var tr=document.getElementById('try');
+  [].forEach.call(document.querySelectorAll('#try,a[data-utm]'),function(a){var u=new URL(a.href);KEYS.forEach(function(k){if(t[k])u.searchParams.set(k,t[k])});a.href=u.toString()});
 
   /* ── GA4（有 ID 才載入） ── */
   function track(n,p){if(window.gtag)gtag('event',n,p||{})}
   if(GA_ID){var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(s);
     window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());
     gtag('config',GA_ID,{campaign_source:t.utm_source,campaign_medium:t.utm_medium,campaign_name:t.utm_campaign})}
+  document.getElementById('biz').addEventListener('click',function(){track('partner_mail',{src:t.utm_source})});
   tr.addEventListener('click',function(){track('try_beginner',{src:t.utm_source})});
 
   /* ── 候補名單 ── */
